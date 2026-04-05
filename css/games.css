@@ -1,0 +1,500 @@
+/* css/games.css */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 80% 50% at 20% 100%,
+      rgba(0, 229, 255, 0.08) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 60% 40% at 80% 0%,
+      rgba(123, 47, 247, 0.12) 0%,
+      transparent 60%
+    );
+}
+
+/* ---- Games Grid ---- */
+.games-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0 16px;
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+.game-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 12px 16px;
+  cursor: pointer;
+  text-align: center;
+  transition:
+    border-color 0.2s,
+    transform 0.15s,
+    box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.game-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.game-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.game-card:hover::before {
+  opacity: 1;
+}
+.game-card:active {
+  transform: scale(0.97);
+}
+
+.game-slots::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(245, 200, 66, 0.06),
+    transparent 70%
+  );
+}
+.game-crash::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 59, 92, 0.06),
+    transparent 70%
+  );
+}
+.game-horse::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 230, 118, 0.06),
+    transparent 70%
+  );
+}
+.game-coin::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 200, 0, 0.06),
+    transparent 70%
+  );
+}
+.game-dice::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(123, 47, 247, 0.06),
+    transparent 70%
+  );
+}
+.game-mines::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 140, 0, 0.06),
+    transparent 70%
+  );
+}
+
+.game-slots {
+  border-color: rgba(245, 200, 66, 0.2);
+}
+.game-crash {
+  border-color: rgba(255, 59, 92, 0.15);
+}
+.game-horse {
+  border-color: rgba(0, 230, 118, 0.15);
+}
+.game-coin {
+  border-color: rgba(245, 200, 66, 0.15);
+}
+.game-dice {
+  border-color: rgba(123, 47, 247, 0.15);
+}
+.game-mines {
+  border-color: rgba(255, 140, 0, 0.15);
+}
+
+.game-icon {
+  font-size: 44px;
+  line-height: 1;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.game-name {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 20px;
+  letter-spacing: 1px;
+  color: var(--gold);
+}
+
+.game-desc {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.game-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  border-radius: 6px;
+  padding: 2px 7px;
+  text-transform: uppercase;
+}
+
+.game-badge.hot {
+  background: var(--red);
+  color: #fff;
+}
+.game-badge.new {
+  background: var(--green);
+  color: #000;
+}
+.game-badge.live {
+  background: rgba(0, 229, 255, 0.15);
+  color: var(--neon);
+  border: 1px solid rgba(0, 229, 255, 0.3);
+}
+
+/* ---- Slots ---- */
+.slots-display {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.slot-reel {
+  width: 72px;
+  height: 80px;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+  transition: all 0.1s;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.slot-reel.spinning {
+  animation: reelSpin 0.1s linear infinite;
+}
+
+@keyframes reelSpin {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.slots-result {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text2);
+  min-height: 24px;
+}
+
+/* ---- Crash ---- */
+.crash-display {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 12px 0;
+  text-align: center;
+}
+
+.crash-multiplier {
+  font-family: "Orbitron", sans-serif;
+  font-size: 52px;
+  font-weight: 900;
+  color: var(--gold);
+  transition: color 0.2s;
+  line-height: 1;
+}
+
+.crash-multiplier.danger {
+  color: var(--red);
+}
+.crash-multiplier.crashed {
+  color: var(--red);
+  animation: crashShake 0.3s ease;
+}
+
+@keyframes crashShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+.crash-bar-wrap {
+  height: 6px;
+  background: var(--border);
+  border-radius: 4px;
+  margin: 12px 0;
+  overflow: hidden;
+}
+
+.crash-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--green), var(--gold));
+  border-radius: 4px;
+  transition:
+    width 0.15s linear,
+    background 0.3s;
+}
+
+.crash-bar.danger {
+  background: linear-gradient(90deg, var(--gold), var(--red));
+}
+
+.crash-status {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.crash-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* ---- Horse ---- */
+.horse-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.horse-item:hover,
+.horse-item.selected {
+  border-color: var(--gold);
+  background: rgba(245, 200, 66, 0.05);
+}
+
+.horse-emoji {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.horse-name {
+  flex: 1;
+  font-weight: 700;
+  font-size: 14px;
+}
+.horse-track-bar {
+  flex: 2;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.horse-progress {
+  height: 100%;
+  width: 0%;
+  border-radius: 4px;
+  transition: width 0.15s linear;
+}
+.horse-odd {
+  font-family: "Orbitron", sans-serif;
+  font-size: 13px;
+  color: var(--gold);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ---- Coin Flip ---- */
+.coin-display {
+  text-align: center;
+  padding: 20px;
+}
+
+.coin {
+  font-size: 72px;
+  display: inline-block;
+  transition: transform 0.1s;
+}
+
+.coin.flipping {
+  animation: coinFlip 0.1s linear infinite;
+}
+
+@keyframes coinFlip {
+  0% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.coin-choices {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.coin-choice {
+  flex: 1;
+  padding: 12px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-family: "Rajdhani", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.coin-choice:hover,
+.coin-choice.selected {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(245, 200, 66, 0.06);
+}
+
+/* ---- Dice ---- */
+.dice-display {
+  text-align: center;
+  font-size: 72px;
+  padding: 16px;
+}
+
+.dice-num-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.dice-num {
+  width: 44px;
+  height: 44px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-family: "Orbitron", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.dice-num:hover,
+.dice-num.selected {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(245, 200, 66, 0.08);
+}
+
+/* ---- Mines ---- */
+.mines-info {
+  display: flex;
+  justify-content: space-around;
+  padding: 10px;
+  background: var(--surface);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mines-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.mine-cell {
+  aspect-ratio: 1;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.mine-cell:hover:not(.revealed) {
+  border-color: var(--gold);
+  background: rgba(245, 200, 66, 0.06);
+  transform: scale(1.05);
+}
+
+.mine-cell.gem {
+  border-color: var(--green);
+  background: rgba(0, 230, 118, 0.1);
+  cursor: default;
+}
+.mine-cell.bomb {
+  border-color: var(--red);
+  background: rgba(255, 59, 92, 0.12);
+  cursor: default;
+  animation: bombShake 0.3s;
+}
+.mine-cell.revealed {
+  cursor: default;
+}
+
+@keyframes bombShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}

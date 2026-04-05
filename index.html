@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BrunoBet — Entrar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/login.css" />
+</head>
+
+<body>
+    <div class="bg-particles" id="particles"></div>
+    <div class="bg-glow"></div>
+
+    <div class="login-wrap">
+        <div class="logo-block">
+            <div class="logo-icon">🎰</div>
+            <div class="logo-title">BrunoBet</div>
+            <div class="logo-sub">by BrunoBank · BBX</div>
+        </div>
+
+        <div class="login-card">
+            <div class="tabs">
+                <button class="tab active" id="tabLogin" onclick="switchTab('login')">Entrar</button>
+                <button class="tab" id="tabReg" onclick="switchTab('register')">Cadastrar</button>
+            </div>
+
+            <!-- LOGIN -->
+            <div class="form-panel active" id="panelLogin">
+                <div class="input-wrap">
+                    <label>Username</label>
+                    <input type="text" id="loginUser" placeholder="seu_usuario" autocomplete="username" />
+                </div>
+                <div class="input-wrap">
+                    <label>Senha</label>
+                    <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" />
+                </div>
+                <button class="btn-primary" id="loginBtn">
+                    <span class="btn-text">ENTRAR</span>
+                    <span class="btn-spinner hidden"></span>
+                </button>
+            </div>
+
+            <!-- REGISTER -->
+            <div class="form-panel" id="panelReg">
+                <div class="input-wrap">
+                    <label>Username</label>
+                    <input type="text" id="regUser" placeholder="min. 3 caracteres" />
+                </div>
+                <div class="input-wrap">
+                    <label>Senha</label>
+                    <input type="password" id="regPass" placeholder="min. 6 caracteres" />
+                </div>
+                <div class="input-wrap">
+                    <label>Código de Indicação <span style="color:var(--muted)">(opcional)</span></label>
+                    <input type="text" id="regCode" placeholder="EX: BRU-XXXXX" style="text-transform:uppercase" />
+                </div>
+                <button class="btn-primary" id="registerBtn">
+                    <span class="btn-text">CRIAR CONTA</span>
+                    <span class="btn-spinner hidden"></span>
+                </button>
+            </div>
+
+            <div id="msg" class="msg-box"></div>
+        </div>
+
+        <div class="disclaimer">
+            🪙 Plataforma fictícia com <strong>BrunoCoins</strong>. Sem dinheiro real.
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tab) {
+            document.getElementById("panelLogin").classList.toggle("active", tab === "login");
+            document.getElementById("panelReg").classList.toggle("active", tab === "register");
+            document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+            document.getElementById("tabReg").classList.toggle("active", tab === "register");
+            document.getElementById("msg").textContent = "";
+            document.getElementById("msg").className = "msg-box";
+        }
+
+        // Floating particles
+        const container = document.getElementById("particles");
+        for (let i = 0; i < 30; i++) {
+            const p = document.createElement("div");
+            p.className = "particle";
+            p.style.cssText = `
+        left:${Math.random() * 100}%;
+        top:${Math.random() * 100}%;
+        width:${2 + Math.random() * 3}px;
+        height:${2 + Math.random() * 3}px;
+        animation-delay:${Math.random() * 6}s;
+        animation-duration:${5 + Math.random() * 8}s;
+        opacity:${0.2 + Math.random() * 0.5};
+      `;
+            container.appendChild(p);
+        }
+    </script>
+
+    <script type="module">
+        import { auth, db } from "./js/firebase.js";
+        import {
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            onAuthStateChanged,
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+        import {
+            doc, getDoc, setDoc, getDocs, updateDoc,
+            collection, query, where, addDoc,
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        // Do NOT auto-redirect — user must always log in manually.
+        // Clear any stale session on page load.
+
+        function toEmail(u) { return u.toLowerCase().trim() + "@brunobank.fake"; }
+
+        function setMsg(text, type = "") {
+            const el = document.getElementById("msg");
+            el.textContent = text;
+            el.className = `msg-box ${type}`;
+        }
+
+        function setLoading(btnId, loading) {
+            const btn = document.getElementById(btnId);
+            btn.querySelector(".btn-text").classList.toggle("hidden", loading);
+            btn.querySelector(".btn-spinner").classList.toggle("hidden", !loading);
+            btn.disabled = loading;
+        }
+
+        // LOGIN
+        document.getElementById("loginBtn").addEventListener("click", async () => {
+            const u = document.getElementById("loginUser").value.trim().toLowerCase();
+            const p = document.getElementById("loginPass").value;
+            if (!u || !p) { setMsg("Preencha todos os campos.", "error"); return; }
+            setLoading("loginBtn", true);
+            try {
+                await signInWithEmailAndPassword(auth, toEmail(u), p);
+                sessionStorage.setItem("bb_tab_auth", "1");
+                window.location.href = "dashboard.html";
+            } catch {
+                setMsg("Usuário ou senha inválidos.", "error");
+                setLoading("loginBtn", false);
+            }
+        });
+
+        document.getElementById("loginPass").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") document.getElementById("loginBtn").click();
+        });
+
+        // REGISTER
+        document.getElementById("registerBtn").addEventListener("click", async () => {
+            const u = document.getElementById("regUser").value.trim().toLowerCase();
+            const p = document.getElementById("regPass").value;
+            const code = document.getElementById("regCode").value.trim().toUpperCase().replace(/[-\s]/g, "");
+
+            if (!u || u.length < 3) { setMsg("Username deve ter pelo menos 3 caracteres.", "error"); return; }
+            if (!/^[a-z0-9_]+$/.test(u)) { setMsg("Username inválido. Use letras, números ou _.", "error"); return; }
+            if (!p || p.length < 6) { setMsg("Senha deve ter pelo menos 6 caracteres.", "error"); return; }
+
+            setLoading("registerBtn", true);
+
+            let referrerUid = null, referrerData = null;
+            if (code) {
+                const q = query(collection(db, "users"), where("referralCode", "==", code));
+                const snap = await getDocs(q);
+                if (snap.empty) { setMsg("Código de indicação inválido.", "error"); setLoading("registerBtn", false); return; }
+                referrerUid = snap.docs[0].id;
+                referrerData = snap.docs[0].data();
+            }
+
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, toEmail(u), p);
+                const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+                let cod = u.slice(0, 3).toUpperCase();
+                for (let i = 0; i < 5; i++) cod += chars[Math.floor(Math.random() * chars.length)];
+
+                const BONUS_NEW = 500, BONUS_REF = 500;
+
+                await setDoc(doc(db, "users", cred.user.uid), {
+                    username: u,
+                    referralCode: cod,
+                    brunobankBalance: 0,
+                    brunobetBalance: BONUS_NEW, // Welcome bonus in BrunoBet
+                    xp: 0,
+                    createdAt: Date.now(),
+                    ...(referrerUid ? { referredBy: code } : {}),
+                });
+
+                if (referrerUid && referrerData) {
+                    await updateDoc(doc(db, "users", referrerUid), {
+                        brunobetBalance: (referrerData.brunobetBalance || 0) + BONUS_REF,
+                    });
+                }
+
+                sessionStorage.setItem("bb_tab_auth", "1");
+                setMsg(
+                    referrerUid
+                        ? `Conta criada! Você ganhou ${BONUS_NEW} BC de boas-vindas! 🎉`
+                        : `Conta criada! Bônus de ${BONUS_NEW} BC adicionado! 🎉`,
+                    "success"
+                );
+                setTimeout(() => window.location.href = "dashboard.html", 1500);
+            } catch (err) {
+                if (err.code === "auth/email-already-in-use") setMsg("Username já está em uso.", "error");
+                else setMsg("Erro ao criar conta. Tente novamente.", "error");
+                setLoading("registerBtn", false);
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,632 @@
+/* css/sports.css */
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 60% 40% at 50% 110%,
+    rgba(0, 230, 118, 0.1) 0%,
+    transparent 60%
+  );
+}
+
+/* ---- Mode Tabs ---- */
+.sport-mode-tabs {
+  display: flex;
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 4px;
+  margin: 12px 16px 14px;
+  gap: 4px;
+}
+
+.sport-mode-tab {
+  flex: 1;
+  text-align: center;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.2s;
+  border: none;
+  background: transparent;
+  font-family: "Rajdhani", sans-serif;
+  text-transform: uppercase;
+}
+
+.sport-mode-tab.active {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #000;
+}
+
+/* ---- Panels ---- */
+.sport-panel {
+  display: none;
+}
+.sport-panel.active {
+  display: block;
+}
+
+/* ---- Loading Placeholder ---- */
+.loading-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 24px 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---- Match Card ---- */
+.match-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  margin: 0 16px 10px;
+  transition: border-color 0.2s;
+}
+
+.match-card:hover {
+  border-color: var(--border2);
+}
+
+.match-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.match-league-badge {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 700;
+}
+
+.badge-live {
+  color: var(--green);
+  background: rgba(0, 230, 118, 0.1);
+  border: 1px solid rgba(0, 230, 118, 0.2);
+}
+
+.badge-upcoming {
+  color: var(--neon);
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.15);
+}
+
+.badge-finished {
+  color: var(--muted);
+  background: rgba(90, 106, 136, 0.1);
+  border: 1px solid rgba(90, 106, 136, 0.2);
+}
+
+.match-time-text {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: blink 1.2s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.match-teams {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.team-block {
+  flex: 1;
+  text-align: center;
+}
+
+.team-logo-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  margin: 0 auto 5px;
+  display: block;
+}
+
+.team-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.team-score {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 36px;
+  color: var(--gold);
+  line-height: 1;
+  margin-top: 2px;
+}
+
+.match-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.vs-text {
+  font-size: 11px;
+  color: var(--muted2);
+  font-weight: 700;
+}
+
+.match-minute {
+  font-size: 12px;
+  color: var(--green);
+  font-weight: 700;
+}
+
+.match-kickoff {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---- Odds ---- */
+.odds-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.odd-btn {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 9px 4px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.1s;
+}
+
+.odd-btn:hover,
+.odd-btn.selected {
+  border-color: var(--gold);
+  background: rgba(245, 200, 66, 0.07);
+  transform: translateY(-1px);
+}
+
+.odd-label {
+  font-size: 9px;
+  color: var(--muted);
+  margin-bottom: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.odd-value {
+  font-family: "Orbitron", sans-serif;
+  font-size: 16px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* ---- Round label ---- */
+.round-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: right;
+  flex: 1;
+}
+
+/* ---- Modal extra ---- */
+.modal-match-info {
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--text2);
+  text-align: center;
+}
+
+.potential-win {
+  text-align: center;
+  font-size: 13px;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+/* ---- Fictional Match ---- */
+.fic-match {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin: 0 16px 10px;
+}
+
+.fic-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.fic-badge {
+  background: rgba(123, 47, 247, 0.15);
+  color: var(--neon2);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid rgba(123, 47, 247, 0.25);
+  font-weight: 700;
+}
+
+.fic-teams {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fic-team {
+  flex: 1;
+  text-align: center;
+}
+
+.fic-emoji {
+  font-size: 30px;
+  line-height: 1;
+}
+.fic-name {
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.fic-score {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 44px;
+  color: var(--text);
+  line-height: 1;
+  text-align: center;
+  letter-spacing: 4px;
+  flex-shrink: 0;
+}
+
+.fic-progress-wrap {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 10px 0 6px;
+  overflow: hidden;
+}
+
+.fic-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--neon2), var(--neon));
+  border-radius: 2px;
+  transition: width 0.4s linear;
+}
+
+.fic-minute {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+  margin-bottom: 8px;
+}
+
+/* ============================================================
+   FIXTURE CARDS — gerados pelo sports.js
+   ============================================================ */
+.fixture-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 14px 10px;
+  margin: 0 16px 10px;
+  transition: border-color 0.2s;
+}
+
+.fixture-card.live-card {
+  border-color: rgba(0, 230, 118, 0.35);
+  background: linear-gradient(135deg, var(--card), rgba(0, 230, 118, 0.04));
+}
+
+.fixture-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.fixture-league {
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.live-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--green);
+  background: rgba(0, 230, 118, 0.1);
+  border: 1px solid rgba(0, 230, 118, 0.25);
+  padding: 2px 8px;
+  border-radius: 20px;
+  animation: pulse-green 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-green {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.fin-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  background: rgba(90, 106, 136, 0.1);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+.upcoming-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--neon);
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.18);
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+.fixture-teams {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.team-side {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.team-side.away {
+  align-items: center;
+}
+
+.team-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.team-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.score-block {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 28px;
+  color: var(--gold);
+  letter-spacing: 2px;
+  line-height: 1;
+  flex-shrink: 0;
+  min-width: 70px;
+  text-align: center;
+}
+
+/* Odds row — used in fixture cards */
+.odd-val {
+  font-family: "Orbitron", sans-serif;
+  font-size: 15px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.odd-btn.draw {
+  border-color: rgba(0, 229, 255, 0.2);
+}
+
+.odd-btn.draw .odd-val {
+  color: var(--neon);
+}
+
+/* League filter tabs */
+.league-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 0 16px 12px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.league-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.league-tab {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  transition: all 0.2s;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
+}
+
+.league-tab.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #000;
+}
+
+/* Modal match info */
+.modal-match-title {
+  font-family: "Rajdhani", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.modal-choice {
+  font-size: 13px;
+  color: var(--text2);
+}
+
+.text-gold {
+  color: var(--gold);
+}
+
+/* ── Pending bet banner ──────────────────────────────── */
+.pending-bet-banner {
+  background: rgba(0, 229, 255, 0.06);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--neon);
+  font-weight: 600;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.pending-bet-banner strong {
+  color: var(--text);
+}
+.pending-result {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* ── Fic events log ──────────────────────────────────── */
+.fic-events-log {
+  margin-top: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fic-event {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text2);
+  padding: 3px 0;
+  animation: fadeInDown 0.3s ease;
+}
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fic-event-min {
+  font-family: "Orbitron", sans-serif;
+  font-size: 10px;
+  color: var(--muted);
+  min-width: 26px;
+  text-align: right;
+}
+.fic-event-icon {
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.fic-event-desc {
+  flex: 1;
+  color: var(--text2);
+  font-size: 11px;
+}
+.fic-event-goal .fic-event-desc {
+  color: var(--gold);
+  font-weight: 700;
+}
+.fic-event-red .fic-event-desc {
+  color: var(--red);
+}
+.fic-event-var .fic-event-desc {
+  color: var(--neon);
+}
+
+/* ── Fic match card ──────────────────────────────────── */
+.fic-match {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin: 0 16px 12px;
+  transition: border-color 0.2s;
+}
+.fic-match:has(.live-badge) {
+  border-color: rgba(0, 230, 118, 0.3);
+}

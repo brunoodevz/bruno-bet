@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BrunoBet — Jogos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <link rel="stylesheet" href="css/games.css" />
+</head>
+
+<body>
+    <div class="loading-overlay" id="loader">
+        <div style="font-size:48px;margin-bottom:8px">🎮</div>
+        <div class="loading-logo">Jogos</div>
+        <div class="spinner"></div>
+    </div>
+
+    <div class="page-header">
+        <div class="page-title">🎮 Jogos</div>
+        <div class="balance-chip" id="headerBal">🪙 —</div>
+    </div>
+
+    <!-- Games Grid -->
+    <div class="section-title">Escolha seu jogo</div>
+    <div class="games-grid">
+        <div class="game-card game-slots" onclick="openGame('slots')">
+            <span class="game-badge hot">HOT</span>
+            <div class="game-icon">🎰</div>
+            <div class="game-name">Fortune Geovan</div>
+            <div class="game-desc">Slot machine · até 50x</div>
+        </div>
+        <div class="game-card game-crash" onclick="location.href='crash.html'">
+            <span class="game-badge live">AO VIVO</span>
+            <div class="game-icon">📈</div>
+            <div class="game-name">Crash</div>
+            <div class="game-desc">Saque antes de crashar!</div>
+        </div>
+        <div class="game-card game-horse" onclick="openGame('horse')">
+            <div class="game-icon">🐎</div>
+            <div class="game-name">Corrida</div>
+            <div class="game-desc">5 cavalos · escolha 1</div>
+        </div>
+        <div class="game-card game-coin" onclick="openGame('coin')">
+            <div class="game-icon">🪙</div>
+            <div class="game-name">Coin Flip</div>
+            <div class="game-desc">Cara ou coroa · 2x</div>
+        </div>
+        <div class="game-card game-dice" onclick="openGame('dice')">
+            <span class="game-badge new">NOVO</span>
+            <div class="game-icon">🎲</div>
+            <div class="game-name">Dice</div>
+            <div class="game-desc">Acerte o número · até 6x</div>
+        </div>
+        <div class="game-card game-mines" onclick="openGame('mines')">
+            <div class="game-icon">💣</div>
+            <div class="game-name">Mines</div>
+            <div class="game-desc">Evite as minas!</div>
+        </div>
+    </div>
+
+    <!-- ================== SLOTS MODAL ================== -->
+    <div class="modal" id="slotsModal">
+        <div class="modal-box">
+            <div class="modal-handle"></div>
+            <button class="modal-close" onclick="closeModal('slotsModal')">✕</button>
+            <div class="modal-title">🎰 Fortune Geovan</div>
+            <div class="slots-display" id="slotsDisplay">
+                <div class="slot-reel" id="reel0">🍋</div>
+                <div class="slot-reel" id="reel1">🍊</div>
+                <div class="slot-reel" id="reel2">🍇</div>
+            </div>
+            <div class="slots-result" id="slotsResult">Boa sorte! 🍀</div>
+            <div class="input-group mt-12"><label>Aposta (BC)</label><input type="number" id="slotsBet" value="50"
+                    min="1" /></div>
+            <div class="bet-row">
+                <span class="bet-preset" onclick="document.getElementById('slotsBet').value=10">10</span>
+                <span class="bet-preset" onclick="document.getElementById('slotsBet').value=50">50</span>
+                <span class="bet-preset" onclick="document.getElementById('slotsBet').value=100">100</span>
+                <span class="bet-preset" onclick="document.getElementById('slotsBet').value=500">500</span>
+            </div>
+            <button class="btn btn-gold btn-full" id="spinBtn" onclick="spinSlots()">🎰 GIRAR</button>
+        </div>
+    </div>
+
+    <!-- ================== CRASH MODAL ================== -->
+
+
+    <!-- ================== HORSE MODAL ================== -->
+    <div class="modal" id="horseModal">
+        <div class="modal-box">
+            <div class="modal-handle"></div>
+            <button class="modal-close" onclick="closeModal('horseModal')">✕</button>
+            <div class="modal-title">🐎 Corrida de Cavalos</div>
+            <div id="horseTrack"></div>
+            <div class="input-group mt-12"><label>Aposta (BC)</label><input type="number" id="horseBet" value="50"
+                    min="1" /></div>
+            <div class="bet-row">
+                <span class="bet-preset" onclick="document.getElementById('horseBet').value=10">10</span>
+                <span class="bet-preset" onclick="document.getElementById('horseBet').value=50">50</span>
+                <span class="bet-preset" onclick="document.getElementById('horseBet').value=100">100</span>
+                <span class="bet-preset" onclick="document.getElementById('horseBet').value=500">500</span>
+            </div>
+            <div id="horseResult" class="result-box">Escolha um cavalo e aposte!</div>
+            <button class="btn btn-gold btn-full mt-12" id="horseBtn" onclick="runHorse()">🏁 CORRER</button>
+        </div>
+    </div>
+
+    <!-- ================== COIN MODAL ================== -->
+    <div class="modal" id="coinModal">
+        <div class="modal-box">
+            <div class="modal-handle"></div>
+            <button class="modal-close" onclick="closeModal('coinModal')">✕</button>
+            <div class="modal-title">🪙 Coin Flip</div>
+            <div class="coin-display">
+                <div class="coin" id="coinEl">🪙</div>
+            </div>
+            <div class="coin-choices">
+                <button class="coin-choice" id="choiceH" onclick="setCoinChoice('heads')">👑 Cara</button>
+                <button class="coin-choice" id="choiceT" onclick="setCoinChoice('tails')">🦅 Coroa</button>
+            </div>
+            <div id="coinResult" class="result-box mt-12">Escolha cara ou coroa!</div>
+            <div class="input-group mt-12"><label>Aposta (BC)</label><input type="number" id="coinBet" value="50"
+                    min="1" /></div>
+            <div class="bet-row">
+                <span class="bet-preset" onclick="document.getElementById('coinBet').value=10">10</span>
+                <span class="bet-preset" onclick="document.getElementById('coinBet').value=50">50</span>
+                <span class="bet-preset" onclick="document.getElementById('coinBet').value=100">100</span>
+                <span class="bet-preset" onclick="document.getElementById('coinBet').value=500">500</span>
+            </div>
+            <button class="btn btn-gold btn-full" id="coinBtn" onclick="flipCoin()">🪙 JOGAR</button>
+        </div>
+    </div>
+
+    <!-- ================== DICE MODAL ================== -->
+    <div class="modal" id="diceModal">
+        <div class="modal-box">
+            <div class="modal-handle"></div>
+            <button class="modal-close" onclick="closeModal('diceModal')">✕</button>
+            <div class="modal-title">🎲 Dice</div>
+            <div class="dice-display" id="diceDisplay">🎲</div>
+            <div class="dice-choices">
+                <div class="dice-num-row" id="diceNumRow">
+                    <button class="dice-num" onclick="setDiceNum(1)">1</button>
+                    <button class="dice-num" onclick="setDiceNum(2)">2</button>
+                    <button class="dice-num" onclick="setDiceNum(3)">3</button>
+                    <button class="dice-num" onclick="setDiceNum(4)">4</button>
+                    <button class="dice-num" onclick="setDiceNum(5)">5</button>
+                    <button class="dice-num" onclick="setDiceNum(6)">6</button>
+                </div>
+            </div>
+            <div id="diceResult" class="result-box mt-12">Escolha um número (1-6)!</div>
+            <div class="input-group mt-12"><label>Aposta (BC)</label><input type="number" id="diceBet" value="50"
+                    min="1" /></div>
+            <div class="bet-row">
+                <span class="bet-preset" onclick="document.getElementById('diceBet').value=10">10</span>
+                <span class="bet-preset" onclick="document.getElementById('diceBet').value=50">50</span>
+                <span class="bet-preset" onclick="document.getElementById('diceBet').value=100">100</span>
+                <span class="bet-preset" onclick="document.getElementById('diceBet').value=500">500</span>
+            </div>
+            <button class="btn btn-gold btn-full" id="diceBtn" onclick="rollDice()">🎲 ROLAR</button>
+        </div>
+    </div>
+
+    <!-- ================== MINES MODAL ================== -->
+    <div class="modal" id="minesModal">
+        <div class="modal-box">
+            <div class="modal-handle"></div>
+            <button class="modal-close" onclick="closeMines()">✕</button>
+            <div class="modal-title">💣 Mines</div>
+            <div class="mines-info">
+                <span id="minesMultiplier" style="color:var(--gold);font-family:'Orbitron',sans-serif">1.00x</span>
+                <span id="minesGems" style="color:var(--green)">💎 0 gemas</span>
+                <span id="minesBombs" style="color:var(--red)">💣 3 minas</span>
+            </div>
+            <div class="mines-grid" id="minesGrid"></div>
+            <div id="minesResult" class="result-box mt-8">Clique nas células para revelar!</div>
+            <div class="input-group mt-8"><label>Aposta (BC)</label><input type="number" id="minesBet" value="50"
+                    min="1" /></div>
+            <div class="bet-row">
+                <span class="bet-preset" onclick="document.getElementById('minesBet').value=10">10</span>
+                <span class="bet-preset" onclick="document.getElementById('minesBet').value=50">50</span>
+                <span class="bet-preset" onclick="document.getElementById('minesBet').value=100">100</span>
+                <span class="bet-preset" onclick="document.getElementById('minesBet').value=500">500</span>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+                <button class="btn btn-gold" style="flex:1" id="minesStartBtn" onclick="startMines()">💣
+                    INICIAR</button>
+                <button class="btn btn-green" style="flex:1" id="minesCashBtn" onclick="cashoutMines()" disabled>💰
+                    SACAR</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
+        <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
+        <a href="games.html" class="nav-item active"><span class="nav-icon">🎮</span>Jogos</a>
+        <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
+        <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+    <script type="module" src="js/games.js"></script>
+</body>
+
+</html>

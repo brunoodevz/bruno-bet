@@ -1,0 +1,1145 @@
+/* ============================================================
+   BrunoBet v2 — shared.css
+   Design: Dark casino / neon glow / mobile-first
+   ============================================================ */
+
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap");
+
+/* ---- CSS VARIABLES ---- */
+:root {
+  /* Backgrounds */
+  --bg: #04060f;
+  --surface: #090d1c;
+  --card: #0e1526;
+  --card2: #121a30;
+  --card3: #0b1120;
+
+  /* Borders */
+  --border: #1a2640;
+  --border2: #243150;
+
+  /* Brand Colors */
+  --gold: #f5c842;
+  --gold2: #e8960f;
+  --gold3: #ffd700;
+  --gold-glow: rgba(245, 200, 66, 0.25);
+
+  /* Neon Accents */
+  --neon: #00e5ff;
+  --neon2: #7b2ff7;
+  --neon3: #ff2df7;
+  --neon-glow: rgba(0, 229, 255, 0.2);
+
+  /* Semantic Colors */
+  --green: #00e676;
+  --green-dim: rgba(0, 230, 118, 0.12);
+  --red: #ff3b5c;
+  --red-dim: rgba(255, 59, 92, 0.12);
+  --orange: #ff8c00;
+
+  /* Text */
+  --text: #dde3f0;
+  --text2: #a8b4cc;
+  --muted: #5a6a88;
+  --muted2: #3d4d65;
+
+  /* Layout */
+  --nav-h: 68px;
+  --header-h: 60px;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-lg: 20px;
+}
+
+/* ---- RESET ---- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Rajdhani", sans-serif;
+  min-height: 100vh;
+  overscroll-behavior: none;
+}
+
+body {
+  padding-bottom: calc(var(--nav-h) + 16px);
+}
+
+/* ---- SCROLLBAR ---- */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border2);
+  border-radius: 4px;
+}
+
+/* ============================================================
+   BOTTOM NAVIGATION
+   ============================================================ */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav-h);
+  background: rgba(9, 13, 28, 0.97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 1000;
+  padding: 0 4px 4px;
+  padding-bottom: env(safe-area-inset-bottom, 4px);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex: 1;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 8px 4px;
+  border-radius: 12px;
+  transition: color 0.2s;
+  position: relative;
+}
+
+.nav-item .nav-icon {
+  font-size: 22px;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+
+.nav-item:hover {
+  color: var(--text2);
+}
+.nav-item:hover .nav-icon {
+  transform: translateY(-2px);
+}
+
+.nav-item.active {
+  color: var(--gold);
+}
+
+.nav-item.active .nav-icon {
+  filter: drop-shadow(0 0 8px var(--gold));
+}
+
+.nav-item.active::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--gold2));
+  border-radius: 2px 2px 0 0;
+}
+
+/* ============================================================
+   PAGE HEADER
+   ============================================================ */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(4, 6, 15, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(26, 38, 64, 0.5);
+}
+
+.page-title {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 26px;
+  letter-spacing: 3px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.balance-chip {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Orbitron", sans-serif;
+  font-size: 12px;
+}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin: 12px 16px 0;
+}
+
+.card-sm {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.card-glow {
+  box-shadow:
+    0 0 30px rgba(245, 200, 66, 0.08),
+    0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* ============================================================
+   SECTION TITLES
+   ============================================================ */
+.section-title {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 20px 16px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 20px;
+  border-radius: var(--radius-sm);
+  font-family: "Rajdhani", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #000;
+  box-shadow: 0 4px 16px rgba(245, 200, 66, 0.3);
+}
+.btn-gold:hover {
+  box-shadow: 0 6px 24px rgba(245, 200, 66, 0.45);
+  transform: translateY(-1px);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+}
+.btn-outline:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--red), #c0002f);
+  color: #fff;
+}
+
+.btn-neon {
+  background: linear-gradient(135deg, var(--neon2), var(--neon));
+  color: #fff;
+}
+
+.btn-green {
+  background: linear-gradient(135deg, #00c853, #00e676);
+  color: #000;
+}
+
+.btn-full {
+  width: 100%;
+}
+.btn-sm {
+  padding: 8px 14px;
+  font-size: 12px;
+}
+.btn-lg {
+  padding: 15px 28px;
+  font-size: 17px;
+}
+
+/* ============================================================
+   INPUTS
+   ============================================================ */
+.input-group {
+  margin-bottom: 14px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+
+.input-group input,
+.input-group select {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 13px 14px;
+  color: var(--text);
+  font-size: 16px;
+  font-family: "Rajdhani", sans-serif;
+  font-weight: 600;
+  outline: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.input-group input:focus,
+.input-group select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(245, 200, 66, 0.1);
+}
+
+.input-group select option {
+  background: var(--card);
+}
+
+/* ============================================================
+   BET ROW (Quick amounts)
+   ============================================================ */
+.bet-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.bet-preset {
+  flex: 1;
+  text-align: center;
+  padding: 8px 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: "Rajdhani", sans-serif;
+}
+
+.bet-preset:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(245, 200, 66, 0.06);
+}
+
+/* ============================================================
+   RESULT BOX
+   ============================================================ */
+.result-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text2);
+  transition: all 0.3s;
+}
+
+.result-box.win {
+  background: var(--green-dim);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.result-box.lose {
+  background: var(--red-dim);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.88);
+  z-index: 500;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.modal.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-box {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 24px 24px 0 0;
+  padding: 24px 20px 32px;
+  width: 100%;
+  max-width: 480px;
+  transform: translateY(30px);
+  transition: transform 0.3s ease;
+  position: relative;
+}
+
+.modal.open .modal-box {
+  transform: translateY(0);
+}
+
+.modal-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--border2);
+  border-radius: 4px;
+  margin: 0 auto 20px;
+}
+
+.modal-title {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 24px;
+  letter-spacing: 2px;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-family: "Rajdhani", sans-serif;
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: var(--card2);
+  border-radius: var(--radius-sm);
+  padding: 12px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  z-index: 9999;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  border: 1px solid var(--border);
+  max-width: 320px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast.win {
+  border-color: var(--green);
+  color: var(--green);
+}
+.toast.lose {
+  border-color: var(--red);
+  color: var(--red);
+}
+.toast.info {
+  border-color: var(--neon);
+  color: var(--neon);
+}
+.toast.gold {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* ============================================================
+   HISTORY ITEMS
+   ============================================================ */
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.history-item:last-child {
+  border-bottom: none;
+}
+
+.history-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.history-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.history-name {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.history-date {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.history-amount {
+  font-size: 15px;
+  font-weight: 700;
+  font-family: "Orbitron", sans-serif;
+  font-size: 12px;
+}
+
+.history-amount.win {
+  color: var(--green);
+}
+.history-amount.lose {
+  color: var(--red);
+}
+
+/* ============================================================
+   LOADING
+   ============================================================ */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9000;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.loading-logo {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 32px;
+  letter-spacing: 4px;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.spinner-sm {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================================
+   XP / LEVEL BADGE
+   ============================================================ */
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.level-bronze {
+  background: rgba(205, 127, 50, 0.15);
+  color: #cd7f32;
+  border: 1px solid rgba(205, 127, 50, 0.3);
+}
+.level-prata {
+  background: rgba(192, 192, 192, 0.12);
+  color: #c0c0c0;
+  border: 1px solid rgba(192, 192, 192, 0.25);
+}
+.level-ouro {
+  background: rgba(245, 200, 66, 0.12);
+  color: var(--gold);
+  border: 1px solid rgba(245, 200, 66, 0.3);
+}
+.level-diamante {
+  background: rgba(0, 229, 255, 0.1);
+  color: var(--neon);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+}
+.level-vip {
+  background: rgba(123, 47, 247, 0.15);
+  color: var(--neon2);
+  border: 1px solid rgba(123, 47, 247, 0.3);
+}
+
+.xp-bar-wrap {
+  height: 6px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.xp-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+/* ============================================================
+   ODDS BUTTONS
+   ============================================================ */
+.odds-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.odd-btn {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.1s;
+}
+
+.odd-btn:hover,
+.odd-btn.selected {
+  border-color: var(--gold);
+  background: rgba(245, 200, 66, 0.07);
+  transform: translateY(-1px);
+}
+
+.odd-label {
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.odd-value {
+  font-family: "Orbitron", sans-serif;
+  font-size: 18px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* ============================================================
+   MATCH CARDS (Football)
+   ============================================================ */
+.match-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin: 0 16px 12px;
+}
+
+.match-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.match-league-badge {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--neon);
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.15);
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.match-time-badge {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.match-teams {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.team-block {
+  flex: 1;
+  text-align: center;
+}
+
+.team-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: contain;
+  margin: 0 auto 4px;
+}
+
+.team-logo-emoji {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.team-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.team-score {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 38px;
+  color: var(--gold);
+  line-height: 1;
+}
+
+.match-vs-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.match-vs {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.match-live-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.match-status-live {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--green);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.match-status-scheduled {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--neon);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* ============================================================
+   LEAGUE FILTER TABS
+   ============================================================ */
+.league-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  margin-bottom: 4px;
+}
+
+.league-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.league-tab {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  font-family: "Rajdhani", sans-serif;
+  letter-spacing: 0.5px;
+}
+
+.league-tab.active {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #000;
+  border-color: transparent;
+}
+
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+.flex {
+  display: flex;
+}
+.flex-col {
+  flex-direction: column;
+}
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.items-center {
+  align-items: center;
+}
+.justify-between {
+  justify-content: space-between;
+}
+.gap-4 {
+  gap: 4px;
+}
+.gap-6 {
+  gap: 6px;
+}
+.gap-8 {
+  gap: 8px;
+}
+.gap-12 {
+  gap: 12px;
+}
+.gap-16 {
+  gap: 16px;
+}
+.mt-4 {
+  margin-top: 4px;
+}
+.mt-8 {
+  margin-top: 8px;
+}
+.mt-12 {
+  margin-top: 12px;
+}
+.mt-16 {
+  margin-top: 16px;
+}
+.mt-20 {
+  margin-top: 20px;
+}
+.mb-8 {
+  margin-bottom: 8px;
+}
+.mb-12 {
+  margin-bottom: 12px;
+}
+.p-16 {
+  padding: 16px;
+}
+.text-center {
+  text-align: center;
+}
+.text-right {
+  text-align: right;
+}
+.text-muted {
+  color: var(--muted);
+  font-size: 13px;
+}
+.text-gold {
+  color: var(--gold);
+}
+.text-green {
+  color: var(--green);
+}
+.text-red {
+  color: var(--red);
+}
+.text-neon {
+  color: var(--neon);
+}
+.text-sm {
+  font-size: 12px;
+}
+.text-xs {
+  font-size: 11px;
+}
+.font-bold {
+  font-weight: 700;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}
+.w-full {
+  width: 100%;
+}
+.hidden {
+  display: none !important;
+}
+
+/* ============================================================
+   PAGE PADDING
+   ============================================================ */
+.page-content {
+  padding: 0 0 8px;
+}
+
+/* ============================================================
+   MODAL RESPONSIVE FIX — slides up above bottom nav
+   ============================================================ */
+.modal {
+  align-items: flex-end !important;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - var(--nav-h) - 20px);
+  overflow-y: auto;
+  /* Push the box above the bottom nav */
+  margin-bottom: var(--nav-h);
+  border-radius: 24px 24px 0 0;
+  padding-bottom: 24px !important;
+  /* Ensure safe area on iPhone */
+  padding-bottom: max(24px, env(safe-area-inset-bottom)) !important;
+  overscroll-behavior: contain;
+}
+
+/* Drag handle is always visible at top even when scrolled */
+.modal-handle {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  padding: 12px 0 4px;
+  z-index: 1;
+  margin: -24px -20px 12px;
+  border-radius: 24px 24px 0 0;
+}
+.modal-handle::after {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 4px;
+  background: var(--border2);
+  border-radius: 4px;
+  margin: 0 auto;
+}
+/* Remove the ::before content since we use ::after now */
+.modal-handle {
+  padding: 0;
+  margin-bottom: 16px;
+  height: 24px;
+}
+
+/* ============================================================
+   GAMES MODAL FIX — taller modals for complex games
+   ============================================================ */
+#minesModal .modal-box,
+#horseModal .modal-box,
+#slotsModal .modal-box {
+  max-height: calc(100vh - var(--nav-h) - 10px);
+}
+
+/* ============================================================
+   BOTTOM NAV SAFE AREA
+   ============================================================ */
+.bottom-nav {
+  padding-bottom: max(4px, env(safe-area-inset-bottom)) !important;
+  height: auto !important;
+  min-height: var(--nav-h);
+}
+
+/* ============================================================
+   FINAL MODAL RESPONSIVE — override everything cleanly
+   ============================================================ */
+.modal {
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+}
+
+.modal-box {
+  border-radius: 24px 24px 0 0 !important;
+  width: 100% !important;
+  max-width: 480px !important;
+  /* Push above the fixed bottom nav (68px) */
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px) !important;
+  max-height: calc(100svh - 68px - 8px) !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  transform: none !important;
+  /* Remove bottom border-radius since it slides up from bottom */
+  position: relative !important;
+  /* Ensure above nav */
+  z-index: 600 !important;
+}
+
+.modal.open .modal-box {
+  transform: none !important;
+  /* Animated by modal opacity */
+}
+
+/* Pull handle always visible */
+.modal-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--border2);
+  border-radius: 4px;
+  margin: 0 auto 18px;
+  display: block;
+}
+
+/* ── Drag handle: tap to toggle expand ── */
+.modal-handle-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--card);
+  padding: 14px 0 8px;
+  margin: -24px -20px 8px;
+  border-radius: 24px 24px 0 0;
+  cursor: pointer;
+}
+.modal-handle-wrap .modal-handle {
+  margin-bottom: 0;
+}
+
+/* ── Fix mines grid overflow ── */
+#minesModal .modal-box {
+  max-height: calc(100svh - 68px) !important;
+}
+
+/* ── Fix horse track overflow ── */
+.horse-item {
+  min-width: 0;
+}
+.horse-track-bar {
+  min-width: 0;
+  flex: 1;
+}

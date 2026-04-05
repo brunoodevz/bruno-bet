@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BrunoBet — Futebol</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <link rel="stylesheet" href="css/sports.css" />
+</head>
+
+<body>
+    <div class="loading-overlay" id="loader">
+        <div style="font-size:40px">⚽</div>
+        <div class="loading-logo">Futebol</div>
+        <div class="spinner"></div>
+    </div>
+
+    <div class="page-header">
+        <div class="page-title">⚽ Futebol</div>
+        <div class="balance-chip" id="headerBal">🪙 —</div>
+    </div>
+
+    <!-- Top Tabs: Real vs Fictício -->
+    <div class="sport-mode-tabs">
+        <button class="sport-mode-tab active" id="tabReal" onclick="setMode('real')">🌐 Real</button>
+        <button class="sport-mode-tab" id="tabFic" onclick="setMode('fic')">🎮 Fictício</button>
+    </div>
+
+    <!-- ===================== REAL FOOTBALL ===================== -->
+    <div id="panelReal" class="sport-panel active">
+
+        <!-- League Filter -->
+        <div class="league-tabs" id="leagueTabs">
+            <div class="league-tab active" data-lid="brasileirao_a" onclick="selectLeague('brasileirao_a')">🇧🇷
+                Brasileirão A</div>
+            <div class="league-tab" data-lid="brasileirao_b" onclick="selectLeague('brasileirao_b')">🇧🇷 Série B</div>
+            <div class="league-tab" data-lid="copa_brasil" onclick="selectLeague('copa_brasil')">🏆 Copa BR</div>
+            <div class="league-tab" data-lid="copa_mundo" onclick="selectLeague('copa_mundo')">🌍 Copa do Mundo</div>
+            <div class="league-tab" data-lid="libertadores" onclick="selectLeague('libertadores')">🌎 Libertadores</div>
+            <div class="league-tab" data-lid="amistosos" onclick="selectLeague('amistosos')">🤝 Amistosos</div>
+        </div>
+
+        <div id="liveSection">
+            <div class="section-title">🔴 Ao Vivo</div>
+            <div id="liveGames">
+                <div class="loading-placeholder">
+                    <div class="spinner spinner-sm"></div> Buscando jogos ao vivo...
+                </div>
+            </div>
+        </div>
+
+        <div id="upcomingSection">
+            <div class="section-title">📅 Próximos Jogos</div>
+            <div id="upcomingGames">
+                <div class="loading-placeholder">
+                    <div class="spinner spinner-sm"></div> Buscando próximos jogos...
+                </div>
+            </div>
+        </div>
+
+        <div id="recentSection">
+            <div class="section-title">✅ Resultados Recentes</div>
+            <div id="recentGames">
+                <div class="loading-placeholder">
+                    <div class="spinner spinner-sm"></div> Carregando resultados...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== FICTIONAL FOOTBALL ===================== -->
+    <div id="panelFic" class="sport-panel">
+        <div class="section-title">🎮 Liga Fictícia</div>
+        <div id="ficGames"></div>
+        <div style="padding:4px 16px 16px">
+            <button class="btn btn-outline btn-full" onclick="generateFicMatches()">🔄 Gerar Novas Partidas</button>
+        </div>
+    </div>
+
+    <!-- ===================== BET MODAL ===================== -->
+    <div class="modal" id="betModal">
+        <div class="modal-box">
+            <div class="modal-handle"></div>
+            <button class="modal-close" onclick="closeModal('betModal')">✕</button>
+            <div class="modal-title" id="modalTitle">⚽ Apostar</div>
+            <div class="modal-match-info" id="modalInfo"></div>
+
+            <div class="input-group">
+                <label>Valor da Aposta (BC)</label>
+                <input type="number" id="betAmount" value="50" min="1" />
+            </div>
+            <div class="bet-row">
+                <span class="bet-preset" onclick="setBA(10)">10</span>
+                <span class="bet-preset" onclick="setBA(50)">50</span>
+                <span class="bet-preset" onclick="setBA(100)">100</span>
+                <span class="bet-preset" onclick="setBA(500)">500</span>
+            </div>
+
+            <div class="potential-win" id="potentialWin">Ganho potencial: —</div>
+            <div class="result-box mt-12" id="betResult">Confirme sua aposta!</div>
+            <button class="btn btn-gold btn-full mt-12" id="confirmBetBtn" onclick="confirmBet()">✅ CONFIRMAR
+                APOSTA</button>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
+        <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
+        <a href="games.html" class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>
+        <a href="sports.html" class="nav-item active"><span class="nav-icon">⚽</span>Futebol</a>
+        <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="module" src="js/sports.js"></script>
+</body>
+
+</html>

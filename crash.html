@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Crash — BrunoBet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <style>
+        /* ─── Crash Page Styles ─────────────────────────────── */
+        body {
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 70% 50% at 10% 100%, rgba(255, 59, 92, 0.1) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 90% 0%, rgba(123, 47, 247, 0.1) 0%, transparent 60%);
+        }
+
+        /* ─── Canvas Chart ─────────────────────────────────── */
+        .crash-chart-wrap {
+            margin: 0 16px 0;
+            background: var(--card);
+            border: 1px solid var(--border2);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            height: 240px;
+        }
+
+        @media (min-height: 700px) {
+            .crash-chart-wrap {
+                height: 280px;
+            }
+        }
+
+        #crashCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* ─── Multiplier overlay on chart ─────────────────── */
+        .crash-mult-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .crash-mult-big {
+            font-family: "Orbitron", sans-serif;
+            font-size: clamp(42px, 12vw, 68px);
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 40px currentColor;
+            line-height: 1;
+            transition: color 0.3s;
+        }
+
+        .crash-mult-big.safe {
+            color: var(--green);
+        }
+
+        .crash-mult-big.warn {
+            color: var(--gold);
+        }
+
+        .crash-mult-big.danger {
+            color: var(--red);
+        }
+
+        .crash-mult-big.crashed {
+            color: var(--red);
+            animation: crashPulse 0.4s ease forwards;
+        }
+
+        @keyframes crashPulse {
+            0% {
+                transform: scale(1);
+            }
+
+            40% {
+                transform: scale(1.18);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .crash-status-badge {
+            font-family: "Rajdhani", sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 4px 14px;
+            border-radius: 20px;
+            color: #000;
+        }
+
+        .crash-status-badge.waiting {
+            background: var(--gold);
+            color: #000;
+        }
+
+        .crash-status-badge.running {
+            background: var(--green);
+            color: #000;
+        }
+
+        .crash-status-badge.crashed {
+            background: var(--red);
+            color: #fff;
+        }
+
+        /* ─── Live players strip ───────────────────────────── */
+        .live-strip {
+            display: flex;
+            gap: 6px;
+            padding: 8px 16px 4px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .live-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .live-player {
+            flex-shrink: 0;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text2);
+            white-space: nowrap;
+        }
+
+        .live-player.cashed {
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .live-player.busted {
+            border-color: var(--red);
+            color: var(--red);
+            opacity: 0.5;
+        }
+
+        /* ─── Bet panel ─────────────────────────────────────── */
+        .bet-panel {
+            margin: 12px 16px 0;
+            background: var(--card);
+            border: 1px solid var(--border2);
+            border-radius: 20px;
+            padding: 18px 16px;
+        }
+
+        .bet-panel-row {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+
+        .bet-input-wrap {
+            flex: 1;
+        }
+
+        .bet-input-wrap label {
+            display: block;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .bet-input-inner {
+            position: relative;
+        }
+
+        .bet-currency-prefix {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: "Orbitron", sans-serif;
+            font-size: 11px;
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        .bet-num-input {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border2);
+            border-radius: 12px;
+            padding: 13px 12px 13px 40px;
+            color: var(--text);
+            font-size: 18px;
+            font-family: "Orbitron", sans-serif;
+            font-weight: 700;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .bet-num-input:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(245, 200, 66, 0.12);
+        }
+
+        .auto-cashout-wrap {
+            flex: 0 0 110px;
+        }
+
+        /* ─── Cashout / Play button ─────────────────────────── */
+        .crash-action-btn {
+            width: 100%;
+            margin-top: 12px;
+            padding: 16px;
+            border-radius: 14px;
+            font-family: "Bebas Neue", sans-serif;
+            font-size: 20px;
+            letter-spacing: 3px;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .crash-action-btn::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .crash-action-btn.play {
+            background: linear-gradient(135deg, #00c853, var(--green));
+            color: #000;
+            box-shadow: 0 4px 20px rgba(0, 230, 118, 0.35);
+        }
+
+        .crash-action-btn.play:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 230, 118, 0.5);
+        }
+
+        .crash-action-btn.cashout {
+            background: linear-gradient(135deg, var(--gold2), var(--gold));
+            color: #000;
+            box-shadow: 0 4px 20px rgba(245, 200, 66, 0.4);
+            animation: pulseGold 1s ease-in-out infinite;
+        }
+
+        @keyframes pulseGold {
+
+            0%,
+            100% {
+                box-shadow: 0 4px 20px rgba(245, 200, 66, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 4px 40px rgba(245, 200, 66, 0.7);
+            }
+        }
+
+        .crash-action-btn.waiting-btn {
+            background: var(--card2);
+            color: var(--muted);
+            border: 1px solid var(--border2);
+            cursor: not-allowed;
+        }
+
+        .crash-action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            animation: none;
+            transform: none;
+        }
+
+        /* ─── Auto cashout toggle ───────────────────────────── */
+        .auto-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .auto-label {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .toggle-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toggle {
+            width: 36px;
+            height: 20px;
+            background: var(--border2);
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.2s;
+            border: none;
+        }
+
+        .toggle::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            background: #fff;
+            border-radius: 50%;
+            transition: left 0.2s;
+        }
+
+        .toggle.on {
+            background: var(--green);
+        }
+
+        .toggle.on::after {
+            left: 18px;
+        }
+
+        .auto-val-input {
+            width: 64px;
+            background: var(--surface);
+            border: 1px solid var(--border2);
+            border-radius: 8px;
+            padding: 5px 8px;
+            color: var(--gold);
+            font-family: "Orbitron", sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+        }
+
+        .auto-val-input:focus {
+            border-color: var(--gold);
+        }
+
+        /* ─── Quick bet presets ────────────────────────────── */
+        .bet-presets {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .preset-btn {
+            flex: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 4px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text2);
+            cursor: pointer;
+            font-family: "Rajdhani", sans-serif;
+            transition: all 0.15s;
+            text-align: center;
+        }
+
+        .preset-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: rgba(245, 200, 66, 0.06);
+        }
+
+        /* ─── History mini ──────────────────────────────────── */
+        .crash-history-strip {
+            display: flex;
+            gap: 6px;
+            padding: 0 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            margin-top: 14px;
+        }
+
+        .crash-history-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .crash-hist-pill {
+            flex-shrink: 0;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-family: "Orbitron", sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .crash-hist-pill.high {
+            background: rgba(0, 230, 118, 0.12);
+            color: var(--green);
+            border: 1px solid rgba(0, 230, 118, 0.25);
+        }
+
+        .crash-hist-pill.mid {
+            background: rgba(245, 200, 66, 0.1);
+            color: var(--gold);
+            border: 1px solid rgba(245, 200, 66, 0.2);
+        }
+
+        .crash-hist-pill.low {
+            background: rgba(255, 59, 92, 0.1);
+            color: var(--red);
+            border: 1px solid rgba(255, 59, 92, 0.2);
+        }
+
+        /* ─── Result toast overlay ──────────────────────────── */
+        .round-result-banner {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%) translateY(60px);
+            background: rgba(14, 21, 38, 0.95);
+            border-radius: 14px;
+            padding: 10px 20px;
+            font-family: "Rajdhani", sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .round-result-banner.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .round-result-banner.win {
+            border: 1px solid var(--green);
+            color: var(--green);
+        }
+
+        .round-result-banner.lose {
+            border: 1px solid var(--red);
+            color: var(--red);
+        }
+
+        /* ─── Waiting countdown ─────────────────────────────── */
+        .countdown-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(9, 13, 28, 0.7);
+            flex-direction: column;
+            gap: 8px;
+            border-radius: 20px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .countdown-overlay.show {
+            opacity: 1;
+        }
+
+        .countdown-num {
+            font-family: "Orbitron", sans-serif;
+            font-size: 56px;
+            font-weight: 900;
+            color: var(--gold);
+            text-shadow: 0 0 30px var(--gold);
+            animation: countPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes countPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.08);
+            }
+        }
+
+        .countdown-label {
+            font-family: "Rajdhani", sans-serif;
+            font-size: 13px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        /* ─── Rocket emoji on chart ─────────────────────────── */
+        .rocket-dot {
+            position: absolute;
+            font-size: 20px;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            filter: drop-shadow(0 0 8px rgba(0, 230, 118, 0.8));
+            transition: left 0.1s linear, bottom 0.1s linear;
+            z-index: 5;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loader -->
+    <div class="loading-overlay" id="loader">
+        <div style="font-size:48px;margin-bottom:8px">📈</div>
+        <div class="loading-logo">CRASH</div>
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Header -->
+    <div class="page-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <a href="games.html"
+                style="background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:6px 10px;color:var(--text2);font-size:13px;font-weight:700;text-decoration:none;">←
+                Voltar</a>
+            <div class="page-title">📈 Crash</div>
+        </div>
+        <div class="balance-chip" id="headerBal">🪙 —</div>
+    </div>
+
+    <!-- History strip (last rounds) -->
+    <div class="crash-history-strip" id="historyStrip">
+        <!-- filled by JS -->
+    </div>
+
+    <!-- Chart -->
+    <div class="crash-chart-wrap" style="margin-top:8px;">
+        <canvas id="crashCanvas"></canvas>
+
+        <!-- Multiplier overlay -->
+        <div class="crash-mult-overlay">
+            <div class="crash-mult-big safe" id="multDisplay">1.00×</div>
+            <div class="crash-status-badge waiting" id="statusBadge">AGUARDANDO</div>
+        </div>
+
+        <!-- Countdown overlay -->
+        <div class="countdown-overlay" id="countdownOverlay">
+            <div class="countdown-num" id="countdownNum">5</div>
+            <div class="countdown-label">Próxima rodada em</div>
+        </div>
+
+        <!-- Result banner -->
+        <div class="round-result-banner" id="resultBanner"></div>
+
+        <!-- Rocket -->
+        <div class="rocket-dot" id="rocketDot" style="display:none;">🚀</div>
+    </div>
+
+    <!-- Live players (simulated) -->
+    <div class="live-strip" id="liveStrip"></div>
+
+    <!-- Bet Panel -->
+    <div class="bet-panel">
+        <div class="bet-panel-row">
+            <div class="bet-input-wrap">
+                <label>Valor da Aposta</label>
+                <div class="bet-input-inner">
+                    <span class="bet-currency-prefix">BC</span>
+                    <input type="number" id="crashBet" class="bet-num-input" value="50" min="1" step="1" />
+                </div>
+            </div>
+        </div>
+
+        <div class="bet-presets">
+            <button class="preset-btn" onclick="setPreset(10)">10</button>
+            <button class="preset-btn" onclick="setPreset(50)">50</button>
+            <button class="preset-btn" onclick="setPreset(100)">100</button>
+            <button class="preset-btn" onclick="setPreset(250)">250</button>
+            <button class="preset-btn" onclick="setPreset(500)">500</button>
+            <button class="preset-btn" id="halfBtn" onclick="setHalf()">½</button>
+        </div>
+
+        <div class="auto-row">
+            <span class="auto-label">Auto Cashout</span>
+            <div class="toggle-wrap">
+                <button class="toggle" id="autoToggle" onclick="toggleAuto()"></button>
+                <input type="number" id="autoVal" class="auto-val-input" value="2.00" min="1.01" step="0.1"
+                    placeholder="2.00" disabled />
+                <span style="font-size:11px;color:var(--muted);">×</span>
+            </div>
+        </div>
+
+        <button class="crash-action-btn play" id="crashActionBtn" onclick="crashAction()">
+            APOSTAR
+        </button>
+    </div>
+
+    <!-- Bottom nav -->
+    <nav class="bottom-nav"
+        style="position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);background:rgba(9,13,28,0.97);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;z-index:1000;padding:0 4px 4px;padding-bottom:env(safe-area-inset-bottom,4px);">
+        <a href="dashboard.html" class="nav-item"
+            style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;text-decoration:none;color:var(--muted);font-size:9px;letter-spacing:.8px;font-weight:700;text-transform:uppercase;padding:8px 4px;">
+            <span class="nav-icon">🏠</span>Início
+        </a>
+        <a href="games.html" class="nav-item active"
+            style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;text-decoration:none;color:var(--gold);font-size:9px;letter-spacing:.8px;font-weight:700;text-transform:uppercase;padding:8px 4px;">
+            <span class="nav-icon" style="filter:drop-shadow(0 0 8px var(--gold));">🎮</span>Jogos
+        </a>
+        <a href="profile.html" class="nav-item"
+            style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;text-decoration:none;color:var(--muted);font-size:9px;letter-spacing:.8px;font-weight:700;text-transform:uppercase;padding:8px 4px;">
+            <span class="nav-icon">👤</span>Perfil
+        </a>
+        <a href="wallet.html" class="nav-item"
+            style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;text-decoration:none;color:var(--muted);font-size:9px;letter-spacing:.8px;font-weight:700;text-transform:uppercase;padding:8px 4px;">
+            <span class="nav-icon">💰</span>Carteira
+        </a>
+    </nav>
+
+    <script type="module">
+        import { guardPage, formatBC, showToast, applyResult, db, doc, getDoc } from "./js/main.js";
+
+        // ── Auth ──────────────────────────────────────────────────
+        const { user } = await guardPage();
+        const uid = user.uid;
+        let currentBalance = 0;
+
+        async function refreshBal() {
+            const snap = await getDoc(doc(db, "users", uid));
+            currentBalance = snap.data()?.brunobetBalance ?? 0;
+            document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
+        }
+        await refreshBal();
+        document.getElementById("loader").style.display = "none";
+
+        // ── Canvas Setup ──────────────────────────────────────────
+        const canvas = document.getElementById("crashCanvas");
+        const ctx = canvas.getContext("2d");
+        let W, H;
+
+        function resize() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            W = canvas.width = rect.width * devicePixelRatio;
+            H = canvas.height = rect.height * devicePixelRatio;
+            canvas.style.width = rect.width + "px";
+            canvas.style.height = rect.height + "px";
+        }
+        resize();
+        window.addEventListener("resize", resize);
+
+        // ── Game State ────────────────────────────────────────────
+        const PHASES = { WAITING: "waiting", RUNNING: "running", CRASHED: "crashed" };
+
+        let phase = PHASES.WAITING;
+        let mult = 1.0;
+        let crashAt = 2.0;
+        let startTime = 0;
+        let betPlaced = false;   // did current user bet this round?
+        let cashedOut = false;   // did current user cash out?
+        let userBet = 0;
+        let autoOn = false;
+        let autoVal = 2.0;
+        let countdownSec = 5;
+        let countdownTimer = null;
+        let gameTimer = null;
+        let rafId = null;
+
+        // Chart data: array of {x: 0-1, y: 0-1} normalized points
+        let chartPoints = [];
+        const CRASH_HISTORY = [];
+
+        // Simulated live players
+        const FAKE_NAMES = ["Bruno", "Ana", "Pedro", "Lucas", "Sofia", "Geovan", "Maria", "João", "Lia", "Kai"];
+        let livePlayers = [];
+
+        // ── Helpers ──────────────────────────────────────────────
+        function generateCrashPoint() {
+            const r = Math.random();
+            if (r < 0.06) return 1.0 + Math.random() * 0.25;          // instant bust
+            if (r < 0.25) return 1.1 + Math.random() * 0.8;           // low
+            if (r < 0.55) return 1.9 + Math.random() * 1.5;           // medium
+            if (r < 0.80) return 3.4 + Math.random() * 4;             // high
+            if (r < 0.95) return 7 + Math.random() * 13;             // very high
+            return 20 + Math.random() * 80;                            // moon
+        }
+
+        // mult grows exponentially like Blaze: m = e^(0.00006 * ms)
+        // We use simpler: m = 1 * 1.015^(ticks) where tick = 100ms
+        function multAtTime(elapsedMs) {
+            return Math.pow(Math.E, 0.00006 * elapsedMs);
+        }
+
+        function multColor(m) {
+            if (m < 2) return "#00e676";
+            if (m < 5) return "#f5c842";
+            if (m < 10) return "#ff8c00";
+            return "#ff3b5c";
+        }
+
+        function updateMultDisplay(m, state) {
+            const el = document.getElementById("multDisplay");
+            el.textContent = m.toFixed(2) + "×";
+            if (state === "crashed") {
+                el.className = "crash-mult-big crashed";
+            } else if (m >= 10) {
+                el.className = "crash-mult-big danger";
+            } else if (m >= 3) {
+                el.className = "crash-mult-big warn";
+            } else {
+                el.className = "crash-mult-big safe";
+            }
+        }
+
+        function updateStatusBadge(text, cls) {
+            const el = document.getElementById("statusBadge");
+            el.textContent = text;
+            el.className = "crash-status-badge " + cls;
+        }
+
+        // ── Draw Chart ────────────────────────────────────────────
+        function drawChart() {
+            ctx.clearRect(0, 0, W, H);
+
+            if (chartPoints.length < 2) return;
+
+            const PAD_L = 0.06 * W;
+            const PAD_B = 0.08 * H;
+            const CW = W - PAD_L;
+            const CH = H - PAD_B;
+
+            // Max mult visible on Y axis (auto-scale)
+            const maxY = Math.max(2, mult * 1.15);
+
+            function toCanvasX(nx) { return PAD_L + nx * CW; }
+            function toCanvasY(ny) { return CH - ny * CH + 0; }  // ny = 0 bottom, 1 top
+
+            // Background grid lines
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            for (let i = 1; i <= 4; i++) {
+                const y = (CH / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(PAD_L, y);
+                ctx.lineTo(W, y);
+                ctx.stroke();
+            }
+            for (let i = 0; i <= 4; i++) {
+                const x = PAD_L + (CW / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, CH);
+                ctx.stroke();
+            }
+
+            // Gradient fill under curve
+            const grad = ctx.createLinearGradient(0, 0, 0, CH);
+            const col = phase === PHASES.CRASHED ? "255,59,92" : "0,230,118";
+            grad.addColorStop(0, `rgba(${col},0.25)`);
+            grad.addColorStop(0.7, `rgba(${col},0.06)`);
+            grad.addColorStop(1, `rgba(${col},0)`);
+
+            ctx.beginPath();
+            ctx.moveTo(toCanvasX(0), toCanvasY(0));
+
+            for (const pt of chartPoints) {
+                const nx = pt.x;
+                const ny = Math.min(1, (pt.m - 1) / (maxY - 1));
+                ctx.lineTo(toCanvasX(nx), toCanvasY(ny));
+            }
+
+            const lastPt = chartPoints[chartPoints.length - 1];
+            const lastNY = Math.min(1, (lastPt.m - 1) / (maxY - 1));
+            ctx.lineTo(toCanvasX(lastPt.x), CH);
+            ctx.lineTo(toCanvasX(0), CH);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Curve line
+            ctx.beginPath();
+            ctx.moveTo(toCanvasX(0), toCanvasY(0));
+            for (const pt of chartPoints) {
+                const nx = pt.x;
+                const ny = Math.min(1, (pt.m - 1) / (maxY - 1));
+                ctx.lineTo(toCanvasX(nx), toCanvasY(ny));
+            }
+
+            const lineColor = phase === PHASES.CRASHED ? "#ff3b5c" : "#00e676";
+            ctx.strokeStyle = lineColor;
+            ctx.lineWidth = 3 * devicePixelRatio;
+            ctx.lineJoin = "round";
+            ctx.shadowColor = lineColor;
+            ctx.shadowBlur = 12 * devicePixelRatio;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Rocket dot position
+            const rocket = document.getElementById("rocketDot");
+            if (phase === PHASES.RUNNING && chartPoints.length > 0) {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                const scaleX = rect.width / W;
+                const scaleY = rect.height / H;
+                const rx = toCanvasX(lastPt.x) * scaleX;
+                const ry = toCanvasY(lastNY) * scaleY;
+                rocket.style.display = "block";
+                rocket.style.left = rx + "px";
+                rocket.style.bottom = (rect.height - ry) + "px";
+            } else {
+                rocket.style.display = "none";
+            }
+        }
+
+        // ── Live Players (simulated) ──────────────────────────────
+        function spawnLivePlayers() {
+            livePlayers = [];
+            const count = 4 + Math.floor(Math.random() * 6);
+            for (let i = 0; i < count; i++) {
+                const name = FAKE_NAMES[Math.floor(Math.random() * FAKE_NAMES.length)];
+                const bet = [10, 20, 50, 100, 200, 500][Math.floor(Math.random() * 6)];
+                const cashAt = (1.2 + Math.random() * 4).toFixed(2);
+                livePlayers.push({ name, bet, cashAt: parseFloat(cashAt), cashed: false, busted: false });
+            }
+            renderLivePlayers();
+        }
+
+        function renderLivePlayers() {
+            const strip = document.getElementById("liveStrip");
+            strip.innerHTML = livePlayers.map(p => {
+                let cls = "";
+                let label = `${p.name}: ${p.bet} BC`;
+                if (p.cashed) { cls = "cashed"; label += ` ✅ ${p.cashAt}×`; }
+                else if (p.busted) { cls = "busted"; label += " 💥"; }
+                return `<div class="live-player ${cls}">${label}</div>`;
+            }).join("");
+        }
+
+        function updateLivePlayers(m) {
+            let changed = false;
+            for (const p of livePlayers) {
+                if (!p.cashed && !p.busted && m >= p.cashAt) {
+                    p.cashed = true; changed = true;
+                }
+            }
+            if (changed) renderLivePlayers();
+        }
+
+        // ── History Strip ─────────────────────────────────────────
+        function pushHistory(m) {
+            CRASH_HISTORY.unshift(parseFloat(m.toFixed(2)));
+            if (CRASH_HISTORY.length > 12) CRASH_HISTORY.pop();
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const strip = document.getElementById("historyStrip");
+            strip.innerHTML = CRASH_HISTORY.map(m => {
+                const cls = m >= 3 ? "high" : m >= 1.5 ? "mid" : "low";
+                return `<div class="crash-hist-pill ${cls}">${m.toFixed(2)}×</div>`;
+            }).join("");
+        }
+
+        // Pre-fill some fake history
+        [2.14, 1.03, 5.72, 1.88, 11.4, 1.24, 3.31, 7.08].forEach(m => CRASH_HISTORY.push(m));
+        renderHistory();
+
+        // ── Game Loop ─────────────────────────────────────────────
+        function startWaiting() {
+            phase = PHASES.WAITING;
+            mult = 1.0;
+            chartPoints = [];
+            betPlaced = false;
+            cashedOut = false;
+            userBet = 0;
+            spawnLivePlayers();
+            drawChart();
+            updateMultDisplay(1.0, "waiting");
+            updateStatusBadge("AGUARDANDO", "waiting");
+            updateActionBtn();
+
+            // Countdown 5 seconds
+            countdownSec = 5;
+            const countEl = document.getElementById("countdownNum");
+            const overlay = document.getElementById("countdownOverlay");
+            overlay.classList.add("show");
+            countEl.textContent = countdownSec;
+
+            countdownTimer = setInterval(() => {
+                countdownSec--;
+                countEl.textContent = Math.max(0, countdownSec);
+                if (countdownSec <= 0) {
+                    clearInterval(countdownTimer);
+                    overlay.classList.remove("show");
+                    startRound();
+                }
+            }, 1000);
+        }
+
+        function startRound() {
+            phase = PHASES.RUNNING;
+            crashAt = generateCrashPoint();
+            startTime = performance.now();
+            chartPoints = [{ x: 0, m: 1.0 }];
+
+            updateStatusBadge("VOANDO", "running");
+            if (betPlaced) updateActionBtn();
+
+            // Mark all fake players as potentially busted at round start
+            for (const p of livePlayers) { p.busted = false; p.cashed = false; }
+
+            function tick(now) {
+                const elapsed = now - startTime;
+                mult = Math.max(1.0, multAtTime(elapsed));
+
+                // Normalize x: assume max ~30s for x=1
+                const nx = Math.min(1, elapsed / 30000);
+                chartPoints.push({ x: nx, m: mult });
+
+                updateMultDisplay(mult, "running");
+                updateLivePlayers(mult);
+
+                // Auto cashout
+                if (betPlaced && !cashedOut && autoOn && mult >= autoVal) {
+                    doCashout();
+                }
+
+                drawChart();
+
+                if (mult >= crashAt) {
+                    doCrash(elapsed);
+                    return;
+                }
+
+                rafId = requestAnimationFrame(tick);
+            }
+
+            rafId = requestAnimationFrame(tick);
+        }
+
+        function doCrash(elapsed) {
+            cancelAnimationFrame(rafId);
+            phase = PHASES.CRASHED;
+            mult = crashAt;
+
+            updateMultDisplay(mult, "crashed");
+            updateStatusBadge(`CRASH! ${mult.toFixed(2)}×`, "crashed");
+
+            // All non-cashed fake players bust
+            for (const p of livePlayers) { if (!p.cashed) p.busted = true; }
+            renderLivePlayers();
+
+            // User lost if bet and didn't cash out
+            if (betPlaced && !cashedOut) {
+                showResult(`💥 Crashou em ${mult.toFixed(2)}× — Perdeu BC ${formatBC(userBet)}`, "lose");
+                applyResult(uid, -userBet, "Crash", { bet: userBet, mult: mult.toFixed(2), won: false })
+                    .then(bal => { currentBalance = bal; document.getElementById("headerBal").textContent = `🪙 ${formatBC(bal)}`; });
+                showToast(`CRASH ${mult.toFixed(2)}× — Perdeu BC ${formatBC(userBet)}`, "lose");
+            }
+
+            pushHistory(mult);
+            updateActionBtn();
+            drawChart();
+
+            // Wait 6s then restart
+            setTimeout(startWaiting, 6000);
+        }
+
+        async function doCashout() {
+            if (!betPlaced || cashedOut || phase !== PHASES.RUNNING) return;
+            cashedOut = true;
+
+            const winnings = +(userBet * mult).toFixed(2);
+            const net = +(winnings - userBet).toFixed(2);
+
+            showResult(`✅ Sacou em ${mult.toFixed(2)}× — +BC ${formatBC(net)}`, "win");
+            showToast(`Sacou ${mult.toFixed(2)}× ! +BC ${formatBC(net)}`, "win");
+
+            currentBalance = await applyResult(uid, net, "Crash", {
+                bet: userBet, mult: mult.toFixed(2), won: true,
+            });
+            document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
+            updateActionBtn();
+        }
+
+        // ── Bet ──────────────────────────────────────────────────
+        async function placeBet() {
+            const betVal = parseFloat(document.getElementById("crashBet").value);
+            if (!betVal || betVal <= 0 || betVal > currentBalance) {
+                showToast("Saldo insuficiente ou valor inválido!", "lose");
+                return;
+            }
+            betPlaced = true;
+            userBet = betVal;
+
+            // Deduct immediately
+            currentBalance -= betVal;
+            document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
+
+            // Update balance in Firestore
+            const { updateDoc, doc: firestoreDoc, increment } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+            await updateDoc(firestoreDoc(db, "users", uid), { brunobetBalance: currentBalance });
+
+            updateActionBtn();
+            showToast(`Apostou BC ${formatBC(betVal)} — Boa sorte!`, "info");
+        }
+
+        // ── Action button logic ───────────────────────────────────
+        function updateActionBtn() {
+            const btn = document.getElementById("crashActionBtn");
+
+            if (phase === PHASES.WAITING) {
+                if (betPlaced) {
+                    btn.textContent = "APOSTA CONFIRMADA ✓";
+                    btn.className = "crash-action-btn waiting-btn";
+                    btn.disabled = true;
+                } else {
+                    btn.textContent = "APOSTAR";
+                    btn.className = "crash-action-btn play";
+                    btn.disabled = false;
+                }
+            } else if (phase === PHASES.RUNNING) {
+                if (betPlaced && !cashedOut) {
+                    btn.innerHTML = `SACAR <span id="cashoutVal">${(userBet * mult).toFixed(2)}</span> BC`;
+                    btn.className = "crash-action-btn cashout";
+                    btn.disabled = false;
+                } else if (betPlaced && cashedOut) {
+                    btn.textContent = "✅ SACOU";
+                    btn.className = "crash-action-btn waiting-btn";
+                    btn.disabled = true;
+                } else {
+                    btn.textContent = "AGUARDE…";
+                    btn.className = "crash-action-btn waiting-btn";
+                    btn.disabled = true;
+                }
+            } else if (phase === PHASES.CRASHED) {
+                btn.textContent = "PRÓXIMA RODADA…";
+                btn.className = "crash-action-btn waiting-btn";
+                btn.disabled = true;
+            }
+        }
+
+        // Live update cashout amount on button
+        setInterval(() => {
+            if (phase === PHASES.RUNNING && betPlaced && !cashedOut) {
+                const el = document.getElementById("cashoutVal");
+                if (el) el.textContent = (userBet * mult).toFixed(2);
+            }
+        }, 100);
+
+        // ── Crash action dispatch ────────────────────────────────
+        window.crashAction = async function () {
+            if (phase === PHASES.WAITING && !betPlaced) {
+                await placeBet();
+            } else if (phase === PHASES.RUNNING && betPlaced && !cashedOut) {
+                await doCashout();
+            }
+        };
+
+        // ── Result banner ─────────────────────────────────────────
+        function showResult(text, type) {
+            const el = document.getElementById("resultBanner");
+            el.textContent = text;
+            el.className = `round-result-banner ${type} show`;
+            setTimeout(() => el.classList.remove("show"), 4000);
+        }
+
+        // ── Preset buttons ────────────────────────────────────────
+        window.setPreset = (v) => { document.getElementById("crashBet").value = v; };
+        window.setHalf = () => { document.getElementById("crashBet").value = Math.floor(currentBalance / 2); };
+
+        // ── Auto cashout ──────────────────────────────────────────
+        window.toggleAuto = function () {
+            autoOn = !autoOn;
+            const toggle = document.getElementById("autoToggle");
+            const input = document.getElementById("autoVal");
+            toggle.classList.toggle("on", autoOn);
+            input.disabled = !autoOn;
+        };
+        document.getElementById("autoVal").addEventListener("input", (e) => {
+            autoVal = parseFloat(e.target.value) || 2.0;
+        });
+
+        // ── Start ─────────────────────────────────────────────────
+        startWaiting();
+    </script>
+</body>
+
+</html>

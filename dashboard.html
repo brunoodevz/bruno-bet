@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BrunoBet — Home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+
+<body>
+    <div class="loading-overlay" id="loader">
+        <div class="logo-icon-load">🎰</div>
+        <div class="loading-logo">BrunoBet</div>
+        <div class="spinner"></div>
+    </div>
+
+    <div class="page-header">
+        <div class="header-left">
+            <div class="page-title">BrunoBet</div>
+            <div id="levelBadge" class="level-badge level-bronze">🥉 Bronze</div>
+        </div>
+        <div class="balance-chip" id="headerBal">🪙 —</div>
+    </div>
+
+    <div class="page-content">
+        <!-- Hero Balance Card -->
+        <div class="hero-card">
+            <div class="hero-bg-icon">🎰</div>
+            <div class="hero-label">Saldo BrunoBet</div>
+            <div class="hero-balance" id="heroBal">—</div>
+            <div class="hero-sub">BrunoCoins disponíveis</div>
+            <div class="xp-section">
+                <div class="xp-row">
+                    <span class="xp-label">XP</span>
+                    <span id="xpVal" class="xp-label">0 XP</span>
+                </div>
+                <div class="xp-bar-wrap">
+                    <div class="xp-bar-fill" id="xpBar" style="width:0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <a href="games.html" class="quick-btn quick-games">
+                <span class="q-icon">🎮</span>
+                <span class="q-label">Jogos</span>
+            </a>
+            <a href="sports.html" class="quick-btn quick-sports">
+                <span class="q-icon">⚽</span>
+                <span class="q-label">Futebol</span>
+            </a>
+            <a href="wallet.html" class="quick-btn quick-wallet">
+                <span class="q-icon">💸</span>
+                <span class="q-label">Sacar</span>
+            </a>
+            <a href="profile.html" class="quick-btn quick-profile">
+                <span class="q-icon">🏆</span>
+                <span class="q-label">Rank</span>
+            </a>
+        </div>
+
+        <!-- Daily Missions -->
+        <div class="section-title">🎯 Missões do Dia</div>
+        <div class="card" style="padding:0;overflow:hidden;">
+            <div id="missionsContainer">
+                <div style="padding:20px;text-align:center;color:var(--muted);font-size:13px;">
+                    <div class="spinner spinner-sm" style="margin:0 auto 8px"></div>
+                    Carregando missões...
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Bets -->
+        <div class="section-title">📊 Últimas Apostas</div>
+        <div class="card" id="recentBets">
+            <div style="text-align:center;color:var(--muted);font-size:13px;">
+                <div class="spinner spinner-sm" style="margin:0 auto 8px"></div>
+                Carregando histórico...
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="section-title">📈 Suas Estatísticas</div>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-val" id="statWins">—</div>
+                <div class="stat-label">Vitórias</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-val text-red" id="statLosses">—</div>
+                <div class="stat-label">Derrotas</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-val text-neon" id="statWinRate">—</div>
+                <div class="stat-label">Taxa</div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item active"><span class="nav-icon">🏠</span>Home</a>
+        <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
+        <a href="games.html" class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>
+        <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
+        <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="module" src="js/dashboard.js"></script>
+</body>
+
+</html>

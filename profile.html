@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BrunoBet — Perfil</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <style>
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse 60% 50% at 0% 50%, rgba(123, 47, 247, .15) 0%, transparent 60%);
+        }
+
+        .avatar-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 16px 0;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon2), var(--neon));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-family: 'Bebas Neue', sans-serif;
+            box-shadow: 0 0 20px rgba(123, 47, 247, .4);
+            color: #fff;
+        }
+
+        .profile-name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            letter-spacing: 2px;
+            margin-top: 12px;
+        }
+
+        .profile-email {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            padding: 0 16px;
+            margin-top: 16px;
+        }
+
+        .stat-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 8px;
+            text-align: center;
+        }
+
+        .stat-val {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 24px;
+            color: var(--gold);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-key {
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .info-val {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .ref-box {
+            background: var(--surface);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 12px;
+            text-align: center;
+        }
+
+        .ref-code {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            letter-spacing: 4px;
+            color: var(--neon);
+        }
+
+        .ref-hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loading-overlay" id="loader">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="page-header">
+        <div class="page-title">👤 Perfil</div>
+        <div class="balance-chip" id="headerBal">🪙 —</div>
+    </div>
+
+    <div class="avatar-block">
+        <div class="avatar" id="avatarEl">?</div>
+        <div class="profile-name" id="profileName">...</div>
+        <div class="profile-email" id="profileEmail">...</div>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-box">
+            <div class="stat-val" id="statTotalBets">0</div>
+            <div class="stat-label">Apostas</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-val" id="statWins">0</div>
+            <div class="stat-label">Vitórias</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-val" id="statNet">0</div>
+            <div class="stat-label">Lucro BC</div>
+        </div>
+    </div>
+
+    <div class="section-title">Informações</div>
+    <div class="card">
+        <div class="info-row">
+            <span class="info-key">Username</span>
+            <span class="info-val" id="infoUser">—</span>
+        </div>
+        <div class="info-row">
+            <span class="info-key">UID</span>
+            <span class="info-val" id="infoUid" style="font-size:12px;word-break:break-all">—</span>
+        </div>
+        <div class="info-row">
+            <span class="info-key">BrunoBet Balance</span>
+            <span class="info-val text-gold" id="infoBet">— BC</span>
+        </div>
+        <div class="info-row">
+            <span class="info-key">BrunoBank Balance</span>
+            <span class="info-val" id="infoBank">— BC</span>
+        </div>
+        <div class="info-row">
+            <span class="info-key">Membro desde</span>
+            <span class="info-val" id="infoDate">—</span>
+        </div>
+    </div>
+
+    <div class="section-title">Código de Indicação</div>
+    <div style="padding:0 16px">
+        <div class="ref-box">
+            <div class="ref-code" id="refCode">—</div>
+            <div class="ref-hint">Compartilhe e ganhe 500 BC por indicação!</div>
+            <button class="btn btn-outline" style="margin-top:10px;font-size:12px" onclick="copyRef()">📋 Copiar
+                código</button>
+        </div>
+    </div>
+
+    <div style="padding:16px;margin-top:4px;">
+        <button class="btn btn-danger btn-full" onclick="doLogout()">🚪 Sair da conta</button>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item"><span class="icon">🏠</span>Home</a>
+        <a href="wallet.html" class="nav-item"><span class="icon">💰</span>Moedas</a>
+        <a href="games.html" class="nav-item"><span class="icon">🎮</span>Jogos</a>
+        <a href="sports.html" class="nav-item"><span class="icon">⚽</span>Futebol</a>
+        <a href="profile.html" class="nav-item active"><span class="icon">👤</span>Perfil</a>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="module">
+        import { guardPage, getHistory, logout, formatBC } from "./js/main.js";
+        import { auth, db } from "./js/firebase.js";
+        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        const { user, data } = await guardPage();
+
+        document.getElementById("loader").style.display = "none";
+
+        const name = data.username || "Jogador";
+        const initials = name.slice(0, 2).toUpperCase();
+        document.getElementById("avatarEl").textContent = initials;
+        document.getElementById("profileName").textContent = name;
+        document.getElementById("profileEmail").textContent = user.email?.replace("@brunobank.fake", "") || name;
+        document.getElementById("infoUser").textContent = name;
+        document.getElementById("infoUid").textContent = user.uid;
+        document.getElementById("infoBet").textContent = formatBC(data.brunobetBalance ?? 0) + " BC";
+        document.getElementById("infoBank").textContent = formatBC(data.brunobankBalance ?? 0) + " BC";
+        document.getElementById("headerBal").innerHTML = `🪙 ${formatBC(data.brunobetBalance ?? 0)} BC`;
+        document.getElementById("infoDate").textContent = data.createdAt ? new Date(data.createdAt).toLocaleDateString("pt-BR") : "—";
+
+        const code = data.referralCode || "—";
+        const display = code.length > 5 ? code.slice(0, 3) + "-" + code.slice(3) : code;
+        document.getElementById("refCode").textContent = display;
+
+        // Stats
+        const history = await getHistory(user.uid, 200);
+        const bets = history.filter(h => !h.type);
+        const wins = bets.filter(h => h.netChange > 0).length;
+        const net = bets.reduce((a, h) => a + h.netChange, 0);
+        document.getElementById("statTotalBets").textContent = bets.length;
+        document.getElementById("statWins").textContent = wins;
+        document.getElementById("statNet").textContent = (net >= 0 ? "+" : "") + Math.round(net);
+
+        window.copyRef = () => {
+            navigator.clipboard.writeText(display).then(() => {
+                const t = document.getElementById("toast");
+                t.textContent = "Código copiado!"; t.className = "toast show info";
+                setTimeout(() => t.classList.remove("show"), 2000);
+            });
+        };
+
+        window.doLogout = async () => {
+            if (confirm("Sair da BrunoBet?")) await logout();
+        };
+    </script>
+</body>
+
+</html>

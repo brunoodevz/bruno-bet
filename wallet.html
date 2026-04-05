@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BrunoBet — Carteira</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <style>
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse 70% 40% at 100% 0%, rgba(245, 200, 66, .1) 0%, transparent 60%);
+        }
+
+        .wallet-hero {
+            background: linear-gradient(135deg, #1a1a0d, #0f1a10);
+            border: 1px solid rgba(245, 200, 66, .2);
+            border-radius: 20px;
+            margin: 16px 16px 0;
+            padding: 24px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wallet-hero::after {
+            content: '💰';
+            position: absolute;
+            right: -10px;
+            bottom: -10px;
+            font-size: 80px;
+            opacity: .1;
+            transform: rotate(-15deg);
+        }
+
+        .wal-label {
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .wal-amount {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 48px;
+            color: var(--gold);
+            line-height: 1.1;
+            filter: drop-shadow(0 0 10px rgba(245, 200, 66, .3));
+        }
+
+        .wal-sub {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .bank-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin: 16px 16px 0;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .bank-label {
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .bank-amount {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            margin-top: 2px;
+        }
+
+        .withdraw-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin: 16px 16px 0;
+            padding: 20px;
+        }
+
+        .withdraw-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            letter-spacing: 1px;
+            color: var(--gold);
+            margin-bottom: 12px;
+        }
+
+        .pct-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .pct-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--text);
+            transition: border-color .2s;
+        }
+
+        .pct-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 0 16px;
+            margin-top: 8px;
+        }
+
+        .filter-tab {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            transition: all .2s;
+            letter-spacing: .5px;
+        }
+
+        .filter-tab.active {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #000;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loading-overlay" id="loader">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="page-header">
+        <div class="page-title">💰 Carteira</div>
+        <div class="balance-chip" id="headerBal">🪙 —</div>
+    </div>
+
+    <!-- BrunoBet Balance -->
+    <div class="wallet-hero">
+        <div class="wal-label">Saldo BrunoBet</div>
+        <div class="wal-amount" id="betBal">0</div>
+        <div class="wal-sub">BrunoCoins disponíveis</div>
+    </div>
+
+    <!-- BrunoBank Balance -->
+    <div class="bank-card">
+        <div class="bank-info">
+            <div class="bank-label">🏦 BrunoBank</div>
+            <div class="bank-amount" id="bankBal">— BC</div>
+        </div>
+        <div style="font-size:32px">🏦</div>
+    </div>
+
+    <!-- Withdraw -->
+    <div class="withdraw-card">
+        <div class="withdraw-title">💸 Sacar para BrunoBank</div>
+        <div class="pct-row">
+            <button class="pct-btn" onclick="setPct(25)">25%</button>
+            <button class="pct-btn" onclick="setPct(50)">50%</button>
+            <button class="pct-btn" onclick="setPct(75)">75%</button>
+            <button class="pct-btn" onclick="setPct(100)">MAX</button>
+        </div>
+        <div class="input-group">
+            <label>Valor a sacar (BC)</label>
+            <input type="number" id="withdrawAmount" placeholder="Ex: 100" min="1" />
+        </div>
+        <div id="withdrawMsg" style="min-height:20px;font-size:13px;font-weight:700;margin:8px 0;"></div>
+        <button class="btn btn-gold btn-full" onclick="doWithdraw()">💸 TRANSFERIR PARA BRUNOBANK</button>
+    </div>
+
+    <!-- Deposit / Add coins -->
+    <div class="withdraw-card" style="margin-top:12px;">
+        <div class="withdraw-title">🪙 Adicionar BrunoCoins</div>
+        <div style="color:var(--muted);font-size:13px;margin-bottom:12px;">Transfira BrunoCoins do BrunoBank para a
+            BrunoBet</div>
+        <div class="input-group">
+            <label>Valor a depositar (BC)</label>
+            <input type="number" id="depositAmount" placeholder="Ex: 200" min="1" />
+        </div>
+        <div id="depositMsg" style="min-height:20px;font-size:13px;font-weight:700;margin:8px 0;"></div>
+        <button class="btn btn-neon btn-full" onclick="doDeposit()">⬆️ TRANSFERIR DO BRUNOBANK</button>
+    </div>
+
+    <!-- History -->
+    <div class="section-title">Histórico</div>
+    <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterHistory('all')">Tudo</button>
+        <button class="filter-tab" onclick="filterHistory('win')">✅ Ganhos</button>
+        <button class="filter-tab" onclick="filterHistory('lose')">❌ Perdas</button>
+        <button class="filter-tab" onclick="filterHistory('transfer')">💸 Saques</button>
+    </div>
+    <div class="card" id="historyContainer" style="margin-bottom:8px;">
+        <div class="text-center text-muted" style="padding:16px">Carregando histórico...</div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item"><span class="icon">🏠</span>Home</a>
+        <a href="wallet.html" class="nav-item active"><span class="icon">💰</span>Moedas</a>
+        <a href="games.html" class="nav-item"><span class="icon">🎮</span>Jogos</a>
+        <a href="sports.html" class="nav-item"><span class="icon">⚽</span>Futebol</a>
+        <a href="profile.html" class="nav-item"><span class="icon">👤</span>Perfil</a>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="module">
+        import { guardPage, getHistory, formatBC } from "./js/main.js";
+        import { auth, db } from "./js/firebase.js";
+        import { doc, getDoc, updateDoc, addDoc, collection } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        const { user } = await guardPage();
+        const uid = user.uid;
+
+        function showToast(msg, type = "info") {
+            const t = document.getElementById("toast");
+            t.textContent = msg; t.className = `toast show ${type}`;
+            setTimeout(() => t.classList.remove("show"), 3000);
+        }
+
+        async function loadBalances() {
+            const snap = await getDoc(doc(db, "users", uid));
+            const data = snap.data() || {};
+            const bet = data.brunobetBalance ?? 0;
+            const bank = data.brunobankBalance ?? 0;
+            document.getElementById("betBal").textContent = formatBC(bet) + " BC";
+            document.getElementById("bankBal").textContent = formatBC(bank) + " BC";
+            document.getElementById("headerBal").innerHTML = `🪙 ${formatBC(bet)} BC`;
+            return { bet, bank };
+        }
+
+        window.setPct = async (pct) => {
+            const { bet } = await loadBalances();
+            document.getElementById("withdrawAmount").value = Math.floor(bet * pct / 100);
+        };
+
+        window.doWithdraw = async () => {
+            const val = parseFloat(document.getElementById("withdrawAmount").value);
+            const msg = document.getElementById("withdrawMsg");
+            if (!val || val <= 0) { msg.textContent = "Valor inválido."; msg.style.color = "var(--red)"; return; }
+            const snap = await getDoc(doc(db, "users", uid));
+            const data = snap.data() || {};
+            const bet = data.brunobetBalance ?? 0;
+            const bank = data.brunobankBalance ?? 0;
+            if (val > bet) { msg.textContent = "Saldo insuficiente na BrunoBet."; msg.style.color = "var(--red)"; return; }
+            if (val < 1) { msg.textContent = "Valor mínimo: 1 BC."; msg.style.color = "var(--red)"; return; }
+            await updateDoc(doc(db, "users", uid), {
+                brunobetBalance: bet - val,
+                brunobankBalance: bank + val,
+            });
+            await addDoc(collection(db, "brunobetHistory"), { uid, gameName: "Saque → BrunoBank", netChange: -val, balanceAfter: bet - val, bet: val, type: "withdraw", createdAt: Date.now() });
+            msg.textContent = `Transferido ${formatBC(val)} BC para o BrunoBank! ✅`;
+            msg.style.color = "var(--green)";
+            showToast(`Transferido ${formatBC(val)} BC para BrunoBank!`, "win");
+            await loadBalances();
+            loadHistoryData();
+        };
+
+        window.doDeposit = async () => {
+            const val = parseFloat(document.getElementById("depositAmount").value);
+            const msg = document.getElementById("depositMsg");
+            if (!val || val <= 0) { msg.textContent = "Valor inválido."; msg.style.color = "var(--red)"; return; }
+            const snap = await getDoc(doc(db, "users", uid));
+            const data = snap.data() || {};
+            const bet = data.brunobetBalance ?? 0;
+            const bank = data.brunobankBalance ?? 0;
+            if (val > bank) { msg.textContent = "Saldo insuficiente no BrunoBank."; msg.style.color = "var(--red)"; return; }
+            await updateDoc(doc(db, "users", uid), {
+                brunobetBalance: bet + val,
+                brunobankBalance: bank - val,
+            });
+            await addDoc(collection(db, "brunobetHistory"), { uid, gameName: "Depósito do BrunoBank", netChange: +val, balanceAfter: bet + val, bet: val, type: "deposit", createdAt: Date.now() });
+            msg.textContent = `Adicionado ${formatBC(val)} BC à BrunoBet! ✅`;
+            msg.style.color = "var(--green)";
+            showToast(`Adicionado ${formatBC(val)} BC!`, "win");
+            await loadBalances();
+            loadHistoryData();
+        };
+
+        let allHistory = [];
+        async function loadHistoryData() {
+            allHistory = await getHistory(uid, 50);
+            renderHistory("all");
+        }
+
+        const gameIcons = { "Fortune Geovan": "🎰", "Crash": "📈", "Corrida": "🐎", "Coin Flip": "🪙", "Dice": "🎲", "Mines": "💣", "Futebol": "⚽", "Saque": "💸", "Depósito": "⬆️" };
+
+        function renderHistory(filter) {
+            const container = document.getElementById("historyContainer");
+            let items = allHistory;
+            if (filter === "win") items = allHistory.filter(h => h.netChange > 0 && !h.type);
+            else if (filter === "lose") items = allHistory.filter(h => h.netChange < 0 && !h.type);
+            else if (filter === "transfer") items = allHistory.filter(h => h.type === "withdraw" || h.type === "deposit");
+
+            if (items.length === 0) {
+                container.innerHTML = `<div class="text-center text-muted" style="padding:20px">Nenhum registro encontrado.</div>`;
+                return;
+            }
+            container.innerHTML = items.map(h => {
+                const icon = Object.entries(gameIcons).find(([k]) => h.gameName?.includes(k))?.[1] || "🎮";
+                const win = h.netChange > 0;
+                const d = new Date(h.createdAt);
+                return `<div class="history-item">
+      <div class="history-left">
+        <div class="history-icon">${icon}</div>
+        <div>
+          <div class="history-name">${h.gameName}</div>
+          <div class="history-date">${d.toLocaleDateString("pt-BR")} ${d.toLocaleTimeString("pt-BR", { hour: '2-digit', minute: '2-digit' })}</div>
+        </div>
+      </div>
+      <div class="history-amount ${win ? 'win' : 'lose'}">${win ? '+' : ''}${formatBC(h.netChange)} BC</div>
+    </div>`;
+            }).join("");
+        }
+
+        window.filterHistory = (f) => {
+            document.querySelectorAll(".filter-tab").forEach(t => t.classList.remove("active"));
+            event.target.classList.add("active");
+            renderHistory(f);
+        };
+
+        await loadBalances();
+        document.getElementById("loader").style.display = "none";
+        await loadHistoryData();
+    </script>
+</body>
+
+</html>
