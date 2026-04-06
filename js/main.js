@@ -128,7 +128,7 @@ export async function deductBet(uid, amount) {
 export async function applyResult(uid, netChange, gameName, details = {}) {
   const data = await getUserData(uid);
   const balance = data?.brunobetBalance ?? 0;
-  const newBalance = Math.max(0, balance + netChange);
+  const newBalance = Math.floor(Math.max(0, balance + netChange));
 
   await updateDoc(doc(db, "users", uid), { brunobetBalance: newBalance });
 
@@ -316,6 +316,7 @@ export async function transferToBrunoBank(uid, amount) {
   const data = await getUserData(uid);
   const betBal = data?.brunobetBalance ?? 0;
   const bankBal = data?.brunobankBalance ?? 0;
+  amount = Math.floor(amount);
   if (amount <= 0) throw new Error("Valor inválido");
   if (amount > betBal) throw new Error("Saldo insuficiente");
   await updateDoc(doc(db, "users", uid), {
@@ -336,7 +337,7 @@ export async function transferToBrunoBank(uid, amount) {
 // FORMATTING
 // ============================================================
 export function formatBC(n) {
-  return Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+  return Math.floor(Number(n)).toLocaleString("pt-BR");
 }
 
 export function formatDate(ts) {

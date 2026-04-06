@@ -148,7 +148,7 @@ async function checkFinishedBets(fixtures) {
       ag = fix.awayGoals;
     const outcome = hg > ag ? "home" : ag > hg ? "away" : "draw";
     const won = outcome === bet.choice;
-    const netChange = won ? +(bet.amount * bet.odd - bet.amount).toFixed(2) : 0;
+    const netChange = won ? Math.floor(bet.amount * bet.odd - bet.amount) : 0;
     if (won) {
       currentBalance = await applyResult(uid, netChange, "Futebol", {
         bet: bet.amount,
@@ -298,10 +298,12 @@ window.setBA = (v) => {
 document.getElementById("betAmount").addEventListener("input", updatePotential);
 function updatePotential() {
   if (!pendingBet) return;
-  const val = parseFloat(document.getElementById("betAmount").value) || 0;
+  const val = Math.floor(
+    parseFloat(document.getElementById("betAmount").value) || 0,
+  );
   const el = document.getElementById("potentialWin");
   if (el)
-    el.textContent = `Ganho potencial: 🪙 ${formatBC((val * pendingBet.odd).toFixed(0))} BC`;
+    el.textContent = `Ganho potencial: 🪙 ${formatBC(Math.floor(val * pendingBet.odd))} BC`;
 }
 
 window.closeModal = (id) =>
@@ -309,7 +311,9 @@ window.closeModal = (id) =>
 
 window.confirmBet = async () => {
   if (!pendingBet || betLocked) return;
-  const amount = parseFloat(document.getElementById("betAmount").value);
+  const amount = Math.floor(
+    parseFloat(document.getElementById("betAmount").value),
+  );
   if (!amount || amount <= 0 || isNaN(amount)) {
     showToast("Valor inválido", "lose");
     return;
@@ -374,29 +378,29 @@ async function placeRealBet(amount) {
 // FICTIONAL FOOTBALL — full 90-min realistic simulation
 // ============================================================
 const FIC_TEAMS = [
-  { name: "Leões FC", emoji: "🦁", atk: 85, def: 80, form: "VVVDE" },
-  { name: "Dragões SC", emoji: "🐉", atk: 82, def: 78, form: "VDVVV" },
-  { name: "Fênix CF", emoji: "🔥", atk: 78, def: 74, form: "EVVDV" },
-  { name: "Tubarões EC", emoji: "🦈", atk: 72, def: 76, form: "DDVVE" },
-  { name: "Lobos AA", emoji: "🐺", atk: 80, def: 77, form: "VVDVD" },
-  { name: "Corvos FC", emoji: "🐦", atk: 70, def: 72, form: "DDEVV" },
-  { name: "Touro CR", emoji: "🐂", atk: 84, def: 79, form: "VVVVD" },
-  { name: "Serpentes SE", emoji: "🐍", atk: 68, def: 70, form: "EDDVV" },
-  { name: "Aguias FC", emoji: "🦅", atk: 76, def: 75, form: "VDEVV" },
-  { name: "Panteras SC", emoji: "🐆", atk: 79, def: 73, form: "VVEDD" },
-  { name: "Tigres CF", emoji: "🐯", atk: 83, def: 81, form: "VVVDV" },
-  { name: "Golfinhos AA", emoji: "🐬", atk: 71, def: 69, form: "DEVDV" },
-  { name: "Rinocerontes", emoji: "🦏", atk: 74, def: 82, form: "EVDVV" },
-  { name: "Falcoes SE", emoji: "🦆", atk: 77, def: 71, form: "VVVDE" },
-  { name: "Cobras FC", emoji: "🐊", atk: 69, def: 68, form: "DDDEV" },
-  { name: "Javalis SC", emoji: "🐗", atk: 73, def: 74, form: "VDVEV" },
+  { name: "Abner FC", emoji: "👨🏻‍🦲", atk: 80, def: 85, form: "VVVDE" },
+  { name: "Geovan'S FC", emoji: "🥑", atk: 82, def: 78, form: "VDVVV" },
+  { name: "Galã do Amor FC", emoji: "🔥", atk: 88, def: 77, form: "EVVDV" },
+  { name: "Edy'S FC", emoji: "👥", atk: 81, def: 79, form: "DDVVE" },
+  { name: "Loba Alfa 17 FC", emoji: "🐺", atk: 80, def: 77, form: "VVDVD" },
+  { name: "Gordos FC", emoji: "🍔", atk: 70, def: 82, form: "DDEVV" },
+  { name: "Math FC", emoji: "➕", atk: 84, def: 79, form: "VVVVD" },
+  { name: "Gym FC", emoji: "🏋️", atk: 68, def: 70, form: "EDDVV" },
+  { name: "Brainrot FC", emoji: "🐬", atk: 76, def: 75, form: "VDEVV" },
+  { name: "Milk FC", emoji: "🥛", atk: 79, def: 73, form: "VVEDD" },
+  { name: "Alpha FC", emoji: "🗿", atk: 83, def: 81, form: "VVVDV" },
+  { name: "Beta FC", emoji: "🤓", atk: 59, def: 69, form: "DEVDV" },
+  { name: "La ele FC", emoji: "🍆", atk: 74, def: 82, form: "EVDVV" },
+  { name: "Jumentus FC", emoji: "🫏", atk: 77, def: 71, form: "VVVDE" },
+  { name: "Real Madruga FC", emoji: "🧢", atk: 69, def: 68, form: "DDDEV" },
+  { name: "Bigode Grosso FC", emoji: "🥸", atk: 73, def: 74, form: "VDVEV" },
 ];
 
 const SCORER_POOL = [
-  ["C. Santos", "M. Lima", "F. Costa", "R. Alves", "J. Mendes"],
-  ["G. Oliveira", "T. Ferreira", "L. Rodrigues", "D. Martins", "H. Sousa"],
-  ["A. Nascimento", "P. Souza", "B. Carvalho", "E. Gomes", "N. Cruz"],
-  ["N. Andrade", "I. Ribeiro", "V. Pereira", "W. Barbosa", "C. Nunes"],
+  ["Abner S.", "Rodrigo Faro", "Tiringa", "Gordão da XJ", "R. Cariani"],
+  ["Gilvan T.", "Xandão", "Gaybriel S.", "Edy 1", "Galã do Amor"],
+  ["Davi Britto", "Edy 2", "Sergio Sacani", "NINÃO", "Júlio Balestrin"],
+  ["Sandro Curió", "Gabriel Breier", "Loba Alfa", "Prof. Sacramento", "NomadeRaiz"],
 ];
 
 const ficState = { matches: [], running: {} };
@@ -574,7 +578,7 @@ function renderBetResult(m) {
         ? "away"
         : "draw";
   const won = outcome === m.bet.choice;
-  const winAmt = won ? +(m.bet.amount * m.bet.odd).toFixed(2) : 0;
+  const winAmt = won ? Math.floor(m.bet.amount * m.bet.odd) : 0;
   const outcomeLabel =
     outcome === "home"
       ? m.home.name
@@ -688,7 +692,7 @@ window.startFicMatch = async (idx) => {
               : "draw";
         const won = outcome === m.bet.choice;
         const netChange = won
-          ? +(m.bet.amount * m.bet.odd - m.bet.amount).toFixed(2)
+          ? Math.floor(m.bet.amount * m.bet.odd - m.bet.amount)
           : 0;
         if (won) {
           currentBalance = await applyResult(uid, netChange, "Futebol", {
