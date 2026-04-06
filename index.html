@@ -37,7 +37,12 @@
                 </div>
                 <div class="input-wrap">
                     <label>Senha</label>
-                    <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" />
+                    <div class="senha-container">
+                        <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" />
+                        <button type="button" class="toggle-password" onclick="toggleSenha()">
+                            👁
+                        </button>
+                    </div>
                 </div>
                 <button class="btn-primary" id="loginBtn">
                     <span class="btn-text">ENTRAR</span>
@@ -72,6 +77,13 @@
             🪙 Plataforma fictícia com <strong>BrunoCoins</strong>. Sem dinheiro real.
         </div>
     </div>
+
+    <script>
+        function toggleSenha() {
+            const input = document.getElementById("password");
+            input.type = input.type === "password" ? "text" : "password";
+        }
+    </script>
 
     <script>
         function switchTab(tab) {

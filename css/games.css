@@ -296,11 +296,11 @@ body::before {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   background: var(--surface);
   border: 2px solid var(--border);
-  border-radius: 12px;
-  margin-bottom: 8px;
+  border-radius: 10px;
+  margin-bottom: 6px;
   cursor: pointer;
   transition:
     border-color 0.15s,
@@ -313,28 +313,19 @@ body::before {
   background: rgba(245, 200, 66, 0.05);
 }
 
-.horse-emoji {
-  font-size: 24px;
+.horse-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
   flex-shrink: 0;
 }
+
 .horse-name {
   flex: 1;
   font-weight: 700;
   font-size: 14px;
 }
-.horse-track-bar {
-  flex: 2;
-  height: 8px;
-  background: var(--border);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.horse-progress {
-  height: 100%;
-  width: 0%;
-  border-radius: 4px;
-  transition: width 0.15s linear;
-}
+
 .horse-odd {
   font-family: "Orbitron", sans-serif;
   font-size: 13px;
