@@ -78,7 +78,48 @@
         </div>
     </div>
 
+    <footer class="footer">
+
+        <div class="footer-top">
+
+            <div class="bbx-badge">
+                BBX
+            </div>
+
+            <div class="bbx-name">
+                Bruno Blockchain Experience
+            </div>
+
+        </div>
+
+        <div class="footer-ecosystem">
+
+            <a href="https://brunobank.vercel.app" class="ecosystem-link brunobank">
+                BrunoBank
+            </a>
+
+            <span class="divider">•</span>
+
+            <a href="index.html" class="ecosystem-link brunobet">
+                BrunoBet
+            </a>
+
+        </div>
+
+        <div class="footer-disclaimer">
+            Plataforma fictícia de simulação digital.
+            Não envolve dinheiro real ou serviços financeiros reais.
+        </div>
+
+        <div class="footer-bottom">
+            © <span id="year"></span> Bruno • Todos os direitos reservados
+        </div>
+
+    </footer>
+
     <script>
+        document.getElementById("year").textContent = new Date().getFullYear();
+
         function toggleSenha() {
             const input = document.getElementById("password");
             input.type = input.type === "password" ? "text" : "password";
