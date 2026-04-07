@@ -125,13 +125,25 @@ export async function deductBet(uid, amount) {
   return balance - amount;
 }
 
+// BUG CORRIGIDO: applyResult agora usa runTransaction para evitar
+// race condition onde chamadas paralelas multiplicavam o saldo.
+// Antes: ler saldo → calcular → escrever (sem atomicidade).
+// Agora: tudo dentro de uma transação atômica do Firestore.
 export async function applyResult(uid, netChange, gameName, details = {}) {
-  const data = await getUserData(uid);
-  const balance = data?.brunobetBalance ?? 0;
-  const newBalance = Math.floor(Math.max(0, balance + netChange));
+  let newBalance;
 
-  await updateDoc(doc(db, "users", uid), { brunobetBalance: newBalance });
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+    const snap = await transaction.get(userRef);
+    if (!snap.exists()) throw new Error("Usuário não encontrado");
 
+    const balance = snap.data().brunobetBalance ?? 0;
+    newBalance = Math.floor(Math.max(0, balance + netChange));
+
+    transaction.update(userRef, { brunobetBalance: newBalance });
+  });
+
+  // addDoc fora da transação (Firestore não suporta addDoc dentro de transaction)
   await addDoc(collection(db, "brunobetHistory"), {
     uid,
     gameName,
@@ -272,30 +284,55 @@ export async function updateMissions(uid, gameName) {
   if (changed) await updateDoc(ref, { missions });
 }
 
+// BUG CORRIGIDO: claimMission agora usa runTransaction para evitar
+// duplo clique ou chamadas paralelas creditarem a recompensa múltiplas vezes.
 export async function claimMission(uid, missionId) {
   const key = todayKey();
-  const ref = doc(db, "brunobetMissions", `${uid}_${key}`);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) return false;
-  const data = snap.data();
-  const idx = data.missions.findIndex((m) => m.id === missionId);
-  if (idx < 0) return false;
-  const m = data.missions[idx];
-  if (m.claimed || m.progress < m.target) return false;
-  data.missions[idx] = { ...m, claimed: true };
-  await updateDoc(ref, { missions: data.missions });
-  const userData = await getUserData(uid);
-  const bal = userData?.brunobetBalance ?? 0;
-  await updateDoc(doc(db, "users", uid), { brunobetBalance: bal + m.reward });
+  const missionRef = doc(db, "brunobetMissions", `${uid}_${key}`);
+  const userRef = doc(db, "users", uid);
+
+  let reward = 0;
+  let missionLabel = "";
+  let newBalance = 0;
+
+  await runTransaction(db, async (transaction) => {
+    const [missionSnap, userSnap] = await Promise.all([
+      transaction.get(missionRef),
+      transaction.get(userRef),
+    ]);
+
+    if (!missionSnap.exists()) throw new Error("Missão não encontrada");
+    if (!userSnap.exists()) throw new Error("Usuário não encontrado");
+
+    const data = missionSnap.data();
+    const idx = data.missions.findIndex((m) => m.id === missionId);
+    if (idx < 0) throw new Error("Missão não existe");
+
+    const m = data.missions[idx];
+    if (m.claimed) throw new Error("Missão já resgatada");
+    if (m.progress < m.target) throw new Error("Missão não concluída");
+
+    reward = m.reward;
+    missionLabel = m.label;
+
+    const bal = userSnap.data().brunobetBalance ?? 0;
+    newBalance = bal + reward;
+
+    data.missions[idx] = { ...m, claimed: true };
+    transaction.update(missionRef, { missions: data.missions });
+    transaction.update(userRef, { brunobetBalance: newBalance });
+  });
+
   await addDoc(collection(db, "brunobetHistory"), {
     uid,
     gameName: "Missão",
-    netChange: m.reward,
-    balanceAfter: bal + m.reward,
-    label: m.label,
+    netChange: reward,
+    balanceAfter: newBalance,
+    label: missionLabel,
     createdAt: Date.now(),
   });
-  return m.reward;
+
+  return reward;
 }
 
 // ============================================================
@@ -313,21 +350,30 @@ export async function getLeaderboard(lim = 20) {
 // WALLET TRANSFER
 // ============================================================
 export async function transferToBrunoBank(uid, amount) {
-  const data = await getUserData(uid);
-  const betBal = data?.brunobetBalance ?? 0;
-  const bankBal = data?.brunobankBalance ?? 0;
   amount = Math.floor(amount);
   if (amount <= 0) throw new Error("Valor inválido");
-  if (amount > betBal) throw new Error("Saldo insuficiente");
-  await updateDoc(doc(db, "users", uid), {
-    brunobetBalance: betBal - amount,
-    brunobankBalance: bankBal + amount,
+
+  // BUG CORRIGIDO: também usa transaction para evitar race condition
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+    const snap = await transaction.get(userRef);
+    if (!snap.exists()) throw new Error("Usuário não encontrado");
+
+    const betBal = snap.data().brunobetBalance ?? 0;
+    const bankBal = snap.data().brunobankBalance ?? 0;
+
+    if (amount > betBal) throw new Error("Saldo insuficiente");
+
+    transaction.update(userRef, {
+      brunobetBalance: betBal - amount,
+      brunobankBalance: bankBal + amount,
+    });
   });
+
   await addDoc(collection(db, "brunobetHistory"), {
     uid,
     gameName: "Saque",
     netChange: -amount,
-    balanceAfter: betBal - amount,
     label: "Transferido para BrunoBank",
     createdAt: Date.now(),
   });
