@@ -34,7 +34,9 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  padding: 0% 20px;
+  overflow-x: hidden;
+  overflow-y: auto;
   position: relative;
 }
 
@@ -115,12 +117,16 @@ body {
   margin-bottom: 28px;
 }
 
-.logo-icon {
-  font-size: 58px;
-  line-height: 1;
-  filter: drop-shadow(0 0 20px rgba(245, 200, 66, 0.7));
-  animation: iconPulse 3s ease-in-out infinite;
+.logo-image {
   display: block;
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 16px;
+  object-fit: contain;
+}
+
+.logo-icon {
+  display: none;
 }
 
 @keyframes iconPulse {
@@ -212,17 +218,31 @@ body {
   margin-bottom: 16px;
 }
 
+.senha-container {
+  position: relative;
+}
+
+.senha-container input {
+  padding-right: 44px;
+}
+
 .toggle-password {
   position: absolute;
-  right: 15px;
+  right: 12px;
   top: 50%;
   transform: translateY(-50%);
-  background: none;
+  background: transparent;
   border: none;
   cursor: pointer;
-  font-size: 16px;
-  opacity: 0.9;
+  font-size: 18px;
+  color: var(--text2);
+  opacity: 0.85;
   transition: opacity 0.15s;
+  padding: 4px;
+}
+
+.toggle-password:hover {
+  opacity: 1;
 }
 
 .input-wrap label {
@@ -347,6 +367,7 @@ body {
 .footer {
   position: relative;
   z-index: 1;
+  margin-top: 25px;
   width: 100%;
   padding: 36px 20px;
   background: rgba(0, 0, 0, 0.28);
@@ -354,9 +375,7 @@ body {
   text-align: center;
 }
 
-.footer-top {
-  margin-bottom: 20px;
-}
+
 
 .bbx-badge {
   display: inline-block;

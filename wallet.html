@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>BrunoBet — Carteira</title>
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&display=swap"
         rel="stylesheet" />
@@ -206,6 +207,7 @@
         </div>
         <div id="depositMsg" style="min-height:20px;font-size:13px;font-weight:700;margin:8px 0;"></div>
         <button class="btn btn-neon btn-full" onclick="doDeposit()">⬆️ TRANSFERIR DO BRUNOBANK</button>
+        <button class="btn btn-outline" id="btnAcessarbrunobank">Acessar BrunoBank</button>
     </div>
 
     <!-- History -->
@@ -229,6 +231,12 @@
     </nav>
 
     <div class="toast" id="toast"></div>
+
+    <script>
+        document.getElementById("btnAcessarbrunobank").addEventListener("click", () => {
+            window.open("https://brunobank.com.br/", "_blank");
+        });
+    </script>
 
     <script type="module">
         import { guardPage, getHistory, formatBC } from "./js/main.js";

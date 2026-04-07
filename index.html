@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>BrunoBet — Entrar</title>
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
         href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
@@ -18,7 +19,7 @@
 
     <div class="login-wrap">
         <div class="logo-block">
-            <div class="logo-icon">🎰</div>
+            <img src="img/favicon-brunobet.png" alt="BrunoBet logo" class="logo-image" />
             <div class="logo-title">BrunoBet</div>
             <div class="logo-sub">by BrunoBank · BBX</div>
         </div>
@@ -72,10 +73,6 @@
 
             <div id="msg" class="msg-box"></div>
         </div>
-
-        <div class="disclaimer">
-            🪙 Plataforma fictícia com <strong>BrunoCoins</strong>. Sem dinheiro real.
-        </div>
     </div>
 
     <footer class="footer">
@@ -98,7 +95,7 @@
                 BrunoBank
             </a>
 
-            <span class="divider">•</span>
+            <span class="divider"></span>
 
             <a href="index.html" class="ecosystem-link brunobet">
                 BrunoBet
@@ -106,9 +103,8 @@
 
         </div>
 
-        <div class="footer-disclaimer">
-            Plataforma fictícia de simulação digital.
-            Não envolve dinheiro real ou serviços financeiros reais.
+        <div class="disclaimer">
+            🪙 Plataforma fictícia com <strong>BrunoCoins</strong>. Sem dinheiro real.
         </div>
 
         <div class="footer-bottom">
@@ -121,7 +117,8 @@
         document.getElementById("year").textContent = new Date().getFullYear();
 
         function toggleSenha() {
-            const input = document.getElementById("password");
+            const input = document.getElementById("loginPass");
+            if (!input) return;
             input.type = input.type === "password" ? "text" : "password";
         }
     </script>
