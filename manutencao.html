@@ -148,7 +148,6 @@
 
         .maint-bar-fill {
             height: 100%;
-            width: 60%;
             background: linear-gradient(90deg, var(--accent), var(--accent2));
             border-radius: 999px;
             animation: progress-pulse 2.5s ease-in-out infinite alternate;
@@ -170,11 +169,34 @@
             margin-bottom: 1.75rem;
         }
 
+        .maint-eta {
+            display: none;
+            margin-bottom: 1.75rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1rem 1.25rem;
+        }
+
+        .maint-eta-label {
+            font-size: 0.7rem;
+            color: var(--muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 0.65rem;
+        }
+
+        .eta-no-preview {
+            font-size: 0.92rem;
+            color: var(--muted);
+            font-style: italic;
+            display: none;
+        }
+
         .maint-countdown {
-            display: flex;
+            display: none;
             gap: 0.75rem;
             justify-content: center;
-            margin-bottom: 2rem;
         }
 
         .cnt-box {
@@ -213,6 +235,10 @@
             color: var(--muted);
         }
 
+        .maint-footer span {
+            opacity: 0.5;
+        }
+
         @media (max-width: 480px) {
             .maint-card {
                 padding: 2rem 1.25rem;
@@ -226,52 +252,47 @@
 </head>
 
 <body>
-
     <div class="maint-card">
         <div class="maint-logo">
             <img src="img/favicon-brunobet.png" alt="BrunoBet" onerror="this.style.display='none'">
             <span class="maint-logo-text">BrunoBet</span>
         </div>
-
         <span class="gear-icon">⚙️</span>
         <div class="maint-tag">⚠ Em Manutenção</div>
-
         <h1>Estamos fazendo atualizações</h1>
         <p class="maint-desc">O BrunoBet está temporariamente indisponível. Estamos realizando melhorias para trazer uma
             experiência de apostas ainda melhor!</p>
-
-        <!-- Mensagem do ADM (carregada via Firebase) -->
         <div class="maint-custom" id="maint-custom"></div>
-
         <div class="maint-bar-wrap">
             <div class="maint-bar-fill"></div>
         </div>
-        <div class="maint-bar-label">Atualização em andamento…</div>
-
-        <div class="maint-countdown">
-            <div class="cnt-box">
-                <div class="cnt-num" id="cnt-h">--</div>
-                <div class="cnt-lbl">horas</div>
-            </div>
-            <div class="cnt-box">
-                <div class="cnt-num" id="cnt-m">--</div>
-                <div class="cnt-lbl">min</div>
-            </div>
-            <div class="cnt-box">
-                <div class="cnt-num" id="cnt-s">--</div>
-                <div class="cnt-lbl">seg</div>
+        <div class="maint-bar-label">Atualização em andando…</div>
+        <div class="maint-eta" id="maint-eta">
+            <div class="maint-eta-label">⏱ Previsão de retorno</div>
+            <div class="eta-no-preview" id="eta-no-preview">Sem previsão definida</div>
+            <div class="maint-countdown" id="eta-countdown">
+                <div class="cnt-box">
+                    <div class="cnt-num" id="cnt-h">--</div>
+                    <div class="cnt-lbl">horas</div>
+                </div>
+                <div class="cnt-box">
+                    <div class="cnt-num" id="cnt-m">--</div>
+                    <div class="cnt-lbl">min</div>
+                </div>
+                <div class="cnt-box">
+                    <div class="cnt-num" id="cnt-s">--</div>
+                    <div class="cnt-lbl">seg</div>
+                </div>
             </div>
         </div>
-
         <hr class="maint-divider">
         <div class="maint-footer"><span>Bruno Business Xperience · BrunoBet</span></div>
     </div>
-
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
         import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-        const firebaseConfig = {
+        const cfg = {
             apiKey: "AIzaSyAj7Rb7YHKk7uWf-_G-thBfDoF_HUtapOM",
             authDomain: "brunosystem-15a53.firebaseapp.com",
             projectId: "brunosystem-15a53",
@@ -279,35 +300,48 @@
             messagingSenderId: "340072955798",
             appId: "1:340072955798:web:7b91816508b73bc852a7b7",
         };
-
-        const fbApp = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const fbApp = getApps().length ? getApps()[0] : initializeApp(cfg);
         const db = getFirestore(fbApp);
-        const statusDoc = doc(db, "system_config", "site_status");
+        let countdownIv = null;
 
-        onSnapshot(statusDoc, (snap) => {
+        onSnapshot(doc(db, "system_config", "site_status"), (snap) => {
             if (!snap.exists()) return;
-            const data = snap.data();
-            if (data.brunobet === false) {
-                window.location.replace("/index.html");
-            }
-            const msg = data.maintenanceMessage || "";
-            const el = document.getElementById("maint-custom");
-            if (msg && el) { el.textContent = "💬 " + msg; el.style.display = "block"; }
-        });
+            const d = snap.data();
 
-        let total = 2 * 3600;
-        function tick() {
-            if (total <= 0) return;
-            const h = Math.floor(total / 3600);
-            const m = Math.floor((total % 3600) / 60);
-            const s = total % 60;
-            document.getElementById("cnt-h").textContent = String(h).padStart(2, "0");
-            document.getElementById("cnt-m").textContent = String(m).padStart(2, "0");
-            document.getElementById("cnt-s").textContent = String(s).padStart(2, "0");
-            total--;
-        }
-        tick();
-        setInterval(tick, 1000);
+            if (d.brunobet === false) { window.location.replace("/index.html"); return; }
+
+            const msg = d.maintenanceMessage || "";
+            const msgEl = document.getElementById("maint-custom");
+            if (msgEl) { msgEl.textContent = msg ? "💬 " + msg : ""; msgEl.style.display = msg ? "block" : "none"; }
+
+            const etaEl = document.getElementById("maint-eta");
+            const noEtaEl = document.getElementById("eta-no-preview");
+            const cntEl = document.getElementById("eta-countdown");
+            const rt = d.returnTime || null;
+
+            if (countdownIv) { clearInterval(countdownIv); countdownIv = null; }
+
+            if (rt) {
+                const target = typeof rt === "object" && rt.toMillis ? rt.toMillis() : Number(rt);
+                etaEl.style.display = "block";
+                noEtaEl.style.display = "none";
+                cntEl.style.display = "flex";
+                function tick() {
+                    const diff = Math.max(0, Math.floor((target - Date.now()) / 1000));
+                    document.getElementById("cnt-h").textContent = String(Math.floor(diff / 3600)).padStart(2, "0");
+                    document.getElementById("cnt-m").textContent = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+                    document.getElementById("cnt-s").textContent = String(diff % 60).padStart(2, "0");
+                    if (diff === 0) { clearInterval(countdownIv); countdownIv = null; }
+                }
+                tick(); countdownIv = setInterval(tick, 1000);
+            } else if (d.showEtaBlock === true) {
+                etaEl.style.display = "block";
+                noEtaEl.style.display = "block";
+                cntEl.style.display = "none";
+            } else {
+                etaEl.style.display = "none";
+            }
+        });
     </script>
 </body>
 
