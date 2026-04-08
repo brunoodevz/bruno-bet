@@ -59,7 +59,12 @@
                 </div>
                 <div class="input-wrap">
                     <label>Senha</label>
-                    <input type="password" id="regPass" placeholder="min. 6 caracteres" />
+                    <div class="senha-container">
+                        <input type="password" id="regPass" placeholder="min. 6 caracteres" />
+                        <button type="button" class="toggle-password" onclick="toggleSenha('regPass')">
+                            👁
+                        </button>
+                    </div>
                 </div>
                 <div class="input-wrap">
                     <label>Código de Indicação <span style="color:var(--muted)">(opcional)</span></label>
@@ -116,8 +121,8 @@
     <script>
         document.getElementById("year").textContent = new Date().getFullYear();
 
-        function toggleSenha() {
-            const input = document.getElementById("loginPass");
+        function toggleSenha(fieldId = "loginPass") {
+            const input = document.getElementById(fieldId);
             if (!input) return;
             input.type = input.type === "password" ? "text" : "password";
         }

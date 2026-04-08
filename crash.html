@@ -589,6 +589,25 @@
 
     <!-- Bet Panel -->
     <div class="bet-panel">
+
+        <!-- Banca do Crash -->
+        <div style="background:rgba(255,255,255,0.04);border:1px solid var(--border2);border-radius:12px;padding:10px 14px;margin-bottom:12px;">
+            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px;">🏦 Banca do jogo</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <div style="flex:1;background:rgba(255,255,255,0.06);border:1px solid var(--border2);border-radius:10px;display:flex;align-items:center;padding:0 10px;">
+                    <span style="color:var(--muted);font-size:12px;margin-right:4px;">BC</span>
+                    <input type="number" id="crashBankrollInput" style="background:transparent;border:none;outline:none;color:var(--text);font-size:14px;width:100%;padding:8px 0;" value="500" min="1" step="1" />
+                </div>
+                <button id="crashBankrollBtn" onclick="manageCrashBankroll()"
+                    style="background:linear-gradient(135deg,#f5c842,#e6a817);color:#000;font-weight:800;border:none;border-radius:10px;padding:0 14px;height:40px;font-size:12px;cursor:pointer;white-space:nowrap;">
+                    ✅ Alocar Banca
+                </button>
+            </div>
+            <div id="crashBankrollDisplay" style="margin-top:7px;font-size:13px;font-family:'Orbitron',sans-serif;color:var(--muted);">
+                💰 Banca: — <span style="opacity:.6">(defina acima)</span>
+            </div>
+        </div>
+
         <div class="bet-panel-row">
             <div class="bet-input-wrap">
                 <label>Valor da Aposta</label>
@@ -1010,21 +1029,27 @@
 
         // ── Bet ──────────────────────────────────────────────────
         async function placeBet() {
-            const betVal = parseFloat(document.getElementById("crashBet").value);
-            if (!betVal || betVal <= 0 || betVal > currentBalance) {
-                showToast("Saldo insuficiente ou valor inválido!", "lose");
+            const betVal = Math.floor(parseFloat(document.getElementById("crashBet").value));
+            if (!betVal || betVal <= 0) {
+                showToast("Valor inválido!", "lose");
                 return;
             }
+
+            // Relê saldo real do Firestore para garantir que está atualizado
+            const { getDoc, doc: firestoreDoc } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+            const snap = await getDoc(firestoreDoc(db, "users", uid));
+            const realBalance = snap.data()?.brunobetBalance ?? 0;
+            if (betVal > realBalance) {
+                showToast("Saldo insuficiente!", "lose");
+                return;
+            }
+
+            // Atualiza saldo local e reserva a aposta — NÃO mexe no Firestore ainda.
+            // applyResult() no fim do jogo (ganhou ou perdeu) é quem deduz/credita tudo.
+            currentBalance = realBalance;
             betPlaced = true;
             userBet = betVal;
-
-            // Deduct immediately
-            currentBalance -= betVal;
-            document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
-
-            // Update balance in Firestore
-            const { updateDoc, doc: firestoreDoc, increment } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
-            await updateDoc(firestoreDoc(db, "users", uid), { brunobetBalance: currentBalance });
+            document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)} (apostando ${formatBC(betVal)})`;
 
             updateActionBtn();
             showToast(`Apostou BC ${formatBC(betVal)} — Boa sorte!`, "info");
@@ -1105,6 +1130,92 @@
         document.getElementById("autoVal").addEventListener("input", (e) => {
             autoVal = parseFloat(e.target.value) || 2.0;
         });
+
+        // ── Banca do Crash ───────────────────────────────────────
+        let crashBankroll = null; // { allocated, remaining }
+
+        window.manageCrashBankroll = async function () {
+            if (crashBankroll) {
+                if (betPlaced) { showToast("Finalize a rodada antes de devolver a banca!", "lose"); return; }
+                if (crashBankroll.remaining > 0) {
+                    currentBalance = await applyResult(uid, crashBankroll.remaining, "Banca", {
+                        game: "crash", action: "saida_banca", devolvido: crashBankroll.remaining,
+                    });
+                    document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
+                    showToast(`${formatBC(crashBankroll.remaining)} BC devolvidos!`, "info");
+                }
+                crashBankroll = null;
+                updateCrashBankrollDisplay();
+            } else {
+                const amount = Math.floor(parseFloat(document.getElementById("crashBankrollInput").value));
+                if (!amount || amount <= 0) { showToast("Banca inválida!", "lose"); return; }
+                if (amount > currentBalance) { showToast("Saldo insuficiente!", "lose"); return; }
+                currentBalance = await applyResult(uid, -amount, "Banca", {
+                    game: "crash", action: "entrada_banca", banca: amount,
+                });
+                document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
+                crashBankroll = { allocated: amount, remaining: amount };
+                updateCrashBankrollDisplay();
+                showToast(`Banca de ${formatBC(amount)} BC alocada!`, "info");
+            }
+        };
+
+        function updateCrashBankrollDisplay() {
+            const el = document.getElementById("crashBankrollDisplay");
+            const btn = document.getElementById("crashBankrollBtn");
+            if (crashBankroll) {
+                const pct = crashBankroll.remaining / crashBankroll.allocated;
+                const color = pct < 0.3 ? "#ff3b5c" : pct < 0.6 ? "#f5c842" : "#00e676";
+                el.innerHTML = `<span style="color:${color}">💰 Banca: <strong>${formatBC(crashBankroll.remaining)}</strong> <span style="opacity:.6">/ ${formatBC(crashBankroll.allocated)} BC</span></span>`;
+                btn.textContent = "↩ Devolver Banca";
+                btn.style.background = "rgba(255,255,255,0.1)";
+                btn.style.color = "var(--text,#fff)";
+            } else {
+                el.innerHTML = `💰 Banca: — <span style="opacity:.6">(defina acima)</span>`;
+                btn.textContent = "✅ Alocar Banca";
+                btn.style.background = "linear-gradient(135deg,#f5c842,#e6a817)";
+                btn.style.color = "#000";
+            }
+        }
+
+        // Sobrescreve crashAction para validar banca
+        const _origCrashAction = window.crashAction;
+        window.crashAction = async function () {
+            if (phase === PHASES.WAITING && !betPlaced) {
+                if (!crashBankroll) { showToast("Defina uma banca primeiro!", "lose"); return; }
+                const betVal = Math.floor(parseFloat(document.getElementById("crashBet").value));
+                if (betVal > crashBankroll.remaining) {
+                    showToast(`Aposta maior que a banca! (${formatBC(crashBankroll.remaining)} BC restantes)`, "lose");
+                    return;
+                }
+            }
+            await _origCrashAction();
+        };
+
+        // Atualiza banca após cashout
+        const _origDoCashout = doCashout;
+        doCashout = async function () {
+            const multBefore = mult;
+            const betBefore = userBet;
+            await _origDoCashout();
+            if (crashBankroll) {
+                const net = Math.floor(betBefore * multBefore - betBefore);
+                crashBankroll.remaining = Math.max(0, crashBankroll.remaining + net);
+                updateCrashBankrollDisplay();
+            }
+        };
+
+        // Atualiza banca após crash (perda)
+        const _origDoCrash = doCrash;
+        doCrash = function (elapsed) {
+            const hadBet = betPlaced;
+            const betAmt = userBet;
+            _origDoCrash(elapsed);
+            if (crashBankroll && hadBet) {
+                crashBankroll.remaining = Math.max(0, crashBankroll.remaining - betAmt);
+                updateCrashBankrollDisplay();
+            }
+        };
 
         // ── Start ─────────────────────────────────────────────────
         startWaiting();
