@@ -591,19 +591,26 @@
     <div class="bet-panel">
 
         <!-- Banca do Crash -->
-        <div style="background:rgba(255,255,255,0.04);border:1px solid var(--border2);border-radius:12px;padding:10px 14px;margin-bottom:12px;">
-            <div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px;">🏦 Banca do jogo</div>
+        <div
+            style="background:rgba(255,255,255,0.04);border:1px solid var(--border2);border-radius:12px;padding:10px 14px;margin-bottom:12px;">
+            <div
+                style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px;">
+                🏦 Banca do jogo</div>
             <div style="display:flex;gap:8px;align-items:center;">
-                <div style="flex:1;background:rgba(255,255,255,0.06);border:1px solid var(--border2);border-radius:10px;display:flex;align-items:center;padding:0 10px;">
+                <div
+                    style="flex:1;background:rgba(255,255,255,0.06);border:1px solid var(--border2);border-radius:10px;display:flex;align-items:center;padding:0 10px;">
                     <span style="color:var(--muted);font-size:12px;margin-right:4px;">BC</span>
-                    <input type="number" id="crashBankrollInput" style="background:transparent;border:none;outline:none;color:var(--text);font-size:14px;width:100%;padding:8px 0;" value="500" min="1" step="1" />
+                    <input type="number" id="crashBankrollInput"
+                        style="background:transparent;border:none;outline:none;color:var(--text);font-size:14px;width:100%;padding:8px 0;"
+                        value="500" min="1" step="1" />
                 </div>
                 <button id="crashBankrollBtn" onclick="manageCrashBankroll()"
                     style="background:linear-gradient(135deg,#f5c842,#e6a817);color:#000;font-weight:800;border:none;border-radius:10px;padding:0 14px;height:40px;font-size:12px;cursor:pointer;white-space:nowrap;">
                     ✅ Alocar Banca
                 </button>
             </div>
-            <div id="crashBankrollDisplay" style="margin-top:7px;font-size:13px;font-family:'Orbitron',sans-serif;color:var(--muted);">
+            <div id="crashBankrollDisplay"
+                style="margin-top:7px;font-size:13px;font-family:'Orbitron',sans-serif;color:var(--muted);">
                 💰 Banca: — <span style="opacity:.6">(defina acima)</span>
             </div>
         </div>
@@ -1220,6 +1227,7 @@
         // ── Start ─────────────────────────────────────────────────
         startWaiting();
     </script>
+    <script type="module" src="js/bloqueio-firebase.js"></script>
 </body>
 
 </html>
