@@ -4,157 +4,420 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>BrunoBet — Carteira</title>
+    <title>BrunoBet — 💰 Carteira</title>
     <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&display=swap"
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
         rel="stylesheet" />
     <link rel="stylesheet" href="css/shared.css" />
     <style>
+        body {
+            background: #04060f;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
         body::before {
             content: '';
             position: fixed;
             inset: 0;
             pointer-events: none;
-            background: radial-gradient(ellipse 70% 40% at 100% 0%, rgba(245, 200, 66, .1) 0%, transparent 60%);
+            background:
+                radial-gradient(ellipse 70% 40% at 100% 0%, rgba(245, 200, 66, .1) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 0% 100%, rgba(0, 229, 255, .06) 0%, transparent 60%);
+            z-index: 0;
         }
 
-        .wallet-hero {
-            background: linear-gradient(135deg, #1a1a0d, #0f1a10);
-            border: 1px solid rgba(245, 200, 66, .2);
-            border-radius: 20px;
-            margin: 16px 16px 0;
-            padding: 24px 20px;
+        .content {
+            position: relative;
+            z-index: 1;
+            padding-bottom: calc(68px + 20px);
+        }
+
+        /* ── BALANCE HERO ── */
+        .balance-hero {
+            background: linear-gradient(145deg, #1a1506 0%, #0f1a06 50%, #0a0f1a 100%);
+            border-bottom: 1px solid rgba(245, 200, 66, .2);
+            padding: 24px 20px 20px;
             position: relative;
             overflow: hidden;
         }
 
-        .wallet-hero::after {
-            content: '💰';
+        .balance-hero::after {
+            content: '🪙';
             position: absolute;
-            right: -10px;
-            bottom: -10px;
-            font-size: 80px;
-            opacity: .1;
-            transform: rotate(-15deg);
+            right: -16px;
+            bottom: -16px;
+            font-size: 100px;
+            opacity: .05;
+            transform: rotate(-10deg);
         }
 
-        .wal-label {
-            font-size: 11px;
-            letter-spacing: 3px;
+        .bh-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
             text-transform: uppercase;
+            letter-spacing: 0.2em;
             color: var(--muted);
         }
 
-        .wal-amount {
+        .bh-amount {
             font-family: 'Bebas Neue', sans-serif;
-            font-size: 48px;
+            font-size: 52px;
             color: var(--gold);
             line-height: 1.1;
-            filter: drop-shadow(0 0 10px rgba(245, 200, 66, .3));
+            filter: drop-shadow(0 0 12px rgba(245, 200, 66, .3));
         }
 
-        .wal-sub {
+        .bh-sub {
             font-size: 13px;
             color: var(--muted);
-            margin-top: 4px;
-        }
-
-        .bank-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            margin: 16px 16px 0;
-            padding: 16px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .bank-label {
-            font-size: 11px;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            color: var(--muted);
-        }
-
-        .bank-amount {
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--text);
             margin-top: 2px;
         }
 
-        .withdraw-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            margin: 16px 16px 0;
-            padding: 20px;
+        /* ── CARDS ROW ── */
+        .cards-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 16px 16px 0;
         }
 
-        .withdraw-title {
-            font-family: 'Bebas Neue', sans-serif;
+        .mini-bal-card {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+
+        .mini-bal-card.bank {
+            border-color: rgba(0, 229, 255, .15);
+        }
+
+        .mbc-icon {
             font-size: 22px;
-            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+
+        .mbc-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .mbc-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            margin-top: 4px;
+        }
+
+        .mbc-val.gold {
             color: var(--gold);
-            margin-bottom: 12px;
+        }
+
+        .mbc-val.neon {
+            color: var(--neon);
+        }
+
+        /* ── QUICK ACTIONS ── */
+        .quick-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            padding: 14px 16px 0;
+        }
+
+        .quick-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 12px 6px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-btn:hover {
+            background: rgba(245, 200, 66, .08);
+            border-color: rgba(245, 200, 66, .3);
+        }
+
+        .quick-btn-icon {
+            font-size: 22px;
+        }
+
+        .quick-btn-label {
+            font-size: 10px;
+            color: var(--text2);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        /* ── SECTION TITLE ── */
+        .sec-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--muted);
+            padding: 18px 16px 8px;
+        }
+
+        /* ── TRANSFER CARD ── */
+        .transfer-card {
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: 18px;
+            margin: 0 16px;
+            padding: 18px;
+        }
+
+        .transfer-card+.transfer-card {
+            margin-top: 12px;
+        }
+
+        .tc-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 0.08em;
+            color: var(--gold);
+            margin-bottom: 14px;
+        }
+
+        .tc-title.neon {
+            color: var(--neon);
+        }
+
+        /* Amount input with presets */
+        .amount-wrap {
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .amount-input {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, .1);
+            background: rgba(255, 255, 255, .05);
+            color: var(--text);
+            font-size: 18px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            outline: none;
+            transition: border-color 0.2s;
+            -moz-appearance: textfield;
+            appearance: textfield;
+            box-sizing: border-box;
+        }
+
+        .amount-input::-webkit-outer-spin-button,
+        .amount-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .amount-input:focus {
+            border-color: rgba(245, 200, 66, .4);
         }
 
         .pct-row {
             display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
+            gap: 6px;
             margin-bottom: 12px;
+            flex-wrap: wrap;
         }
 
         .pct-btn {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 6px 14px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            color: var(--text);
-            transition: border-color .2s;
-        }
-
-        .pct-btn:hover {
-            border-color: var(--gold);
-            color: var(--gold);
-        }
-
-        .filter-tabs {
-            display: flex;
-            gap: 8px;
-            padding: 0 16px;
-            margin-top: 8px;
-        }
-
-        .filter-tab {
-            padding: 6px 16px;
-            border-radius: 20px;
+            padding: 7px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, .1);
+            background: rgba(255, 255, 255, .04);
+            color: var(--text2);
             font-size: 12px;
             font-weight: 700;
             cursor: pointer;
-            border: 1px solid var(--border);
-            background: transparent;
-            color: var(--muted);
-            transition: all .2s;
-            letter-spacing: .5px;
+            font-family: 'Rajdhani', sans-serif;
+            transition: all 0.2s;
         }
 
-        .filter-tab.active {
+        .pct-btn:hover {
+            border-color: rgba(245, 200, 66, .4);
+            color: var(--gold);
+        }
+
+        .msg-line {
+            min-height: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: 'Rajdhani', sans-serif;
+            margin: 6px 0 12px;
+        }
+
+        /* ── HISTORY ── */
+        .filter-row {
+            display: flex;
+            gap: 6px;
+            padding: 0 16px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .filter-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-pill {
+            flex-shrink: 0;
+            padding: 7px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, .1);
+            background: transparent;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .filter-pill.active {
             background: var(--gold);
             border-color: var(--gold);
             color: #000;
+        }
+
+        .hist-list {
+            margin: 8px 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .hist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .06);
+            border-radius: 14px;
+            padding: 12px 14px;
+        }
+
+        .hist-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .hist-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .hist-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .hist-date {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 1px;
+        }
+
+        .hist-amount {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .hist-amount.win {
+            color: var(--green);
+        }
+
+        .hist-amount.lose {
+            color: var(--red);
+        }
+
+        .hist-amount.neutral {
+            color: var(--text2);
+        }
+
+        /* ── BRUNOBANK LINK ── */
+        .bank-link-card {
+            margin: 0 16px;
+            background: rgba(0, 229, 255, .04);
+            border: 1px solid rgba(0, 229, 255, .15);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .bank-link-card:hover {
+            background: rgba(0, 229, 255, .08);
+            border-color: rgba(0, 229, 255, .3);
+        }
+
+        .bank-link-icon {
+            font-size: 36px;
+            flex-shrink: 0;
+        }
+
+        .bank-link-info {
+            flex: 1;
+        }
+
+        .bank-link-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            color: var(--neon);
+            letter-spacing: 0.05em;
+        }
+
+        .bank-link-sub {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .bank-link-arrow {
+            font-size: 22px;
+            color: var(--neon);
+            opacity: 0.6;
         }
     </style>
 </head>
 
 <body>
     <div class="loading-overlay" id="loader">
+        <div style="font-size:48px">💰</div>
+        <div class="loading-logo">Carteira</div>
         <div class="spinner"></div>
     </div>
 
@@ -163,198 +426,215 @@
         <div class="balance-chip" id="headerBal">🪙 —</div>
     </div>
 
-    <!-- BrunoBet Balance -->
-    <div class="wallet-hero">
-        <div class="wal-label">Saldo BrunoBet</div>
-        <div class="wal-amount" id="betBal">0</div>
-        <div class="wal-sub">BrunoCoins disponíveis</div>
-    </div>
-
-    <!-- BrunoBank Balance -->
-    <div class="bank-card">
-        <div class="bank-info">
-            <div class="bank-label">🏦 BrunoBank</div>
-            <div class="bank-amount" id="bankBal">— BC</div>
+    <div class="content">
+        <!-- HERO BALANCE -->
+        <div class="balance-hero">
+            <div class="bh-label">Saldo BrunoBet</div>
+            <div class="bh-amount" id="betBal">0 BC</div>
+            <div class="bh-sub">BrunoCoins disponíveis para apostas</div>
         </div>
-        <div style="font-size:32px">🏦</div>
-    </div>
 
-    <!-- Withdraw -->
-    <div class="withdraw-card">
-        <div class="withdraw-title">💸 Sacar para BrunoBank</div>
-        <div class="pct-row">
-            <button class="pct-btn" onclick="setPct(25)">25%</button>
-            <button class="pct-btn" onclick="setPct(50)">50%</button>
-            <button class="pct-btn" onclick="setPct(75)">75%</button>
-            <button class="pct-btn" onclick="setPct(100)">MAX</button>
+        <!-- MINI CARDS -->
+        <div class="cards-row">
+            <div class="mini-bal-card">
+                <div class="mbc-icon">🎮</div>
+                <div class="mbc-label">BrunoBet</div>
+                <div class="mbc-val gold" id="betBalMini">— BC</div>
+            </div>
+            <div class="mini-bal-card bank">
+                <div class="mbc-icon">🏦</div>
+                <div class="mbc-label">BrunoBank</div>
+                <div class="mbc-val neon" id="bankBal">— BC</div>
+            </div>
         </div>
-        <div class="input-group">
-            <label>Valor a sacar (BC)</label>
-            <input type="number" id="withdrawAmount" placeholder="Ex: 100" min="1" />
-        </div>
-        <div id="withdrawMsg" style="min-height:20px;font-size:13px;font-weight:700;margin:8px 0;"></div>
-        <button class="btn btn-gold btn-full" onclick="doWithdraw()">💸 TRANSFERIR PARA BRUNOBANK</button>
-    </div>
 
-    <!-- Deposit / Add coins -->
-    <div class="withdraw-card" style="margin-top:12px;">
-        <div class="withdraw-title">🪙 Adicionar BrunoCoins</div>
-        <div style="color:var(--muted);font-size:13px;margin-bottom:12px;">Transfira BrunoCoins do BrunoBank para a
-            BrunoBet</div>
-        <div class="input-group">
-            <label>Valor a depositar (BC)</label>
-            <input type="number" id="depositAmount" placeholder="Ex: 200" min="1" />
+        <!-- TRANSFERIR PARA BRUNOBANK -->
+        <div class="sec-title" id="secTransfer">💸 Sacar para BrunoBank</div>
+        <div class="transfer-card">
+            <div class="tc-title">Transferir para BrunoBank</div>
+            <div class="pct-row">
+                <button class="pct-btn" onclick="setPct(25)">25%</button>
+                <button class="pct-btn" onclick="setPct(50)">50%</button>
+                <button class="pct-btn" onclick="setPct(75)">75%</button>
+                <button class="pct-btn" onclick="setPct(100)">MAX</button>
+            </div>
+            <div class="amount-wrap">
+                <input type="number" class="amount-input" id="withdrawAmount" placeholder="0" min="1" />
+            </div>
+            <div class="msg-line" id="withdrawMsg"></div>
+            <button class="btn btn-gold btn-full" onclick="doWithdraw()">💸 TRANSFERIR PARA BRUNOBANK</button>
         </div>
-        <div id="depositMsg" style="min-height:20px;font-size:13px;font-weight:700;margin:8px 0;"></div>
-        <button class="btn btn-neon btn-full" onclick="doDeposit()">⬆️ TRANSFERIR DO BRUNOBANK</button>
-        <button class="btn btn-outline" id="btnAcessarbrunobank">Acessar BrunoBank</button>
-    </div>
 
-    <!-- History -->
-    <div class="section-title">Histórico</div>
-    <div class="filter-tabs">
-        <button class="filter-tab active" onclick="filterHistory('all')">Tudo</button>
-        <button class="filter-tab" onclick="filterHistory('win')">✅ Ganhos</button>
-        <button class="filter-tab" onclick="filterHistory('lose')">❌ Perdas</button>
-        <button class="filter-tab" onclick="filterHistory('transfer')">💸 Saques</button>
-    </div>
-    <div class="card" id="historyContainer" style="margin-bottom:8px;">
-        <div class="text-center text-muted" style="padding:16px">Carregando histórico...</div>
+        <!-- DEPOSITAR DO BRUNOBANK -->
+        <div class="sec-title" id="secDeposit">⬆️ Depositar do BrunoBank</div>
+        <div class="transfer-card">
+            <div class="tc-title neon">Depositar na BrunoBet</div>
+            <div style="font-size:13px;color:var(--muted);margin-bottom:12px;font-family:'Rajdhani',sans-serif">
+                Transfira BrunoCoins do BrunoBank para jogar</div>
+            <div class="pct-row">
+                <button class="pct-btn" onclick="setDepPct(25)">25%</button>
+                <button class="pct-btn" onclick="setDepPct(50)">50%</button>
+                <button class="pct-btn" onclick="setDepPct(75)">75%</button>
+                <button class="pct-btn" onclick="setDepPct(100)">MAX</button>
+            </div>
+            <div class="amount-wrap">
+                <input type="number" class="amount-input" id="depositAmount" placeholder="0" min="1"
+                    style="border-color:rgba(0,229,255,.15)" />
+            </div>
+            <div class="msg-line" id="depositMsg"></div>
+            <button class="btn btn-neon btn-full" onclick="doDeposit()">⬆️ DEPOSITAR NA BRUNOBET</button>
+        </div>
+
+        <!-- BRUNOBANK LINK -->
+        <div class="sec-title">🏦 BrunoBank</div>
+        <a class="bank-link-card" href="https://brunobank.vercel.app/" target="_blank">
+            <span class="bank-link-icon">🏦</span>
+            <div class="bank-link-info">
+                <div class="bank-link-title">Acessar BrunoBank</div>
+                <div class="bank-link-sub">Gerencie seu dinheiro no banco</div>
+            </div>
+            <span class="bank-link-arrow">→</span>
+        </a>
+
+        <!-- HISTÓRICO -->
+        <div class="sec-title" id="secHistory">📋 Histórico</div>
+        <div class="filter-row">
+            <button class="filter-pill active" onclick="filterHistory('all', this)">Tudo</button>
+            <button class="filter-pill" onclick="filterHistory('win', this)">✅ Ganhos</button>
+            <button class="filter-pill" onclick="filterHistory('lose', this)">❌ Perdas</button>
+            <button class="filter-pill" onclick="filterHistory('transfer', this)">💸 Saques</button>
+            <button class="filter-pill" onclick="filterHistory('deposit', this)">⬆️ Depósitos</button>
+            <button class="filter-pill" onclick="filterHistory('banca', this)">🏦 Bancas</button>
+        </div>
+        <div class="hist-list" id="histList">
+            <div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">Carregando...</div>
+        </div>
     </div>
 
     <nav class="bottom-nav">
-        <a href="dashboard.html" class="nav-item"><span class="icon">🏠</span>Home</a>
-        <a href="wallet.html" class="nav-item active"><span class="icon">💰</span>Moedas</a>
-        <a href="games.html" class="nav-item"><span class="icon">🎮</span>Jogos</a>
-        <a href="sports.html" class="nav-item"><span class="icon">⚽</span>Futebol</a>
-        <a href="profile.html" class="nav-item"><span class="icon">👤</span>Perfil</a>
+        <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
+        <a href="wallet.html" class="nav-item active"><span class="nav-icon">💰</span>Moedas</a>
+        <a href="games.html" class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>
+        <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
+        <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
     </nav>
 
     <div class="toast" id="toast"></div>
 
-    <script>
-        document.getElementById("btnAcessarbrunobank").addEventListener("click", () => {
-            window.open("https://brunobank.com.br/", "_blank");
-        });
-    </script>
-
     <script type="module">
-        import { guardPage, getHistory, formatBC } from "./js/main.js";
-        import { auth, db } from "./js/firebase.js";
-        import { doc, getDoc, updateDoc, addDoc, collection } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+        import { guardPage, getHistory, formatBC, db, doc, getDoc, updateDoc, addDoc, collection } from "./js/main.js";
 
         const { user } = await guardPage();
         const uid = user.uid;
+        let betBalance = 0, bankBalance = 0;
+        let allHistory = [];
 
-        function showToast(msg, type = "info") {
-            const t = document.getElementById("toast");
+        function showToast(msg, type = 'info') {
+            const t = document.getElementById('toast');
             t.textContent = msg; t.className = `toast show ${type}`;
-            setTimeout(() => t.classList.remove("show"), 3000);
+            clearTimeout(t._t); t._t = setTimeout(() => t.className = 'toast', 3000);
         }
 
         async function loadBalances() {
-            const snap = await getDoc(doc(db, "users", uid));
-            const data = snap.data() || {};
-            const bet = data.brunobetBalance ?? 0;
-            const bank = data.brunobankBalance ?? 0;
-            document.getElementById("betBal").textContent = formatBC(bet) + " BC";
-            document.getElementById("bankBal").textContent = formatBC(bank) + " BC";
-            document.getElementById("headerBal").innerHTML = `🪙 ${formatBC(bet)} BC`;
-            return { bet, bank };
+            const snap = await getDoc(doc(db, 'users', uid));
+            const d = snap.data() || {};
+            betBalance = d.brunobetBalance ?? 0;
+            bankBalance = d.brunobankBalance ?? 0;
+            document.getElementById('betBal').textContent = formatBC(betBalance) + ' BC';
+            document.getElementById('betBalMini').textContent = formatBC(betBalance) + ' BC';
+            document.getElementById('bankBal').textContent = formatBC(bankBalance) + ' BC';
+            document.getElementById('headerBal').textContent = `🪙 ${formatBC(betBalance)}`;
+            return { bet: betBalance, bank: bankBalance };
         }
 
-        window.setPct = async (pct) => {
-            const { bet } = await loadBalances();
-            document.getElementById("withdrawAmount").value = Math.floor(bet * pct / 100);
+        // PCT BUTTONS
+        window.setPct = (pct) => {
+            document.getElementById('withdrawAmount').value = Math.floor(betBalance * pct / 100) || '';
+        };
+        window.setDepPct = (pct) => {
+            document.getElementById('depositAmount').value = Math.floor(bankBalance * pct / 100) || '';
         };
 
+        // WITHDRAW
         window.doWithdraw = async () => {
-            const val = parseFloat(document.getElementById("withdrawAmount").value);
-            const msg = document.getElementById("withdrawMsg");
-            if (!val || val <= 0) { msg.textContent = "Valor inválido."; msg.style.color = "var(--red)"; return; }
-            const snap = await getDoc(doc(db, "users", uid));
-            const data = snap.data() || {};
-            const bet = data.brunobetBalance ?? 0;
-            const bank = data.brunobankBalance ?? 0;
-            if (val > bet) { msg.textContent = "Saldo insuficiente na BrunoBet."; msg.style.color = "var(--red)"; return; }
-            if (val < 1) { msg.textContent = "Valor mínimo: 1 BC."; msg.style.color = "var(--red)"; return; }
-            await updateDoc(doc(db, "users", uid), {
-                brunobetBalance: bet - val,
-                brunobankBalance: bank + val,
-            });
-            await addDoc(collection(db, "brunobetHistory"), { uid, gameName: "Saque → BrunoBank", netChange: -val, balanceAfter: bet - val, bet: val, type: "withdraw", createdAt: Date.now() });
-            msg.textContent = `Transferido ${formatBC(val)} BC para o BrunoBank! ✅`;
-            msg.style.color = "var(--green)";
-            showToast(`Transferido ${formatBC(val)} BC para BrunoBank!`, "win");
-            await loadBalances();
-            loadHistoryData();
+            const val = Math.floor(parseFloat(document.getElementById('withdrawAmount').value));
+            const msg = document.getElementById('withdrawMsg');
+            if (!val || val <= 0) { msg.textContent = '⚠️ Valor inválido.'; msg.style.color = 'var(--red)'; return; }
+            if (val > betBalance) { msg.textContent = '⚠️ Saldo insuficiente na BrunoBet.'; msg.style.color = 'var(--red)'; return; }
+            try {
+                await updateDoc(doc(db, 'users', uid), { brunobetBalance: betBalance - val, brunobankBalance: bankBalance + val });
+                await addDoc(collection(db, 'brunobetHistory'), { uid, gameName: 'Saque → BrunoBank', netChange: -val, balanceAfter: betBalance - val, bet: val, type: 'withdraw', createdAt: Date.now() });
+                msg.textContent = `✅ ${formatBC(val)} BC transferidos para o BrunoBank!`; msg.style.color = 'var(--green)';
+                showToast(`${formatBC(val)} BC enviados ao BrunoBank!`, 'win');
+                document.getElementById('withdrawAmount').value = '';
+                await loadBalances(); loadHistoryData();
+            } catch (e) { msg.textContent = '⚠️ Erro ao transferir.'; msg.style.color = 'var(--red)'; }
         };
 
+        // DEPOSIT
         window.doDeposit = async () => {
-            const val = parseFloat(document.getElementById("depositAmount").value);
-            const msg = document.getElementById("depositMsg");
-            if (!val || val <= 0) { msg.textContent = "Valor inválido."; msg.style.color = "var(--red)"; return; }
-            const snap = await getDoc(doc(db, "users", uid));
-            const data = snap.data() || {};
-            const bet = data.brunobetBalance ?? 0;
-            const bank = data.brunobankBalance ?? 0;
-            if (val > bank) { msg.textContent = "Saldo insuficiente no BrunoBank."; msg.style.color = "var(--red)"; return; }
-            await updateDoc(doc(db, "users", uid), {
-                brunobetBalance: bet + val,
-                brunobankBalance: bank - val,
-            });
-            await addDoc(collection(db, "brunobetHistory"), { uid, gameName: "Depósito do BrunoBank", netChange: +val, balanceAfter: bet + val, bet: val, type: "deposit", createdAt: Date.now() });
-            msg.textContent = `Adicionado ${formatBC(val)} BC à BrunoBet! ✅`;
-            msg.style.color = "var(--green)";
-            showToast(`Adicionado ${formatBC(val)} BC!`, "win");
-            await loadBalances();
-            loadHistoryData();
+            const val = Math.floor(parseFloat(document.getElementById('depositAmount').value));
+            const msg = document.getElementById('depositMsg');
+            if (!val || val <= 0) { msg.textContent = '⚠️ Valor inválido.'; msg.style.color = 'var(--red)'; return; }
+            if (val > bankBalance) { msg.textContent = '⚠️ Saldo insuficiente no BrunoBank.'; msg.style.color = 'var(--red)'; return; }
+            try {
+                await updateDoc(doc(db, 'users', uid), { brunobetBalance: betBalance + val, brunobankBalance: bankBalance - val });
+                await addDoc(collection(db, 'brunobetHistory'), { uid, gameName: 'Depósito do BrunoBank', netChange: +val, balanceAfter: betBalance + val, bet: val, type: 'deposit', createdAt: Date.now() });
+                msg.textContent = `✅ ${formatBC(val)} BC adicionados à BrunoBet!`; msg.style.color = 'var(--green)';
+                showToast(`${formatBC(val)} BC adicionados!`, 'win');
+                document.getElementById('depositAmount').value = '';
+                await loadBalances(); loadHistoryData();
+            } catch (e) { msg.textContent = '⚠️ Erro ao depositar.'; msg.style.color = 'var(--red)'; }
         };
 
-        let allHistory = [];
-        async function loadHistoryData() {
-            allHistory = await getHistory(uid, 50);
-            renderHistory("all");
-        }
+        // HISTORY
+        const ICONS = { 'Fortune Geovan': '🎰', 'Crash': '📈', 'Corrida': '🐎', 'Coin Flip': '🪙', 'Dice': '🎲', 'Mines': '💣', 'Double': '🎯', 'Blackjack': '🃏', 'Futebol': '⚽', 'Saque': '💸', 'Depósito': '⬆️', 'Missão': '🎯', 'Banca': '🏦', 'Retirada': '💚' };
+        function getIcon(name) { return Object.entries(ICONS).find(([k]) => name?.includes(k))?.[1] || '🎮'; }
 
-        const gameIcons = { "Fortune Geovan": "🎰", "Crash": "📈", "Corrida": "🐎", "Coin Flip": "🪙", "Dice": "🎲", "Mines": "💣", "Futebol": "⚽", "Saque": "💸", "Depósito": "⬆️" };
+        async function loadHistoryData() {
+            allHistory = await getHistory(uid, 80);
+            renderHistory('all');
+        }
 
         function renderHistory(filter) {
-            const container = document.getElementById("historyContainer");
             let items = allHistory;
-            if (filter === "win") items = allHistory.filter(h => h.netChange > 0 && !h.type);
-            else if (filter === "lose") items = allHistory.filter(h => h.netChange < 0 && !h.type);
-            else if (filter === "transfer") items = allHistory.filter(h => h.type === "withdraw" || h.type === "deposit");
+            if (filter === 'win') items = allHistory.filter(h => h.netChange > 0 && !h.type && !h.gameName?.includes('Banca') && !h.gameName?.includes('Retirada'));
+            else if (filter === 'lose') items = allHistory.filter(h => h.netChange < 0 && h.type !== 'withdraw' && !h.gameName?.includes('Banca'));
+            else if (filter === 'transfer') items = allHistory.filter(h => h.type === 'withdraw' || h.gameName?.includes('Saque'));
+            else if (filter === 'deposit') items = allHistory.filter(h => h.type === 'deposit' || h.gameName?.includes('Depósito'));
+            else if (filter === 'banca') items = allHistory.filter(h => h.gameName?.includes('Banca') || h.gameName?.includes('Retirada'));
 
-            if (items.length === 0) {
-                container.innerHTML = `<div class="text-center text-muted" style="padding:20px">Nenhum registro encontrado.</div>`;
+            const list = document.getElementById('histList');
+            if (!items.length) {
+                list.innerHTML = '<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px">Nenhum registro encontrado.</div>';
                 return;
             }
-            container.innerHTML = items.map(h => {
-                const icon = Object.entries(gameIcons).find(([k]) => h.gameName?.includes(k))?.[1] || "🎮";
+            list.innerHTML = items.map(h => {
                 const win = h.netChange > 0;
+                const neutral = h.type === 'withdraw' || h.type === 'deposit' || h.gameName?.includes('Banca');
                 const d = new Date(h.createdAt);
-                return `<div class="history-item">
-      <div class="history-left">
-        <div class="history-icon">${icon}</div>
-        <div>
-          <div class="history-name">${h.gameName}</div>
-          <div class="history-date">${d.toLocaleDateString("pt-BR")} ${d.toLocaleTimeString("pt-BR", { hour: '2-digit', minute: '2-digit' })}</div>
-        </div>
-      </div>
-      <div class="history-amount ${win ? 'win' : 'lose'}">${win ? '+' : ''}${formatBC(h.netChange)} BC</div>
-    </div>`;
-            }).join("");
+                const time = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                const cls = neutral ? 'neutral' : win ? 'win' : 'lose';
+                return `<div class="hist-item">
+                    <div class="hist-icon">${getIcon(h.gameName)}</div>
+                    <div class="hist-info">
+                        <div class="hist-name">${h.gameName || 'Jogo'}</div>
+                        <div class="hist-date">${time}</div>
+                    </div>
+                    <div class="hist-amount ${cls}">${win ? '+' : ''}${formatBC(h.netChange)} BC</div>
+                </div>`;
+            }).join('');
         }
 
-        window.filterHistory = (f) => {
-            document.querySelectorAll(".filter-tab").forEach(t => t.classList.remove("active"));
-            event.target.classList.add("active");
+        window.filterHistory = (f, btn) => {
+            document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
             renderHistory(f);
         };
 
+        // INIT
         await loadBalances();
-        document.getElementById("loader").style.display = "none";
+        document.getElementById('loader').classList.add('hidden');
         await loadHistoryData();
     </script>
     <script type="module" src="js/bloqueio-firebase.js"></script>

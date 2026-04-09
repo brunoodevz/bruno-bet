@@ -4,91 +4,204 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>BrunoBet — Perfil</title>
+    <title>BrunoBet — 👤 Perfil</title>
     <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&display=swap"
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
         rel="stylesheet" />
     <link rel="stylesheet" href="css/shared.css" />
     <style>
+        body {
+            background: #04060f;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
         body::before {
             content: '';
             position: fixed;
             inset: 0;
             pointer-events: none;
-            background: radial-gradient(ellipse 60% 50% at 0% 50%, rgba(123, 47, 247, .15) 0%, transparent 60%);
+            background:
+                radial-gradient(ellipse 60% 50% at 0% 50%, rgba(123, 47, 247, .15) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 100% 10%, rgba(0, 229, 255, .08) 0%, transparent 60%);
+            z-index: 0;
         }
 
-        .avatar-block {
+        .content {
+            position: relative;
+            z-index: 1;
+            padding-bottom: calc(68px + 20px);
+        }
+
+        /* ── HERO ── */
+        .profile-hero {
+            position: relative;
+            background: linear-gradient(160deg, #130a28 0%, #080d1f 60%, #0a1520 100%);
+            border-bottom: 1px solid rgba(123, 47, 247, .25);
+            padding: 28px 20px 24px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 24px 16px 0;
+            gap: 0;
+            overflow: hidden;
         }
 
-        .avatar {
-            width: 80px;
-            height: 80px;
+        .profile-hero::after {
+            content: '👤';
+            position: absolute;
+            right: -16px;
+            bottom: -16px;
+            font-size: 110px;
+            opacity: .04;
+        }
+
+        .avatar-ring {
+            width: 88px;
+            height: 88px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--neon2), var(--neon));
+            background: linear-gradient(135deg, #7b2ff7, #00e5ff);
+            padding: 3px;
+            box-shadow: 0 0 30px rgba(123, 47, 247, .5);
+            margin-bottom: 14px;
+        }
+
+        .avatar-inner {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #0e1526;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 36px;
             font-family: 'Bebas Neue', sans-serif;
-            box-shadow: 0 0 20px rgba(123, 47, 247, .4);
+            font-size: 32px;
             color: #fff;
         }
 
         .profile-name {
             font-family: 'Bebas Neue', sans-serif;
-            font-size: 28px;
-            letter-spacing: 2px;
-            margin-top: 12px;
+            font-size: 30px;
+            letter-spacing: 0.1em;
+            color: var(--text);
+            margin-bottom: 4px;
         }
 
         .profile-email {
             font-size: 13px;
             color: var(--muted);
-            margin-top: 2px;
         }
 
-        .stats-row {
+        .level-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            background: rgba(123, 47, 247, .15);
+            border: 1px solid rgba(123, 47, 247, .35);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            color: #b47aff;
+            font-weight: 700;
+        }
+
+        .xp-bar-wrap {
+            width: 100%;
+            max-width: 240px;
+            height: 5px;
+            background: rgba(255, 255, 255, .08);
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .xp-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #7b2ff7, #00e5ff);
+            border-radius: 4px;
+            transition: width .6s ease;
+        }
+
+        .xp-label {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 5px;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        /* ── STATS GRID ── */
+        .stats-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
+            grid-template-columns: repeat(3, 1fr);
             gap: 10px;
-            padding: 0 16px;
-            margin-top: 16px;
+            padding: 18px 16px 0;
         }
 
-        .stat-box {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
+        .stat-card {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: 16px;
             padding: 14px 8px;
             text-align: center;
         }
 
+        .stat-icon {
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+
         .stat-val {
             font-family: 'Bebas Neue', sans-serif;
-            font-size: 24px;
+            font-size: 26px;
             color: var(--gold);
+            line-height: 1;
+        }
+
+        .stat-val.green {
+            color: var(--green);
+        }
+
+        .stat-val.red {
+            color: var(--red);
         }
 
         .stat-label {
             font-size: 10px;
             color: var(--muted);
-            letter-spacing: 1px;
+            letter-spacing: 0.1em;
             text-transform: uppercase;
-            margin-top: 2px;
+            margin-top: 4px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* ── SECTION TITLE ── */
+        .sec-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--muted);
+            padding: 18px 16px 8px;
+        }
+
+        /* ── INFO CARD ── */
+        .info-card {
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: 18px;
+            margin: 0 16px;
+            overflow: hidden;
         }
 
         .info-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 14px 0;
-            border-bottom: 1px solid var(--border);
+            padding: 13px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
         }
 
         .info-row:last-child {
@@ -97,31 +210,119 @@
 
         .info-key {
             font-size: 12px;
-            letter-spacing: 1px;
+            letter-spacing: 0.08em;
             text-transform: uppercase;
             color: var(--muted);
+            font-family: 'Rajdhani', sans-serif;
         }
 
         .info-val {
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 700;
             color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            text-align: right;
+            max-width: 60%;
+            word-break: break-all;
         }
 
-        .ref-box {
-            background: var(--surface);
-            border: 1px dashed var(--border);
-            border-radius: 12px;
-            padding: 14px;
-            margin-top: 12px;
+        .info-val.gold {
+            color: var(--gold);
+        }
+
+        /* ── ACTIONS ── */
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 0 16px;
+        }
+
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 14px 10px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, .08);
+            border-color: rgba(245, 200, 66, .3);
+        }
+
+        .action-icon {
+            font-size: 26px;
+        }
+
+        .action-label {
+            font-size: 12px;
+            color: var(--text2);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
             text-align: center;
+        }
+
+        /* ── USERNAME EDIT ── */
+        .edit-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .edit-input {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, .12);
+            background: rgba(255, 255, 255, .05);
+            color: var(--text);
+            font-size: 14px;
+            font-family: 'Rajdhani', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .edit-input:focus {
+            border-color: rgba(123, 47, 247, .5);
+        }
+
+        .edit-save {
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #7b2ff7, #00e5ff);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        /* ── REF BOX ── */
+        .ref-box {
+            background: rgba(0, 229, 255, .05);
+            border: 1px dashed rgba(0, 229, 255, .25);
+            border-radius: 16px;
+            padding: 18px;
+            text-align: center;
+            margin: 0 16px;
         }
 
         .ref-code {
             font-family: 'Bebas Neue', sans-serif;
-            font-size: 28px;
-            letter-spacing: 4px;
+            font-size: 32px;
+            letter-spacing: 6px;
             color: var(--neon);
+            filter: drop-shadow(0 0 8px rgba(0, 229, 255, .4));
         }
 
         .ref-hint {
@@ -129,12 +330,78 @@
             color: var(--muted);
             margin-top: 4px;
         }
+
+        /* ── MINI HISTORY ── */
+        .mini-history {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            margin: 0 16px;
+        }
+
+        .mini-hist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .06);
+            border-radius: 12px;
+            margin-bottom: 7px;
+        }
+
+        .mini-hist-icon {
+            font-size: 20px;
+            width: 32px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .mini-hist-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .mini-hist-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .mini-hist-date {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 1px;
+        }
+
+        .mini-hist-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .mini-hist-val.win {
+            color: var(--green);
+        }
+
+        .mini-hist-val.lose {
+            color: var(--red);
+        }
+
+        /* ── LOGOUT ── */
+        .logout-area {
+            padding: 16px 16px 0;
+        }
     </style>
 </head>
 
 <body>
     <div class="loading-overlay" id="loader">
-        <div class="spinner"></div>
+        <div style="font-size:48px">👤</div>
+        <div class="loading-logo" style="color:#b47aff">Perfil</div>
+        <div class="spinner" style="border-top-color:#7b2ff7"></div>
     </div>
 
     <div class="page-header">
@@ -142,120 +409,249 @@
         <div class="balance-chip" id="headerBal">🪙 —</div>
     </div>
 
-    <div class="avatar-block">
-        <div class="avatar" id="avatarEl">?</div>
-        <div class="profile-name" id="profileName">...</div>
-        <div class="profile-email" id="profileEmail">...</div>
-    </div>
+    <div class="content">
+        <!-- HERO -->
+        <div class="profile-hero">
+            <div class="avatar-ring">
+                <div class="avatar-inner" id="avatarEl">?</div>
+            </div>
+            <div class="profile-name" id="profileName">...</div>
+            <div class="profile-email" id="profileEmail">...</div>
+            <div class="level-badge" id="levelBadge">🥉 Bronze</div>
+            <div class="xp-bar-wrap">
+                <div class="xp-bar" id="xpBar" style="width:0%"></div>
+            </div>
+            <div class="xp-label" id="xpLabel">0 XP</div>
+        </div>
 
-    <div class="stats-row">
-        <div class="stat-box">
-            <div class="stat-val" id="statTotalBets">0</div>
-            <div class="stat-label">Apostas</div>
+        <!-- STATS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">🎮</div>
+                <div class="stat-val" id="statBets">0</div>
+                <div class="stat-label">Apostas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-val green" id="statWins">0</div>
+                <div class="stat-label">Vitórias</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-val" id="statWR">0%</div>
+                <div class="stat-label">Win Rate</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-val" id="statNet">+0</div>
+                <div class="stat-label">Lucro BC</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-val" id="statXP">0</div>
+                <div class="stat-label">XP Total</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-val" id="statStreak">0</div>
+                <div class="stat-label">Sequência</div>
+            </div>
         </div>
-        <div class="stat-box">
-            <div class="stat-val" id="statWins">0</div>
-            <div class="stat-label">Vitórias</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-val" id="statNet">0</div>
-            <div class="stat-label">Lucro BC</div>
-        </div>
-    </div>
 
-    <div class="section-title">Informações</div>
-    <div class="card">
-        <div class="info-row">
-            <span class="info-key">Username</span>
-            <span class="info-val" id="infoUser">—</span>
+        <!-- AÇÕES RÁPIDAS -->
+        <div class="sec-title">Ações rápidas</div>
+        <div class="action-grid">
+            <a href="wallet.html" class="action-btn">
+                <span class="action-icon">💰</span>
+                <span class="action-label">Carteira</span>
+            </a>
+            <a href="rank.html" class="action-btn">
+                <span class="action-icon">🏆</span>
+                <span class="action-label">Ranking</span>
+            </a>
+            <a href="games.html" class="action-btn">
+                <span class="action-icon">🎮</span>
+                <span class="action-label">Jogos</span>
+            </a>
+            <a href="sports.html" class="action-btn">
+                <span class="action-icon">⚽</span>
+                <span class="action-label">Futebol</span>
+            </a>
         </div>
-        <div class="info-row">
-            <span class="info-key">UID</span>
-            <span class="info-val" id="infoUid" style="font-size:12px;word-break:break-all">—</span>
-        </div>
-        <div class="info-row">
-            <span class="info-key">BrunoBet Balance</span>
-            <span class="info-val text-gold" id="infoBet">— BC</span>
-        </div>
-        <div class="info-row">
-            <span class="info-key">BrunoBank Balance</span>
-            <span class="info-val" id="infoBank">— BC</span>
-        </div>
-        <div class="info-row">
-            <span class="info-key">Membro desde</span>
-            <span class="info-val" id="infoDate">—</span>
-        </div>
-    </div>
 
-    <div class="section-title">Código de Indicação</div>
-    <div style="padding:0 16px">
+        <!-- EDITAR NOME -->
+        <div style="display: none;" class="sec-title">Editar username</div>
+        <div style="display: none; padding: 0 16px;">
+            <div style="display: none;" class="edit-row">
+                <input style="display: none;" type="text" class="edit-input" id="newUsernameInput" placeholder="Novo username..."
+                    maxlength="20" />
+                <button style="display: none;" class="edit-save" onclick="saveUsername()">💾 Salvar</button>
+            </div>
+        </div>
+
+        <!-- INFORMAÇÕES -->
+        <div class="sec-title">Informações da conta</div>
+        <div class="info-card">
+            <div class="info-row">
+                <span class="info-key">Username</span>
+                <span class="info-val" id="infoUser">—</span>
+            </div>
+            <div class="info-row">
+                <span class="info-key">BrunoBet</span>
+                <span class="info-val gold" id="infoBet">— BC</span>
+            </div>
+            <div class="info-row">
+                <span class="info-key">BrunoBank</span>
+                <span class="info-val" id="infoBank">— BC</span>
+            </div>
+            <div class="info-row">
+                <span class="info-key">Membro desde</span>
+                <span class="info-val" id="infoDate">—</span>
+            </div>
+            <div class="info-row">
+                <span class="info-key">UID</span>
+                <span class="info-val" id="infoUid" style="font-size:11px">—</span>
+            </div>
+        </div>
+
+        <!-- CÓDIGO DE INDICAÇÃO -->
+        <div class="sec-title">Código de indicação</div>
         <div class="ref-box">
             <div class="ref-code" id="refCode">—</div>
             <div class="ref-hint">Compartilhe e ganhe 500 BC por indicação!</div>
-            <button class="btn btn-outline" style="margin-top:10px;font-size:12px" onclick="copyRef()">📋 Copiar
+            <button class="btn btn-outline" style="margin-top:12px;font-size:13px" onclick="copyRef()">📋 Copiar
                 código</button>
+        </div>
+
+        <!-- ÚLTIMAS APOSTAS -->
+        <div class="sec-title">Últimas apostas</div>
+        <div class="mini-history" id="miniHistory">
+            <div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Carregando...</div>
+        </div>
+
+        <!-- SAIR -->
+        <div class="logout-area">
+            <button class="btn btn-danger btn-full" onclick="doLogout()">🚪 Sair da conta</button>
         </div>
     </div>
 
-    <div style="padding:16px;margin-top:4px;">
-        <button class="btn btn-danger btn-full" onclick="doLogout()">🚪 Sair da conta</button>
-    </div>
-
     <nav class="bottom-nav">
-        <a href="dashboard.html" class="nav-item"><span class="icon">🏠</span>Home</a>
-        <a href="wallet.html" class="nav-item"><span class="icon">💰</span>Moedas</a>
-        <a href="games.html" class="nav-item"><span class="icon">🎮</span>Jogos</a>
-        <a href="sports.html" class="nav-item"><span class="icon">⚽</span>Futebol</a>
-        <a href="profile.html" class="nav-item active"><span class="icon">👤</span>Perfil</a>
+        <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
+        <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
+        <a href="games.html" class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>
+        <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
+        <a href="profile.html" class="nav-item active"><span class="nav-icon">👤</span>Perfil</a>
     </nav>
 
     <div class="toast" id="toast"></div>
 
     <script type="module">
-        import { guardPage, getHistory, logout, formatBC } from "./js/main.js";
-        import { auth, db } from "./js/firebase.js";
-        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+        import { guardPage, getHistory, logout, formatBC, getLevel, getXPProgress, db, doc, updateDoc } from "./js/main.js";
 
         const { user, data } = await guardPage();
+        const uid = user.uid;
 
-        document.getElementById("loader").style.display = "none";
+        function showToast(msg, type = 'info') {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.className = `toast show ${type}`;
+            clearTimeout(t._t); t._t = setTimeout(() => t.className = 'toast', 2500);
+        }
 
-        const name = data.username || "Jogador";
+        // HERO
+        const name = data.username || 'Jogador';
         const initials = name.slice(0, 2).toUpperCase();
-        document.getElementById("avatarEl").textContent = initials;
-        document.getElementById("profileName").textContent = name;
-        document.getElementById("profileEmail").textContent = user.email?.replace("@brunobank.fake", "") || name;
-        document.getElementById("infoUser").textContent = name;
-        document.getElementById("infoUid").textContent = user.uid;
-        document.getElementById("infoBet").textContent = formatBC(data.brunobetBalance ?? 0) + " BC";
-        document.getElementById("infoBank").textContent = formatBC(data.brunobankBalance ?? 0) + " BC";
-        document.getElementById("headerBal").innerHTML = `🪙 ${formatBC(data.brunobetBalance ?? 0)} BC`;
-        document.getElementById("infoDate").textContent = data.createdAt ? new Date(data.createdAt).toLocaleDateString("pt-BR") : "—";
+        document.getElementById('avatarEl').textContent = initials;
+        document.getElementById('profileName').textContent = name;
+        document.getElementById('profileEmail').textContent = user.email?.replace('@brunobank.fake', '') || name;
+        document.getElementById('infoUser').textContent = name;
+        document.getElementById('infoBet').textContent = formatBC(data.brunobetBalance ?? 0) + ' BC';
+        document.getElementById('infoBank').textContent = formatBC(data.brunobankBalance ?? 0) + ' BC';
+        document.getElementById('infoDate').textContent = data.createdAt ? new Date(data.createdAt).toLocaleDateString('pt-BR') : '—';
+        document.getElementById('infoUid').textContent = uid;
+        document.getElementById('headerBal').textContent = `🪙 ${formatBC(data.brunobetBalance ?? 0)}`;
+        document.getElementById('newUsernameInput').value = name;
 
-        const code = data.referralCode || "—";
-        const display = code.length > 5 ? code.slice(0, 3) + "-" + code.slice(3) : code;
-        document.getElementById("refCode").textContent = display;
+        // LEVEL / XP
+        const xp = data.xp ?? 0;
+        const lvl = getLevel(xp);
+        const pct = getXPProgress(xp);
+        document.getElementById('levelBadge').textContent = `${lvl.icon} ${lvl.name}`;
+        document.getElementById('xpBar').style.width = pct + '%';
+        document.getElementById('xpLabel').textContent = `${xp.toLocaleString('pt-BR')} XP · ${pct}% para o próximo nível`;
+        document.getElementById('statXP').textContent = xp > 999 ? (xp / 1000).toFixed(1) + 'k' : xp;
 
-        // Stats
-        const history = await getHistory(user.uid, 200);
+        // REFERRAL
+        const code = data.referralCode || uid.slice(0, 6).toUpperCase();
+        const display = code.length > 3 ? code.slice(0, 3) + '-' + code.slice(3) : code;
+        document.getElementById('refCode').textContent = display;
+
+        window.copyRef = () => {
+            navigator.clipboard.writeText(display).then(() => showToast('Código copiado! 📋', 'info'));
+        };
+
+        // STATS
+        const history = await getHistory(uid, 200);
         const bets = history.filter(h => !h.type);
         const wins = bets.filter(h => h.netChange > 0).length;
         const net = bets.reduce((a, h) => a + h.netChange, 0);
-        document.getElementById("statTotalBets").textContent = bets.length;
-        document.getElementById("statWins").textContent = wins;
-        document.getElementById("statNet").textContent = (net >= 0 ? "+" : "") + Math.round(net);
+        const wr = bets.length ? Math.round(wins / bets.length * 100) : 0;
 
-        window.copyRef = () => {
-            navigator.clipboard.writeText(display).then(() => {
-                const t = document.getElementById("toast");
-                t.textContent = "Código copiado!"; t.className = "toast show info";
-                setTimeout(() => t.classList.remove("show"), 2000);
-            });
+        // Sequência atual (últimos consecutivos positivos)
+        let streak = 0;
+        for (const b of bets) { if (b.netChange > 0) streak++; else break; }
+
+        document.getElementById('statBets').textContent = bets.length;
+        document.getElementById('statWins').textContent = wins;
+        document.getElementById('statWR').textContent = wr + '%';
+        const netEl = document.getElementById('statNet');
+        netEl.textContent = (net >= 0 ? '+' : '') + Math.round(net);
+        netEl.className = 'stat-val ' + (net >= 0 ? 'green' : 'red');
+        document.getElementById('statStreak').textContent = streak;
+
+        // MINI HISTORY
+        const ICONS = { 'Fortune Geovan': '🎰', 'Crash': '📈', 'Corrida': '🐎', 'Coin Flip': '🪙', 'Dice': '🎲', 'Mines': '💣', 'Double': '🎯', 'Blackjack': '🃏', 'Futebol': '⚽', 'Saque': '💸', 'Depósito': '⬆️', 'Missão': '🎯', 'Banca': '🏦' };
+        function getIcon(name) { return Object.entries(ICONS).find(([k]) => name?.includes(k))?.[1] || '🎮'; }
+
+        const recent = history.slice(0, 8);
+        const mini = document.getElementById('miniHistory');
+        if (!recent.length) {
+            mini.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Nenhuma aposta ainda.</div>';
+        } else {
+            mini.innerHTML = recent.map(h => {
+                const win = h.netChange > 0;
+                const d = new Date(h.createdAt);
+                const time = d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                return `<div class="mini-hist-item">
+                    <div class="mini-hist-icon">${getIcon(h.gameName)}</div>
+                    <div class="mini-hist-info">
+                        <div class="mini-hist-name">${h.gameName || 'Jogo'}</div>
+                        <div class="mini-hist-date">${time}</div>
+                    </div>
+                    <div class="mini-hist-val ${win ? 'win' : 'lose'}">${win ? '+' : ''}${formatBC(h.netChange)}</div>
+                </div>`;
+            }).join('');
+        }
+
+        // EDIT USERNAME
+        window.saveUsername = async () => {
+            const newName = document.getElementById('newUsernameInput').value.trim();
+            if (!newName || newName.length < 3) { showToast('Username inválido (mín. 3 caracteres)', 'lose'); return; }
+            if (newName === name) { showToast('Mesmo username!', 'lose'); return; }
+            try {
+                await updateDoc(doc(db, 'users', uid), { username: newName });
+                document.getElementById('profileName').textContent = newName;
+                document.getElementById('infoUser').textContent = newName;
+                showToast('Username atualizado! ✅', 'win');
+            } catch (e) {
+                showToast('Erro ao atualizar username.', 'lose');
+            }
         };
 
         window.doLogout = async () => {
-            if (confirm("Sair da BrunoBet?")) await logout();
+            if (confirm('Sair da BrunoBet?')) await logout();
         };
+
+        document.getElementById('loader').classList.add('hidden');
     </script>
     <script type="module" src="js/bloqueio-firebase.js"></script>
 </body>

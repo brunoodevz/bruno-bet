@@ -57,6 +57,29 @@ export async function getUpcomingFixtures(leagueId, season, next = 10) {
   }
 }
 
+// ---- Fetch fixtures in the next 7 days (date range) ----
+export async function getNext7DaysFixtures(leagueId, season) {
+  try {
+    const now = new Date();
+    const from = now.toISOString().slice(0, 10);
+    const to7 = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const to = to7.toISOString().slice(0, 10);
+    const results = await apiFetch("/fixtures", {
+      league: leagueId,
+      season,
+      from,
+      to,
+      status: "NS-TBD-PST",
+    });
+    // Sort by date ascending
+    return results.sort(
+      (a, b) => new Date(a.fixture.date) - new Date(b.fixture.date),
+    );
+  } catch {
+    return [];
+  }
+}
+
 // ---- Fetch recent results ----
 export async function getRecentFixtures(leagueId, season, last = 10) {
   try {
@@ -74,8 +97,12 @@ export async function getAllFixturesForLeague(league) {
   const live = await getLiveGames(league.id);
   results.live = live;
 
-  // Upcoming
-  const upcoming = await getUpcomingFixtures(league.id, league.season, 8);
+  // Upcoming — use 7-day date range for better coverage
+  let upcoming = await getNext7DaysFixtures(league.id, league.season);
+  // Fallback to "next N" if date range returns nothing
+  if (!upcoming.length) {
+    upcoming = await getUpcomingFixtures(league.id, league.season, 10);
+  }
   results.upcoming = upcoming;
 
   // Recent

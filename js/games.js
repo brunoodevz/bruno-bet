@@ -192,6 +192,27 @@ window.confirmBankroll = async (game) => {
   if (ok) updateBankrollDisplay(game);
 };
 
+window.halfBet = (game) => {
+  const b = gameBankrolls[game];
+  if (!b) {
+    showToast("Defina uma banca primeiro!", "lose");
+    return;
+  }
+  const half = Math.floor(b.remaining / 2);
+  const inp = document.getElementById(`${game}Bet`);
+  if (inp) inp.value = Math.max(1, half);
+};
+
+window.maxBet = (game) => {
+  const b = gameBankrolls[game];
+  if (!b) {
+    showToast("Defina uma banca primeiro!", "lose");
+    return;
+  }
+  const inp = document.getElementById(`${game}Bet`);
+  if (inp) inp.value = b.remaining;
+};
+
 window.withdrawGameBankroll = async (game) => {
   if (game === "mines" && minesState?.active) {
     showToast("Finalize o jogo de Mines antes de retirar a banca!", "lose");

@@ -1098,7 +1098,8 @@
                 pool.forEach(sym => {
                     const el = document.createElement('div');
                     el.className = 'reel-symbol';
-                    el.textContent = sym;
+                    el.innerHTML = sym;
+                    el.dataset.symIdx = pool.indexOf(sym) !== -1 ? SYMBOLS.indexOf(sym) : 0;
                     strip.appendChild(el);
                 });
                 // Set initial position to show symbol #3 in center
@@ -1304,7 +1305,7 @@
                     // Find last occurrence of symbol in strip
                     let idx = -1;
                     for (let i = symbols.length - 1; i >= 0; i--) {
-                        if (symbols[i].textContent === sym) { idx = i; break; }
+                        if (symbols[i].innerHTML.trim() === sym.trim()) { idx = i; break; }
                     }
                     if (idx === -1) idx = 0;
                     // Position so this symbol is in center (3rd slot of 3 visible)

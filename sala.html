@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BrunoBet — 🎮 Multiplayer</title>
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <style>
+        body {
+            background: #04060f;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 70% 50% at 50% 0%, rgba(0, 229, 255, 0.1) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(123, 47, 247, 0.1) 0%, transparent 60%);
+            z-index: 0;
+        }
+
+        /* HEADER */
+        .page-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            height: 60px;
+            background: rgba(4, 6, 15, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 229, 255, 0.15);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            text-decoration: none;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .page-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            letter-spacing: 0.08em;
+            color: var(--neon, #00e5ff);
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+        }
+
+        .balance-chip {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gold);
+            background: rgba(245, 200, 66, 0.1);
+            border: 1px solid rgba(245, 200, 66, 0.3);
+            border-radius: 20px;
+            padding: 6px 14px;
+        }
+
+        /* CONTENT */
+        .content {
+            position: relative;
+            z-index: 1;
+            padding: 20px 16px;
+            max-width: 480px;
+            margin: 0 auto;
+            padding-bottom: calc(68px + 24px);
+        }
+
+        /* TABS */
+        .tab-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 11px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text2);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.04em;
+        }
+
+        .tab-btn.active {
+            background: rgba(0, 229, 255, 0.1);
+            border-color: rgba(0, 229, 255, 0.4);
+            color: var(--neon, #00e5ff);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* SECTION CARD */
+        .section-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .section-card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text2);
+            margin-bottom: 16px;
+        }
+
+        /* FORM */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text2);
+            margin-bottom: 7px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text, #fff);
+            font-size: 15px;
+            font-family: 'Rajdhani', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+            -moz-appearance: textfield;
+            appearance: textfield;
+            box-sizing: border-box;
+        }
+
+        .form-input::-webkit-outer-spin-button,
+        .form-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .form-input:focus {
+            border-color: rgba(0, 229, 255, 0.4);
+        }
+
+        .form-input:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        select.form-input {
+            cursor: pointer; 
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M6 8L0 0h12z' fill='%23aaa'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        /* TIPO APOSTA TOGGLE */
+        .toggle-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .toggle-opt {
+            flex: 1;
+            padding: 11px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text2);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .toggle-opt.selected-ficticio {
+            border-color: rgba(0, 229, 255, 0.5);
+            background: rgba(0, 229, 255, 0.08);
+            color: var(--neon, #00e5ff);
+        }
+
+        .toggle-opt.selected-real {
+            border-color: rgba(245, 200, 66, 0.5);
+            background: rgba(245, 200, 66, 0.08);
+            color: var(--gold);
+        }
+
+        /* INFO BOX */
+        .info-box {
+            background: rgba(0, 229, 255, 0.05);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 13px;
+            color: var(--text2);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .info-box.gold {
+            background: rgba(245, 200, 66, 0.05);
+            border-color: rgba(245, 200, 66, 0.15);
+        }
+
+        .info-box strong {
+            color: var(--text, #fff);
+        }
+
+        /* BTN CREATE */
+        .btn-create {
+            width: 100%;
+            padding: 15px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, #00e5ff 0%, #0095ff 100%);
+            color: #000;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(0, 229, 255, 0.3);
+            transition: all 0.2s;
+        }
+
+        .btn-create:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(0, 229, 255, 0.5);
+        }
+
+        .btn-create:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* SALA LIST */
+        .sala-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sala-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sala-item:hover {
+            border-color: rgba(0, 229, 255, 0.3);
+            background: rgba(0, 229, 255, 0.04);
+        }
+
+        .sala-item.sala-real {
+            border-color: rgba(245, 200, 66, 0.2);
+        }
+
+        .sala-item.sala-real:hover {
+            border-color: rgba(245, 200, 66, 0.4);
+        }
+
+        .sala-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .sala-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sala-name {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text, #fff);
+        }
+
+        .sala-meta {
+            font-size: 12px;
+            color: var(--text2);
+            font-family: 'Rajdhani', sans-serif;
+            margin-top: 2px;
+        }
+
+        .sala-badge {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .sala-badge.ficticio {
+            background: rgba(0, 229, 255, 0.12);
+            color: var(--neon, #00e5ff);
+            border: 1px solid rgba(0, 229, 255, 0.25);
+        }
+
+        .sala-badge.real {
+            background: rgba(245, 200, 66, 0.12);
+            color: var(--gold);
+            border: 1px solid rgba(245, 200, 66, 0.25);
+        }
+
+        .sala-players {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            color: var(--text2);
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        /* SALA DETAIL MODAL */
+        .sala-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: flex-end;
+            backdrop-filter: blur(4px);
+        }
+
+        .sala-modal.open {
+            display: flex;
+        }
+
+        .sala-modal-box {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            background: #0d1124;
+            border-top: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: 24px 24px 0 0;
+            padding: 24px 20px 40px;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .sala-modal-handle {
+            width: 40px;
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(255, 255, 255, 0.15);
+            margin: 0 auto 20px;
+        }
+
+        .sala-modal-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 24px;
+            letter-spacing: 0.08em;
+            color: var(--neon, #00e5ff);
+            margin-bottom: 16px;
+        }
+
+        .sala-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text2);
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sala-modal-box {
+            position: relative;
+        }
+
+        /* PLAYERS LIST */
+        .players-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 14px 0;
+        }
+
+        .player-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .player-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(0, 229, 255, 0.15);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            color: var(--neon, #00e5ff);
+            font-weight: 700;
+        }
+
+        .player-name {
+            flex: 1;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .player-status {
+            font-size: 11px;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--text2);
+        }
+
+        /* GAME RESULT IN ROOM */
+        .room-result-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 14px;
+            text-align: center;
+            margin: 14px 0;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            color: var(--text2);
+            min-height: 48px;
+        }
+
+        .room-result-box.win {
+            color: var(--gold);
+            border-color: rgba(245, 200, 66, 0.3);
+        }
+
+        .room-result-box.lose {
+            color: var(--red);
+            border-color: rgba(255, 59, 92, 0.3);
+        }
+
+        /* LOADING */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: #04060f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            gap: 12px;
+            transition: opacity 0.4s;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            letter-spacing: 0.12em;
+            color: var(--neon, #00e5ff);
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(0, 229, 255, 0.2);
+            border-top-color: var(--neon, #00e5ff);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text2);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+        }
+
+        .empty-state .emoji {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        /* BOTTOM NAV */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 68px;
+            background: rgba(9, 13, 28, 0.97);
+            border-top: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 8px;
+            z-index: 50;
+            backdrop-filter: blur(12px);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+            color: var(--text2);
+            font-size: 10px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 8px 12px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active,
+        .nav-item:hover {
+            color: var(--neon, #00e5ff);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 90px;
+            transform: translateX(-50%) translateY(60px);
+            background: rgba(10, 15, 30, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50px;
+            padding: 10px 20px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text, #fff);
+            white-space: nowrap;
+            opacity: 0;
+            z-index: 9999;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.win {
+            color: var(--gold);
+            border-color: rgba(245, 200, 66, 0.4);
+        }
+
+        .toast.lose {
+            color: var(--red, #ff3b5c);
+            border-color: rgba(255, 59, 92, 0.4);
+        }
+
+        .toast.info {
+            color: var(--neon, #00e5ff);
+            border-color: rgba(0, 229, 255, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loading-overlay" id="loader">
+        <div style="font-size:48px">🎮</div>
+        <div class="loading-logo">Multiplayer</div>
+        <div class="spinner"></div>
+    </div>
+
+    <div class="page-header">
+        <div class="header-left">
+            <a href="games.html" class="back-btn">←</a>
+            <div class="page-title">🎮 Multiplayer</div>
+        </div>
+        <div class="balance-chip" id="headerBal">🪙 —</div>
+    </div>
+
+    <div class="content">
+        <div class="tab-row">
+            <button class="tab-btn active" id="tabSalas" onclick="switchTab('salas')">🚪 Salas</button>
+            <button class="tab-btn" id="tabCriar" onclick="switchTab('criar')">➕ Criar Sala</button>
+        </div>
+
+        <!-- LISTA DE SALAS -->
+        <div class="tab-panel active" id="panelSalas">
+            <div class="section-card">
+                <div class="section-card-title">Salas disponíveis</div>
+                <div class="sala-list" id="salaList">
+                    <div class="empty-state">
+                        <div class="spinner" style="margin:0 auto 14px"></div>
+                        Carregando salas...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CRIAR SALA -->
+        <div class="tab-panel" id="panelCriar">
+            <div class="section-card">
+                <div class="section-card-title">⚙️ Configurar nova sala</div>
+
+                <div class="form-group">
+                    <label class="form-label">Nome da sala</label>
+                    <input type="text" class="form-input" id="salaName" placeholder="Ex: Sala do Pedro"
+                        maxlength="30" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Jogo</label>
+                    <select class="form-input" id="salaGame">
+                        <option value="coinflip">🪙 Coin Flip</option>
+                        <option value="dice">🎲 Dice</option>
+                        <option value="horse">🐎 Corrida de Cavalos</option>
+                        <option value="double">🎯 Double</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Tipo de aposta</label>
+                    <div class="toggle-row">
+                        <div class="toggle-opt selected-ficticio" id="optFicticio" onclick="selectTipo('ficticio')">
+                            🎮 Fictício<br><span style="font-size:11px;opacity:0.7">Sem dinheiro real</span>
+                        </div>
+                        <div class="toggle-opt" id="optReal" onclick="selectTipo('real')">
+                            🪙 Real<br><span style="font-size:11px;opacity:0.7">BrunoCoins</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" id="grupoAposta" style="display:none">
+                    <label class="form-label">Valor da aposta (BC)</label>
+                    <input type="number" class="form-input" id="salaAposta" value="100" min="1" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Máx. jogadores</label>
+                    <select class="form-input" id="salaMaxPlayers">
+                        <option value="2">2 jogadores</option>
+                        <option value="3">3 jogadores</option>
+                        <option value="4">4 jogadores</option>
+                        <option value="5">5 jogadores</option>
+                    </select>
+                </div>
+
+                <div class="info-box" id="infoBoxTipo">
+                    🎮 <strong>Fictício:</strong> sem custo. Apenas diversão e ranking.
+                </div>
+
+                <button class="btn-create" id="btnCriar" onclick="criarSala()">🎮 CRIAR SALA</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SALA DETALHE -->
+    <div class="sala-modal" id="salaModal">
+        <div class="sala-modal-box">
+            <div class="sala-modal-handle"></div>
+            <button class="sala-modal-close" onclick="fecharSalaModal()">✕</button>
+            <div class="sala-modal-title" id="salaModalTitle">Sala</div>
+            <div id="salaModalContent"></div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
+        <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
+        <a href="games.html" class="nav-item active"><span class="nav-icon">🎮</span>Jogos</a>
+        <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
+        <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="module">
+        import {
+            guardPage, formatBC, db, doc, getDoc, setDoc, collection,
+            getDocs, addDoc, updateDoc, onAuthStateChanged, serverTimestamp,
+            query, where, orderBy, limit
+        } from "./js/main.js";
+        import {
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        const { user, data: myData } = await guardPage();
+        const uid = user.uid;
+        let currentBalance = myData?.brunobetBalance ?? 0;
+        let tipoAposta = 'ficticio';
+        let salaAberta = null;
+        let unsubSalas = null;
+
+        document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
+        document.getElementById("loader").classList.add("hidden");
+
+        // ── TABS ──
+        window.switchTab = (tab) => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(`tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`).classList.add('active');
+            document.getElementById(`panel${tab.charAt(0).toUpperCase() + tab.slice(1)}`).classList.add('active');
+        };
+
+        // ── TIPO ──
+        window.selectTipo = (tipo) => {
+            tipoAposta = tipo;
+            document.getElementById('optFicticio').className = 'toggle-opt' + (tipo === 'ficticio' ? ' selected-ficticio' : '');
+            document.getElementById('optReal').className = 'toggle-opt' + (tipo === 'real' ? ' selected-real' : '');
+            document.getElementById('grupoAposta').style.display = tipo === 'real' ? 'block' : 'none';
+            const box = document.getElementById('infoBoxTipo');
+            if (tipo === 'real') {
+                box.className = 'info-box gold';
+                box.innerHTML = '🪙 <strong>Real:</strong> O valor da aposta é descontado do saldo de todos os jogadores. O vencedor leva tudo.';
+            } else {
+                box.className = 'info-box';
+                box.innerHTML = '🎮 <strong>Fictício:</strong> sem custo. Apenas diversão e ranking.';
+            }
+        };
+
+        // ── CRIAR SALA ──
+        window.criarSala = async () => {
+            const name = document.getElementById('salaName').value.trim();
+            const game = document.getElementById('salaGame').value;
+            const maxP = parseInt(document.getElementById('salaMaxPlayers').value);
+            const aposta = tipoAposta === 'real' ? Math.floor(parseFloat(document.getElementById('salaAposta').value)) : 0;
+
+            if (!name) { showToast('Dê um nome para a sala!', 'lose'); return; }
+            if (tipoAposta === 'real' && aposta <= 0) { showToast('Defina o valor da aposta!', 'lose'); return; }
+            if (tipoAposta === 'real' && aposta > currentBalance) { showToast('Saldo insuficiente!', 'lose'); return; }
+
+            const btn = document.getElementById('btnCriar');
+            btn.disabled = true; btn.textContent = 'Criando...';
+
+            try {
+                const gameIcons = { coinflip: '🪙', dice: '🎲', horse: '🐎', double: '🎯' };
+                const gameNames = { coinflip: 'Coin Flip', dice: 'Dice', horse: 'Corrida', double: 'Double' };
+
+                const roomRef = await addDoc(collection(db, 'multiRooms'), {
+                    name,
+                    game,
+                    gameName: gameNames[game] || game,
+                    gameIcon: gameIcons[game] || '🎮',
+                    tipo: tipoAposta,
+                    aposta,
+                    maxPlayers: maxP,
+                    creatorUid: uid,
+                    creatorName: myData?.username || 'Jogador',
+                    players: [{ uid, name: myData?.username || 'Jogador', ready: false }],
+                    status: 'waiting',
+                    createdAt: Date.now(),
+                });
+
+                showToast('✅ Sala criada!', 'info');
+                switchTab('salas');
+            } catch (e) {
+                console.error(e);
+                showToast('Erro ao criar sala.', 'lose');
+            } finally {
+                btn.disabled = false; btn.textContent = '🎮 CRIAR SALA';
+            }
+        };
+
+        // ── LISTAR SALAS ──
+        function renderSalas(salas) {
+            const list = document.getElementById('salaList');
+            if (!salas.length) {
+                list.innerHTML = `<div class="empty-state"><div class="emoji">🚪</div>Nenhuma sala aberta. Crie a primeira!</div>`;
+                return;
+            }
+            list.innerHTML = salas.map(s => {
+                const isMine = s.creatorUid === uid;
+                const isFull = s.players.length >= s.maxPlayers;
+                return `
+                <div class="sala-item ${s.tipo === 'real' ? 'sala-real' : ''}" onclick="abrirSala('${s.id}')">
+                    <div class="sala-icon">${s.gameIcon || '🎮'}</div>
+                    <div class="sala-info">
+                        <div class="sala-name">${s.name}${isMine ? ' <span style="font-size:10px;color:var(--gold)">👑 Sua</span>' : ''}</div>
+                        <div class="sala-meta">${s.gameName} · ${s.players.length}/${s.maxPlayers} jogadores${s.aposta > 0 ? ` · 🪙 ${formatBC(s.aposta)} BC` : ''}</div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+                        <span class="sala-badge ${s.tipo}">${s.tipo === 'real' ? '💰 Real' : '🎮 Fictício'}</span>
+                        <span style="font-size:10px;color:${isFull ? 'var(--red)' : 'var(--green)'}">
+                            ${isFull ? '🔴 Cheia' : '🟢 Aberta'}
+                        </span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // Listener em tempo real
+        const q = query(collection(db, 'multiRooms'), where('status', '==', 'waiting'), limit(20));
+        unsubSalas = onSnapshot(q, snap => {
+            const salas = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            renderSalas(salas);
+        });
+
+        // ── ABRIR SALA ──
+        window.abrirSala = async (roomId) => {
+            const snap = await getDoc(doc(db, 'multiRooms', roomId));
+            if (!snap.exists()) { showToast('Sala não encontrada!', 'lose'); return; }
+            salaAberta = { id: roomId, ...snap.data() };
+
+            const isCreator = salaAberta.creatorUid === uid;
+            const jaEntrei = salaAberta.players.some(p => p.uid === uid);
+            const isFull = salaAberta.players.length >= salaAberta.maxPlayers;
+
+            const playersHtml = salaAberta.players.map(p => `
+                <div class="player-row">
+                    <div class="player-avatar">${(p.name || '?')[0].toUpperCase()}</div>
+                    <div class="player-name">${p.name || 'Jogador'}${p.uid === salaAberta.creatorUid ? ' 👑' : ''}</div>
+                    <div class="player-status">✅</div>
+                </div>`).join('');
+
+            let actions = '';
+            if (isCreator && salaAberta.players.length >= 2) {
+                actions = `<button class="btn-create" onclick="iniciarJogo('${roomId}')">🚀 INICIAR JOGO</button>`;
+            } else if (!jaEntrei && !isFull) {
+                actions = `<button class="btn-create" onclick="entrarSala('${roomId}')">🚪 ENTRAR NA SALA</button>`;
+            } else if (isFull && !jaEntrei) {
+                actions = `<div class="info-box"><strong>Sala cheia!</strong> Aguarde outra sala.</div>`;
+            } else {
+                actions = `<div class="info-box">Aguardando o criador iniciar o jogo...</div>`;
+            }
+
+            document.getElementById('salaModalTitle').textContent = `${salaAberta.gameIcon} ${salaAberta.name}`;
+            document.getElementById('salaModalContent').innerHTML = `
+                <div class="info-box ${salaAberta.tipo === 'real' ? 'gold' : ''}">
+                    ${salaAberta.tipo === 'real' ? '🪙' : '🎮'} <strong>${salaAberta.tipo === 'real' ? 'Aposta Real' : 'Fictício'}</strong>
+                    ${salaAberta.aposta > 0 ? ` · ${formatBC(salaAberta.aposta)} BC por jogador` : ''}
+                    · ${salaAberta.players.length}/${salaAberta.maxPlayers} jogadores
+                </div>
+                <div style="font-family:'Orbitron',sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--text2);margin-bottom:8px">Jogadores</div>
+                <div class="players-list">${playersHtml}</div>
+                <div id="salaGameResult" class="room-result-box" style="display:none"></div>
+                ${actions}
+            `;
+            document.getElementById('salaModal').classList.add('open');
+        };
+
+        window.fecharSalaModal = () => {
+            document.getElementById('salaModal').classList.remove('open');
+            salaAberta = null;
+        };
+
+        // ── ENTRAR ──
+        window.entrarSala = async (roomId) => {
+            const btn = document.querySelector('#salaModalContent .btn-create');
+            if (btn) { btn.disabled = true; btn.textContent = 'Entrando...'; }
+            try {
+                const roomRef = doc(db, 'multiRooms', roomId);
+                const snap = await getDoc(roomRef);
+                if (!snap.exists()) { showToast('Sala não existe!', 'lose'); return; }
+                const d = snap.data();
+                if (d.players.some(p => p.uid === uid)) { showToast('Você já está nessa sala!', 'info'); return; }
+                if (d.players.length >= d.maxPlayers) { showToast('Sala cheia!', 'lose'); return; }
+
+                if (d.tipo === 'real' && d.aposta > currentBalance) {
+                    showToast(`Saldo insuficiente! Precisa de ${formatBC(d.aposta)} BC`, 'lose'); return;
+                }
+
+                const newPlayers = [...d.players, { uid, name: myData?.username || 'Jogador', ready: false }];
+                await updateDoc(roomRef, { players: newPlayers });
+                showToast('✅ Entrou na sala!', 'info');
+                fecharSalaModal();
+                setTimeout(() => abrirSala(roomId), 300);
+            } catch (e) {
+                console.error(e);
+                showToast('Erro ao entrar na sala.', 'lose');
+            }
+        };
+
+        // ── INICIAR ──
+        window.iniciarJogo = async (roomId) => {
+            try {
+                await updateDoc(doc(db, 'multiRooms', roomId), {
+                    status: 'running',
+                    startedAt: Date.now()
+                });
+
+                // Simula resultado do jogo
+                const room = salaAberta;
+                await simularJogo(roomId, room);
+            } catch (e) {
+                console.error(e);
+                showToast('Erro ao iniciar.', 'lose');
+            }
+        };
+
+        async function simularJogo(roomId, room) {
+            const resultDiv = document.getElementById('salaGameResult');
+            if (resultDiv) { resultDiv.style.display = 'block'; resultDiv.textContent = '🎲 Sorteando...'; }
+
+            await new Promise(r => setTimeout(r, 1500));
+
+            const players = room.players;
+            const winnerIdx = Math.floor(Math.random() * players.length);
+            const winner = players[winnerIdx];
+
+            const prize = room.tipo === 'real' ? room.aposta * players.length : 0;
+
+            await updateDoc(doc(db, 'multiRooms', roomId), {
+                status: 'finished',
+                winnerUid: winner.uid,
+                winnerName: winner.name,
+                prize
+            });
+
+            if (resultDiv) {
+                const isWinner = winner.uid === uid;
+                resultDiv.className = `room-result-box ${isWinner ? 'win' : 'lose'}`;
+                resultDiv.innerHTML = isWinner
+                    ? `🏆 Você venceu! ${prize > 0 ? `+${formatBC(prize)} BC` : ''}`
+                    : `❌ Vencedor: ${winner.name}`;
+            }
+        }
+
+        // ── TOAST ──
+        function showToast(msg, type = '') {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.className = `toast show ${type}`;
+            clearTimeout(t._t); t._t = setTimeout(() => t.className = 'toast', 2500);
+        }
+    </script>
+    <script type="module" src="js/bloqueio-firebase.js"></script>
+</body>
+
+</html>

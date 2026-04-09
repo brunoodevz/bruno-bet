@@ -436,70 +436,71 @@
             getDoc,
         } from "./js/main.js";
 
-        const { user } = await guardPage();
-        const uid = user.uid;
+        (async () => {
+            const { user } = await guardPage();
+            const uid = user.uid;
 
-        // ── Carrega saldo próprio ──
-        const mySnap = await getDoc(doc(db, "users", uid));
-        const myData = mySnap.data() || {};
-        const myBalance = myData.brunobetBalance ?? 0;
-        document.getElementById("headerBal").textContent = `🪙 ${formatBC(myBalance)}`;
+            // ── Carrega saldo próprio ──
+            const mySnap = await getDoc(doc(db, "users", uid));
+            const myData = mySnap.data() || {};
+            const myBalance = myData.brunobetBalance ?? 0;
+            document.getElementById("headerBal").textContent = `🪙 ${formatBC(myBalance)}`;
 
-        // ── Busca todos os usuários ──
-        const snap = await getDocs(query(collection(db, "users"), limit(200)));
-        const all = snap.docs
-            .map(d => ({ uid: d.id, ...d.data() }))
-            .filter(u => (u.brunobetBalance ?? 0) >= 1)          // só quem tem ≥ 1 BC
-            .sort((a, b) => (b.brunobetBalance ?? 0) - (a.brunobetBalance ?? 0));
+            // ── Busca todos os usuários ──
+            const snap = await getDocs(query(collection(db, "users"), limit(200)));
+            const all = snap.docs
+                .map(d => ({ uid: d.id, ...d.data() }))
+                .filter(u => (u.brunobetBalance ?? 0) >= 1)          // só quem tem ≥ 1 BC
+                .sort((a, b) => (b.brunobetBalance ?? 0) - (a.brunobetBalance ?? 0));
 
-        if (all.length === 0) {
-            document.getElementById("rankList").innerHTML = `
+            if (all.length === 0) {
+                document.getElementById("rankList").innerHTML = `
                 <div class="rank-empty">
                     <div class="emoji">😶</div>
                     Nenhum jogador com saldo ainda.
                 </div>`;
-            document.getElementById("loader").classList.add("hidden");
-            return;
-        }
+                document.getElementById("loader").classList.add("hidden");
+                return;
+            }
 
-        // ── Minha posição ──
-        const myRankIdx = all.findIndex(u => u.uid === uid);
-        if (myRankIdx !== -1) {
-            const me = all[myRankIdx];
-            document.getElementById("myRankCard").style.display = "flex";
-            document.getElementById("myPos").textContent = `#${myRankIdx + 1}`;
-            document.getElementById("myName").textContent = me.username || "Você";
-            document.getElementById("myBal").textContent = `🪙 ${formatBC(me.brunobetBalance ?? 0)} BC`;
-        }
+            // ── Minha posição ──
+            const myRankIdx = all.findIndex(u => u.uid === uid);
+            if (myRankIdx !== -1) {
+                const me = all[myRankIdx];
+                document.getElementById("myRankCard").style.display = "flex";
+                document.getElementById("myPos").textContent = `#${myRankIdx + 1}`;
+                document.getElementById("myName").textContent = me.username || "Você";
+                document.getElementById("myBal").textContent = `🪙 ${formatBC(me.brunobetBalance ?? 0)} BC`;
+            }
 
-        // ── Helpers ──
-        function avatarLetter(u) {
-            const name = u.username || "?";
-            return name.charAt(0).toUpperCase();
-        }
+            // ── Helpers ──
+            function avatarLetter(u) {
+                const name = u.username || "?";
+                return name.charAt(0).toUpperCase();
+            }
 
-        function levelLabel(u) {
-            const xp = u.xp ?? 0;
-            const lvl = getLevel(xp);
-            return `${lvl.icon} ${lvl.name}`;
-        }
+            function levelLabel(u) {
+                const xp = u.xp ?? 0;
+                const lvl = getLevel(xp);
+                return `${lvl.icon} ${lvl.name}`;
+            }
 
-        // ── Pódio top 3 ──
-        const top3 = all.slice(0, 3);
-        if (top3.length > 0) {
-            document.getElementById("podium").style.display = "flex";
+            // ── Pódio top 3 ──
+            const top3 = all.slice(0, 3);
+            if (top3.length > 0) {
+                document.getElementById("podium").style.display = "flex";
 
-            // Ordem visual: 2º | 1º | 3º
-            const order = [
-                { data: top3[1], cls: "second", medal: "🥈", rank: 2 },
-                { data: top3[0], cls: "first", medal: "🥇", rank: 1 },
-                { data: top3[2], cls: "third", medal: "🥉", rank: 3 },
-            ].filter(p => p.data);
+                // Ordem visual: 2º | 1º | 3º
+                const order = [
+                    { data: top3[1], cls: "second", medal: "🥈", rank: 2 },
+                    { data: top3[0], cls: "first", medal: "🥇", rank: 1 },
+                    { data: top3[2], cls: "third", medal: "🥉", rank: 3 },
+                ].filter(p => p.data);
 
-            document.getElementById("podium").innerHTML = order.map(p => {
-                const u = p.data;
-                const isMe = u.uid === uid;
-                return `
+                document.getElementById("podium").innerHTML = order.map(p => {
+                    const u = p.data;
+                    const isMe = u.uid === uid;
+                    return `
                 <div class="podium-item ${p.cls}">
                     <div class="podium-avatar" style="${isMe ? 'border-color:var(--gold)' : ''}">
                         ${avatarLetter(u)}
@@ -508,19 +509,19 @@
                     <div class="podium-balance">🪙 ${formatBC(u.brunobetBalance ?? 0)}</div>
                     <div class="podium-block">${p.medal}</div>
                 </div>`;
-            }).join("");
-        }
+                }).join("");
+            }
 
-        // ── Lista 4º em diante ──
-        const rest = all.slice(3);
-        if (rest.length > 0) {
-            document.getElementById("rankListTitle").style.display = "block";
-        }
+            // ── Lista 4º em diante ──
+            const rest = all.slice(3);
+            if (rest.length > 0) {
+                document.getElementById("rankListTitle").style.display = "block";
+            }
 
-        document.getElementById("rankList").innerHTML = rest.length === 0 ? "" : rest.map((u, i) => {
-            const pos = i + 4;
-            const isMe = u.uid === uid;
-            return `
+            document.getElementById("rankList").innerHTML = rest.length === 0 ? "" : rest.map((u, i) => {
+                const pos = i + 4;
+                const isMe = u.uid === uid;
+                return `
             <div class="rank-item${isMe ? ' is-me' : ''}">
                 <div class="rank-pos">${pos}</div>
                 <div class="rank-avatar">${avatarLetter(u)}</div>
@@ -536,9 +537,10 @@
                     <span>BC</span>
                 </div>
             </div>`;
-        }).join("");
+            }).join("");
 
-        document.getElementById("loader").classList.add("hidden");
+            document.getElementById("loader").classList.add("hidden");
+        })();
     </script>
     <script type="module" src="js/bloqueio-firebase.js"></script>
 </body>

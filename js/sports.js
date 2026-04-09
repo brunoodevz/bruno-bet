@@ -22,6 +22,7 @@ import {
 import {
   LEAGUES,
   getAllFixturesForLeague,
+  getNext7DaysFixtures,
   parseFixture,
   generateOdds,
   formatKickoff,
@@ -843,27 +844,49 @@ window.openCreateRoom = async () => {
     document.getElementById("createRoomModal").classList.add("open");
     try {
       const league = LEAGUES[currentLeague];
-      const { upcoming, live } = await getAllFixturesForLeague(league);
-      const fixtures = [
-        ...live.map(parseFixture),
-        ...upcoming.map(parseFixture),
-      ].slice(0, 12);
+      // Fetch live + next 7 days
+      const [{ live }, week7Raw] = await Promise.all([
+        getAllFixturesForLeague(league),
+        getNext7DaysFixtures(league.id, league.season),
+      ]);
+      const week7 = week7Raw.map(parseFixture);
+      const liveF = live.map(parseFixture);
+      const fixtures = [...liveF, ...week7].slice(0, 20);
       if (!fixtures.length) {
-        el.innerHTML = `<div class="empty-state">Nenhum jogo disponível para criar sala real agora.</div>`;
+        el.innerHTML = `<div class="empty-state">Nenhum jogo disponível nos próximos 7 dias para essa liga.</div>`;
         return;
       }
+      // Group by date
+      const byDate = {};
+      fixtures.forEach((f, i) => {
+        const dk = new Date(f.date).toLocaleDateString("pt-BR", {
+          weekday: "short",
+          day: "2-digit",
+          month: "2-digit",
+        });
+        if (!byDate[dk]) byDate[dk] = [];
+        byDate[dk].push({ f, i });
+      });
+      const groupedHtml = Object.entries(byDate)
+        .map(
+          ([date, items]) => `
+        <div style="font-family:'Orbitron',sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);padding:10px 4px 4px">${date}</div>
+        ${items
+          .map(
+            ({ f, i }) => `
+          <div class="multi-fix-option" id="mfopt${i}" onclick="selectRoomFixture(${i})">
+            <div class="mfo-teams">${f.homeTeam.name} <span>vs</span> ${f.awayTeam.name}</div>
+            <div class="mfo-time">${f.isLive ? "🔴 Ao Vivo " + (f.elapsed || "") + "'" : formatKickoff(f.date)}</div>
+          </div>`,
+          )
+          .join("")}
+      `,
+        )
+        .join("");
       el.innerHTML = `
-        <p class="multi-create-hint">Escolha um jogo real para a sala:</p>
-        <div class="multi-fixture-pick" id="multiFixturePick">
-          ${fixtures
-            .map(
-              (f, i) => `
-            <div class="multi-fix-option" id="mfopt${i}" onclick="selectRoomFixture(${i})">
-              <div class="mfo-teams">${f.homeTeam.name} <span>vs</span> ${f.awayTeam.name}</div>
-              <div class="mfo-time">${formatKickoff(f.date)}</div>
-            </div>`,
-            )
-            .join("")}
+        <p class="multi-create-hint">Escolha um jogo (próximos 7 dias):</p>
+        <div class="multi-fixture-pick" id="multiFixturePick" style="max-height:300px;overflow-y:auto">
+          ${groupedHtml}
         </div>
         <div id="roomFixtureSelected" style="display:none">
           <div class="input-group mt-12">
