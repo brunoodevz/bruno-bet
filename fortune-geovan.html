@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BrunoBet — 🎰 Fortune Geovan</title>
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <style>
+        /* ===== PAGE BACKGROUND ===== */
+        body {
+            background: #04060f;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 70% 50% at 50% 0%, rgba(245, 200, 66, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 80% 50% at 20% 100%, rgba(0, 229, 255, 0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 50%, rgba(123, 47, 247, 0.09) 0%, transparent 60%);
+            z-index: 0;
+        }
+
+        /* ===== HEADER ===== */
+        .page-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            height: 60px;
+            background: rgba(4, 6, 15, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(245, 200, 66, 0.15);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            text-decoration: none;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .page-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            letter-spacing: 0.08em;
+            color: var(--gold);
+            text-shadow: 0 0 20px rgba(245, 200, 66, 0.5);
+        }
+
+        .balance-chip {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gold);
+            background: rgba(245, 200, 66, 0.1);
+            border: 1px solid rgba(245, 200, 66, 0.3);
+            border-radius: 20px;
+            padding: 6px 14px;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .content {
+            position: relative;
+            z-index: 1;
+            padding: 20px 16px;
+            max-width: 480px;
+            margin: 0 auto;
+            padding-bottom: calc(68px + 24px);
+        }
+
+        /* ===== BANKROLL PANEL ===== */
+        .bankroll-panel {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(245, 200, 66, 0.2);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 24px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 30px rgba(245, 200, 66, 0.05);
+        }
+
+        .bankroll-panel-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text2);
+            margin-bottom: 12px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .bankroll-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .bankroll-row input {
+            width: 100%;
+            min-width: 0;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 15px;
+            font-family: 'Rajdhani', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .bankroll-row input:focus {
+            border-color: rgba(245, 200, 66, 0.4);
+        }
+
+        .bankroll-display {
+            margin-top: 12px;
+            padding: 12px 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            font-size: 13px;
+            color: var(--text2);
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        .btn-withdraw {
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 230, 118, 0.35);
+            background: rgba(0, 230, 118, 0.08);
+            color: var(--green, #00e676);
+            font-size: 14px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.04em;
+        }
+
+        .btn-withdraw:hover {
+            background: rgba(0, 230, 118, 0.16);
+            border-color: rgba(0, 230, 118, 0.6);
+        }
+
+        .btn-withdraw:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* ===== SLOT MACHINE ===== */
+        .machine-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            margin-bottom: 20px;
+        }
+
+        .slot-machine {
+            background: linear-gradient(160deg, #1a1032 0%, #0c0a1a 50%, #1a0a20 100%);
+            border: 3px solid #f5c842;
+            border-radius: 24px;
+            padding: 24px 20px 20px;
+            box-shadow:
+                0 0 0 1px rgba(245, 200, 66, 0.3),
+                0 0 40px rgba(245, 200, 66, 0.2),
+                0 0 80px rgba(245, 200, 66, 0.08),
+                inset 0 0 40px rgba(0, 0, 0, 0.5);
+            position: relative;
+            width: 280px;
+            flex-shrink: 0;
+        }
+
+        /* Machine top decoration */
+        .machine-top {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .machine-name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            letter-spacing: 0.1em;
+            background: linear-gradient(135deg, #f5c842, #ffd700, #e8960f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            filter: drop-shadow(0 0 8px rgba(245, 200, 66, 0.6));
+            line-height: 1;
+        }
+
+        .machine-subtitle {
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            color: rgba(245, 200, 66, 0.6);
+            text-transform: uppercase;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Lights row */
+        .lights-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+
+        .light {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #f5c842;
+            box-shadow: 0 0 6px #f5c842;
+            animation: blink 1.2s infinite;
+        }
+
+        .light:nth-child(2) {
+            animation-delay: 0.2s;
+            background: #00e5ff;
+            box-shadow: 0 0 6px #00e5ff;
+        }
+
+        .light:nth-child(3) {
+            animation-delay: 0.4s;
+            background: #ff3b5c;
+            box-shadow: 0 0 6px #ff3b5c;
+        }
+
+        .light:nth-child(4) {
+            animation-delay: 0.6s;
+            background: #00e676;
+            box-shadow: 0 0 6px #00e676;
+        }
+
+        .light:nth-child(5) {
+            animation-delay: 0.8s;
+            background: #b47aff;
+            box-shadow: 0 0 6px #b47aff;
+        }
+
+        .light:nth-child(6) {
+            animation-delay: 1.0s;
+            background: #f5c842;
+            box-shadow: 0 0 6px #f5c842;
+        }
+
+        .light:nth-child(7) {
+            animation-delay: 0.3s;
+            background: #00e5ff;
+            box-shadow: 0 0 6px #00e5ff;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.2;
+            }
+        }
+
+        /* Reels display */
+        .reels-container {
+            background: #000;
+            border: 3px solid #2a1f00;
+            border-radius: 14px;
+            padding: 4px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(245, 200, 66, 0.2);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .reels-inner {
+            display: flex;
+            gap: 4px;
+            background: #0a0a0a;
+            border-radius: 10px;
+            padding: 8px;
+            position: relative;
+        }
+
+        /* Center line indicator */
+        .reels-inner::before {
+            content: '';
+            position: absolute;
+            left: 4px;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 56px;
+            background: rgba(245, 200, 66, 0.06);
+            border-top: 1px solid rgba(245, 200, 66, 0.3);
+            border-bottom: 1px solid rgba(245, 200, 66, 0.3);
+            border-radius: 4px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .reel-window {
+            flex: 1;
+            height: 180px;
+            overflow: hidden;
+            border-radius: 8px;
+            background: linear-gradient(180deg, #000 0%, #111 20%, #111 80%, #000 100%);
+            position: relative;
+        }
+
+        /* Fade top/bottom of each reel */
+        .reel-window::before,
+        .reel-window::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 40px;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        .reel-window::before {
+            top: 0;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), transparent);
+        }
+
+        .reel-window::after {
+            bottom: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.95), transparent);
+        }
+
+        .reel-strip {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.1s linear;
+            will-change: transform;
+        }
+
+        .reel-symbol {
+            width: 100%;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            line-height: 1;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        /* Spin animation class */
+        .reel-strip.spinning {
+            animation: none;
+            /* controlled via JS */
+        }
+
+        /* Winning highlight */
+        .reel-window.winner {
+            box-shadow: 0 0 20px rgba(245, 200, 66, 0.8), inset 0 0 10px rgba(245, 200, 66, 0.2);
+            animation: winner-pulse 0.5s ease-in-out 3;
+        }
+
+        @keyframes winner-pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(245, 200, 66, 0.8), inset 0 0 10px rgba(245, 200, 66, 0.2);
+            }
+
+            50% {
+                box-shadow: 0 0 40px rgba(245, 200, 66, 1), inset 0 0 20px rgba(245, 200, 66, 0.4);
+            }
+        }
+
+        /* Result display */
+        .slots-result {
+            text-align: center;
+            padding: 10px 16px;
+            margin-top: 14px;
+            border-radius: 10px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text2);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .slots-result.win {
+            color: var(--gold);
+            background: rgba(245, 200, 66, 0.08);
+            border-color: rgba(245, 200, 66, 0.3);
+            box-shadow: 0 0 20px rgba(245, 200, 66, 0.15);
+        }
+
+        .slots-result.lose {
+            color: var(--red);
+            background: rgba(255, 59, 92, 0.08);
+            border-color: rgba(255, 59, 92, 0.3);
+        }
+
+        /* Machine bottom - coin slot area */
+        .machine-bottom {
+            display: flex;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        .coin-slot {
+            width: 60px;
+            height: 8px;
+            background: #000;
+            border: 2px solid rgba(245, 200, 66, 0.4);
+            border-radius: 4px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        /* ===== LEVER ===== */
+        .lever-container {
+            position: relative;
+            width: 60px;
+            height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-left: 12px;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+            flex-shrink: 0;
+        }
+
+        .lever-container:active {
+            cursor: grabbing;
+        }
+
+        .lever-rail {
+            position: absolute;
+            top: 10px;
+            bottom: 10px;
+            width: 8px;
+            background: linear-gradient(90deg, #2a1f00, #f5c842 30%, #e8960f 70%, #2a1f00);
+            border-radius: 4px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 8px rgba(245, 200, 66, 0.3);
+        }
+
+        .lever-arm {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 120px;
+            background: linear-gradient(90deg, #888, #ddd 40%, #fff 50%, #ddd 60%, #888);
+            border-radius: 7px;
+            top: 10px;
+            transform-origin: center top;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            transition: top 0.05s;
+            z-index: 2;
+        }
+
+        .lever-knob {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #ff6060, #cc0000 60%, #800000);
+            box-shadow: 0 0 12px rgba(255, 60, 60, 0.6), 0 4px 8px rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 100, 100, 0.5);
+            cursor: grab;
+            transition: box-shadow 0.2s;
+        }
+
+        .lever-knob:hover {
+            box-shadow: 0 0 20px rgba(255, 60, 60, 0.9), 0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .lever-knob.pulled {
+            box-shadow: 0 0 30px rgba(255, 60, 60, 1), 0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .lever-base {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 28px;
+            height: 20px;
+            background: linear-gradient(180deg, #f5c842, #e8960f);
+            border-radius: 6px;
+            box-shadow: 0 0 10px rgba(245, 200, 66, 0.4);
+        }
+
+        .lever-label {
+            position: absolute;
+            bottom: -22px;
+            font-size: 9px;
+            letter-spacing: 0.12em;
+            color: rgba(245, 200, 66, 0.6);
+            font-family: 'Orbitron', sans-serif;
+            white-space: nowrap;
+            text-transform: uppercase;
+        }
+
+        /* ===== BET AREA ===== */
+        .bet-area {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .bet-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text2);
+            margin-bottom: 10px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .game-bet-input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 18px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+            margin-bottom: 12px;
+            transition: border-color 0.2s;
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .game-bet-input::-webkit-outer-spin-button,
+        .game-bet-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .game-bet-input:focus {
+            border-color: rgba(245, 200, 66, 0.4);
+        }
+
+        .game-bet-input:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .bet-presets {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .bet-preset {
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text2);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .bet-preset:hover {
+            background: rgba(245, 200, 66, 0.1);
+            border-color: rgba(245, 200, 66, 0.3);
+            color: var(--gold);
+        }
+
+        /* ===== SPIN BUTTON ===== */
+        .btn-spin {
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, #f5c842 0%, #e8960f 100%);
+            color: #000;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(245, 200, 66, 0.4), 0 0 0 1px rgba(245, 200, 66, 0.3);
+            transition: all 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-spin:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(245, 200, 66, 0.6), 0 0 0 1px rgba(245, 200, 66, 0.4);
+        }
+
+        .btn-spin:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-spin:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-spin::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 60%);
+        }
+
+        /* ===== PAYTABLE ===== */
+        .paytable {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+
+        .paytable-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--text2);
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        .paytable-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .paytable-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .paytable-sym {
+            font-size: 18px;
+        }
+
+        .paytable-mult {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        /* ===== JACKPOT ANIMATION ===== */
+        @keyframes jackpot-flash {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.05);
+            }
+        }
+
+        .jackpot-text {
+            animation: jackpot-flash 0.3s ease-in-out infinite;
+        }
+
+        /* ===== CONFETTI ===== */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            animation: confetti-fall linear forwards;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            bottom: 90px;
+            top: auto;
+            transform: translateX(-50%) translateY(60px);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.win {
+            border-color: rgba(245, 200, 66, 0.5);
+            color: var(--gold);
+        }
+
+        .toast.lose {
+            border-color: rgba(255, 59, 92, 0.5);
+            color: var(--red);
+        }
+
+        .toast.info {
+            border-color: rgba(0, 229, 255, 0.5);
+            color: var(--neon);
+        }
+
+        /* ===== LOADING ===== */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            gap: 12px;
+            transition: opacity 0.4s;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            letter-spacing: 0.12em;
+            color: var(--gold);
+        }
+
+        .spinner {
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(245, 200, 66, 0.2);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 68px;
+            background: rgba(9, 13, 28, 0.97);
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 8px;
+            z-index: 50;
+            backdrop-filter: blur(12px);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            text-decoration: none;
+            color: var(--text2);
+            font-size: 10px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 8px 12px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active,
+        .nav-item:hover {
+            color: var(--gold);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            border-radius: 14px;
+            border: none;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #f5c842, #e8960f);
+            color: #000;
+            box-shadow: 0 2px 12px rgba(245, 200, 66, 0.3);
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(245, 200, 66, 0.5);
+        }
+
+        .btn-gold:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loading-overlay" id="loader">
+        <div style="font-size:52px">🎰</div>
+        <div class="loading-logo">Fortune Geovan</div>
+        <div class="spinner"></div>
+    </div>
+
+    <div class="page-header">
+        <div class="header-left">
+            <a href="games.html" class="back-btn">←</a>
+            <div class="page-title">🎰 Fortune Geovan</div>
+        </div>
+        <div class="balance-chip" id="headerBal">🪙 —</div>
+    </div>
+
+    <div class="content">
+
+        <!-- BANKROLL PANEL -->
+        <div class="bankroll-panel">
+            <div class="bankroll-panel-title">🏦 Banca do Jogo</div>
+            <div class="bankroll-row">
+                <input type="number" id="slotsBankrollInput" class="input" value="500" min="1"
+                    placeholder="Banca (BC)" />
+                <button class="btn btn-gold" id="slotsBankrollBtn" onclick="confirmBankroll()">✅ Alocar</button>
+            </div>
+            <div class="bankroll-display" id="slotsBankrollDisplay">
+                <span style="color:var(--text2)">💰 Banca: — <span style="opacity:.6">(defina acima)</span></span>
+            </div>
+            <button class="btn btn-withdraw" id="slotsWithdrawBtn" onclick="withdrawBankroll()"
+                style="display:none;margin-top:10px;width:100%;">
+                💸 Retirar Banca
+            </button>
+        </div>
+
+        <!-- SLOT MACHINE + LEVER -->
+        <div class="machine-wrapper">
+            <div class="slot-machine">
+                <div class="machine-top">
+                    <div class="machine-name">Fortune Geovan</div>
+                    <div class="machine-subtitle">Slot Machine · até 50x</div>
+                </div>
+
+                <div class="lights-row">
+                    <div class="light"></div>
+                    <div class="light"></div>
+                    <div class="light"></div>
+                    <div class="light"></div>
+                    <div class="light"></div>
+                    <div class="light"></div>
+                    <div class="light"></div>
+                </div>
+
+                <div class="reels-container">
+                    <div class="reels-inner">
+                        <div class="reel-window" id="reel0">
+                            <div class="reel-strip" id="strip0"></div>
+                        </div>
+                        <div class="reel-window" id="reel1">
+                            <div class="reel-strip" id="strip1"></div>
+                        </div>
+                        <div class="reel-window" id="reel2">
+                            <div class="reel-strip" id="strip2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="slots-result" id="slotsResult">Puxe a alavanca para girar! 🍀</div>
+
+                <div class="machine-bottom">
+                    <div class="coin-slot"></div>
+                </div>
+            </div>
+
+            <!-- LEVER -->
+            <div class="lever-container" id="leverContainer">
+                <div class="lever-rail"></div>
+                <div class="lever-arm" id="leverArm">
+                    <div class="lever-knob" id="leverKnob"></div>
+                </div>
+                <div class="lever-base"></div>
+                <div class="lever-label">PULL</div>
+            </div>
+        </div>
+
+        <!-- BET AREA -->
+        <div class="bet-area">
+            <div class="bet-label">Aposta por Rodada (BC)</div>
+            <input type="number" id="slotsBet" class="game-bet-input" value="50" min="1" disabled />
+            <div class="bet-presets">
+                <div class="bet-preset" onclick="setBet(10)">10</div>
+                <div class="bet-preset" onclick="setBet(50)">50</div>
+                <div class="bet-preset" onclick="setBet(100)">100</div>
+                <div class="bet-preset" onclick="setBet(500)">500</div>
+            </div>
+        </div>
+
+        <!-- SPIN BUTTON -->
+        <button class="btn-spin" id="spinBtn" onclick="spinSlots()" disabled>🎰 GIRAR</button>
+
+        <!-- PAYTABLE -->
+        <div class="paytable" style="margin-top:20px">
+            <div class="paytable-title">📋 Tabela de Pagamentos</div>
+            <div class="paytable-grid">
+                <div class="paytable-row">
+                    <span class="paytable-sym">7️⃣7️⃣7️⃣</span>
+                    <span class="paytable-mult">50x</span>
+                </div>
+                <div class="paytable-row">
+                    <span class="paytable-sym">💎💎💎</span>
+                    <span class="paytable-mult">30x</span>
+                </div>
+                <div class="paytable-row">
+                    <span class="paytable-sym">⭐⭐⭐</span>
+                    <span class="paytable-mult">15x</span>
+                </div>
+                <div class="paytable-row">
+                    <span class="paytable-sym">🃏🃏🃏</span>
+                    <span class="paytable-mult">10x</span>
+                </div>
+                <div class="paytable-row">
+                    <span class="paytable-sym">🍒🍒🍒</span>
+                    <span class="paytable-mult">5x</span>
+                </div>
+                <div class="paytable-row">
+                    <span class="paytable-sym">🍇🍇🍇</span>
+                    <span class="paytable-mult">4x</span>
+                </div>
+                <div class="paytable-row">
+                    <span class="paytable-sym">🍊🍊🍊</span>
+                    <span class="paytable-mult">3x</span>
+                </div>
+                <div class="paytable-row">
+                    <span class="paytable-sym">🍋🍋🍋</span>
+                    <span class="paytable-mult">2x</span>
+                </div>
+            </div>
+            <div
+                style="text-align:center;margin-top:12px;font-size:12px;color:var(--text2);font-family:'Rajdhani',sans-serif;">
+                🎯 Dois iguais = 1.5x · Combinação errada = Perde aposta
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
+        <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
+        <a href="games.html" class="nav-item active"><span class="nav-icon">🎮</span>Jogos</a>
+        <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
+        <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="module">
+        import {
+            guardPage,
+            formatBC,
+            showToast as firebaseToast,
+            applyResult,
+            db,
+            doc,
+            getDoc,
+            setDoc,
+        } from "./js/main.js";
+
+        const { user } = await guardPage();
+        const uid = user.uid;
+        let currentBalance = 0;
+        let bankroll = null;
+        let isSpinning = false;
+
+        // ===== SYMBOLS & MULTIPLIERS =====
+        const SYMBOLS = ["🍋", "🍊", "🍇", "🍒", "⭐", "💎", "🃏", "7️⃣"];
+        const MULTIPLIERS = {
+            "7️⃣": 50, "💎": 30, "⭐": 15, "🃏": 10,
+            "🍒": 5, "🍇": 4, "🍊": 3, "🍋": 2
+        };
+
+        // ===== INIT REELS =====
+        function initReels() {
+            for (let i = 0; i < 3; i++) {
+                const strip = document.getElementById(`strip${i}`);
+                strip.innerHTML = '';
+                // Build a long strip of symbols (repeated for seamless scroll)
+                const pool = [];
+                for (let j = 0; j < 6; j++) {
+                    SYMBOLS.forEach(s => pool.push(s));
+                }
+                // Shuffle
+                for (let k = pool.length - 1; k > 0; k--) {
+                    const r = Math.floor(Math.random() * (k + 1));
+                    [pool[k], pool[r]] = [pool[r], pool[k]];
+                }
+                pool.forEach(sym => {
+                    const el = document.createElement('div');
+                    el.className = 'reel-symbol';
+                    el.textContent = sym;
+                    strip.appendChild(el);
+                });
+                // Set initial position to show symbol #3 in center
+                strip.style.transform = `translateY(${-3 * 60 + 60}px)`;
+            }
+        }
+
+        // ===== LOAD BALANCE =====
+        async function loadBalance() {
+            const snap = await getDoc(doc(db, "users", uid));
+            currentBalance = snap.data()?.brunobetBalance ?? 0;
+            document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
+
+            // Carrega banca de slots salva no Firestore
+            try {
+                const bankSnap = await getDoc(doc(db, "gameBanks", uid));
+                if (bankSnap.exists() && bankSnap.data().slots && bankSnap.data().slots.remaining > 0) {
+                    bankroll = { ...bankSnap.data().slots };
+                }
+            } catch (e) { console.warn("Erro ao carregar banca:", e); }
+            updateBankrollUI();
+
+            document.getElementById("loader").classList.add("hidden");
+        }
+
+        // ===== BANKROLL =====
+        async function saveSlotsBankToFirestore() {
+            try {
+                const payload = bankroll
+                    ? { slots: { allocated: bankroll.allocated, remaining: bankroll.remaining, updatedAt: Date.now() } }
+                    : { slots: null };
+                await setDoc(doc(db, "gameBanks", uid), payload, { merge: true });
+            } catch (e) { console.warn("Erro ao salvar banca slots:", e); }
+        }
+
+        function setBankrollActiveUI(active) {
+            const btn = document.getElementById("slotsBankrollBtn");
+            const inp = document.getElementById("slotsBankrollInput");
+            const withdrawBtn = document.getElementById("slotsWithdrawBtn");
+            const betInp = document.getElementById("slotsBet");
+            const spinBtn = document.getElementById("spinBtn");
+            if (active) {
+                btn.textContent = "🔒 Banca Ativa";
+                btn.disabled = true;
+                btn.style.opacity = "0.5";
+                inp.disabled = true;
+                withdrawBtn.style.display = "block";
+                betInp.disabled = false;
+                spinBtn.disabled = false;
+            } else {
+                btn.textContent = "✅ Alocar";
+                btn.disabled = false;
+                btn.style.opacity = "1";
+                inp.disabled = false;
+                withdrawBtn.style.display = "none";
+                betInp.disabled = true;
+                spinBtn.disabled = true;
+            }
+        }
+
+        function updateBankrollUI() {
+            const display = document.getElementById("slotsBankrollDisplay");
+            if (!bankroll) {
+                display.innerHTML = `<span style="color:var(--text2)">💰 Banca: — <span style="opacity:.6">(defina acima)</span></span>`;
+                setBankrollActiveUI(false);
+            } else {
+                const pct = bankroll.remaining / bankroll.allocated;
+                const color = pct > 0.5 ? "var(--green)" : pct > 0.2 ? "var(--gold)" : "var(--red)";
+                display.innerHTML = `<span style="color:${color}">💰 Banca: <strong style="font-family:'Orbitron',sans-serif;font-size:14px">${formatBC(bankroll.remaining)}</strong> <span style="opacity:.5;font-size:11px">/ ${formatBC(bankroll.allocated)} BC alocados</span></span>`;
+                setBankrollActiveUI(true);
+            }
+        }
+
+        window.confirmBankroll = async () => {
+            if (bankroll) return;
+            const inp = document.getElementById("slotsBankrollInput");
+            const amount = Math.floor(parseFloat(inp.value || 0));
+            if (!amount || amount <= 0) { showToast("Banca inválida!", "lose"); return; }
+            if (amount > currentBalance) { showToast("Saldo insuficiente!", "lose"); return; }
+
+            currentBalance = await applyResult(uid, -amount, "Banca", { game: "slots", action: "entrada_banca", banca: amount });
+            bankroll = { allocated: amount, remaining: amount };
+            await saveSlotsBankToFirestore();
+
+            document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
+            showToast(`🏦 Banca de ${formatBC(amount)} BC alocada!`, "info");
+            updateBankrollUI();
+        };
+
+        window.withdrawBankroll = async () => {
+            if (!bankroll || isSpinning) return;
+            const amount = bankroll.remaining;
+            if (amount <= 0) { showToast("Banca já está vazia!", "lose"); return; }
+
+            bankroll = null;
+            await saveSlotsBankToFirestore();
+
+            currentBalance = await applyResult(uid, amount, "Retirada de Banca", { game: "slots", action: "retirada_banca", valor: amount });
+            document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
+            showToast(`💸 ${formatBC(amount)} BC devolvidos ao saldo!`, "win");
+            updateBankrollUI();
+        };
+
+        window.setBet = (v) => {
+            if (!bankroll) { showToast("Defina uma banca primeiro!", "lose"); return; }
+            document.getElementById("slotsBet").value = v;
+        };
+
+        // ===== SPIN FUNCTION =====
+        window.spinSlots = async () => {
+            if (isSpinning) return;
+            const bet = Math.floor(parseFloat(document.getElementById("slotsBet").value));
+            if (!bet || bet <= 0) { showToast("Aposta inválida!", "lose"); return; }
+            if (!bankroll) { showToast("Defina uma banca primeiro!", "lose"); return; }
+            if (bet > bankroll.remaining) { showToast(`Aposta maior que a banca! (${formatBC(bankroll.remaining)} BC)`, "lose"); return; }
+
+            isSpinning = true;
+            document.getElementById("spinBtn").disabled = true;
+            document.getElementById("slotsBankrollBtn").disabled = true;
+            document.getElementById("slotsWithdrawBtn").disabled = true;
+            resetReelHighlight();
+            setResult("Girando... 🎰", "");
+
+            const results = SYMBOLS.map(() => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
+            const spinPromises = [0, 1, 2].map((i) => spinReel(i, results[i], 800 + i * 600));
+            await Promise.all(spinPromises);
+
+            // Deduz aposta da banca
+            bankroll.remaining = Math.max(0, bankroll.remaining - bet);
+
+            let msg = "";
+            let type = "lose";
+            let winnings = 0;
+
+            if (results[0] === results[1] && results[1] === results[2]) {
+                const mult = MULTIPLIERS[results[0]] || 2;
+                winnings = bet * mult;
+                if (mult >= 15) {
+                    msg = `🎉 JACKPOT! Três ${results[0]}! +${formatBC(winnings)} BC na banca! (${mult}x)`;
+                    triggerConfetti();
+                    showToast(`🏆 JACKPOT ${mult}x! +${formatBC(winnings)} BC`, "win");
+                } else {
+                    msg = `🎉 Três iguais! ${results[0]} +${formatBC(winnings)} BC na banca! (${mult}x)`;
+                    showToast(`+${formatBC(winnings)} BC na banca (${mult}x) 🎉`, "win");
+                }
+                type = "win";
+                highlightAllReels();
+            } else if (results[0] === results[1] || results[1] === results[2] || results[0] === results[2]) {
+                winnings = Math.floor(bet * 1.5);
+                const sym = results[0] === results[1] ? results[0] : results[2];
+                msg = `✅ Dois iguais! ${sym} +${formatBC(winnings)} BC na banca! (1.5x)`;
+                showToast(`+${formatBC(winnings)} BC na banca`, "win");
+                type = "win";
+            } else {
+                msg = `❌ Perdeu ${formatBC(bet)} BC da banca.`;
+                showToast(`-${formatBC(bet)} BC`, "lose");
+            }
+
+            // Ganhos entram na banca (não na conta)
+            if (winnings > 0) {
+                bankroll.remaining += winnings;
+            }
+
+            // Banca esgotada?
+            if (bankroll.remaining === 0) {
+                bankroll = null;
+                showToast("Banca esgotada! Aloque uma nova.", "lose");
+            }
+
+            await saveSlotsBankToFirestore();
+            updateBankrollUI();
+            setResult(msg, type);
+
+            isSpinning = false;
+            if (bankroll) {
+                document.getElementById("spinBtn").disabled = false;
+                document.getElementById("slotsWithdrawBtn").disabled = false;
+            }
+        };
+
+        // ===== REEL SPIN ANIMATION =====
+        async function spinReel(reelIdx, finalSymbol, duration) {
+            const strip = document.getElementById(`strip${reelIdx}`);
+            const symbols = Array.from(strip.querySelectorAll('.reel-symbol'));
+            const symbolHeight = 60;
+            const totalSymbols = symbols.length;
+
+            return new Promise(resolve => {
+                const startTime = performance.now();
+                const startPos = getCurrentTranslateY(strip);
+                // Speed in px/ms
+                const speed = 1.8 + reelIdx * 0.3;
+                let currentPos = startPos;
+                const wrapPoint = -(totalSymbols - 3) * symbolHeight;
+
+                let raf;
+                let decelerating = false;
+                let decelerateStart = 0;
+                let decelerateFrom = 0;
+                let targetPos = 0;
+
+                function findTargetPos(sym) {
+                    // Find last occurrence of symbol in strip
+                    let idx = -1;
+                    for (let i = symbols.length - 1; i >= 0; i--) {
+                        if (symbols[i].textContent === sym) { idx = i; break; }
+                    }
+                    if (idx === -1) idx = 0;
+                    // Position so this symbol is in center (3rd slot of 3 visible)
+                    return -(idx * symbolHeight) + symbolHeight;
+                }
+
+                function animate(now) {
+                    const elapsed = now - startTime;
+
+                    if (!decelerating) {
+                        // Accelerate / constant speed phase
+                        currentPos -= speed * 16;
+                        // Wrap around
+                        if (currentPos < wrapPoint) {
+                            currentPos += (totalSymbols - 3) * symbolHeight;
+                        }
+                        strip.style.transform = `translateY(${currentPos}px)`;
+
+                        if (elapsed >= duration - 400) {
+                            // Start deceleration — snap to target
+                            decelerating = true;
+                            decelerateStart = now;
+                            decelerateFrom = currentPos;
+                            targetPos = findTargetPos(finalSymbol);
+                            // Ensure target is behind current position
+                            while (targetPos > currentPos) targetPos -= (totalSymbols - 3) * symbolHeight;
+                            // Make sure we travel at least a bit more
+                            while (currentPos - targetPos < symbolHeight * 2) targetPos -= totalSymbols * symbolHeight;
+                        }
+                    } else {
+                        // Ease-out deceleration
+                        const t = Math.min((now - decelerateStart) / 400, 1);
+                        const ease = 1 - Math.pow(1 - t, 3);
+                        currentPos = decelerateFrom + (targetPos - decelerateFrom) * ease;
+                        strip.style.transform = `translateY(${currentPos}px)`;
+
+                        if (t >= 1) {
+                            // Snap exactly
+                            strip.style.transform = `translateY(${targetPos}px)`;
+                            // Bounce effect
+                            bounceReel(strip, targetPos);
+                            resolve();
+                            return;
+                        }
+                    }
+
+                    raf = requestAnimationFrame(animate);
+                }
+
+                raf = requestAnimationFrame(animate);
+            });
+        }
+
+        function bounceReel(strip, pos) {
+            strip.style.transition = 'transform 0.08s ease-out';
+            strip.style.transform = `translateY(${pos - 6}px)`;
+            setTimeout(() => {
+                strip.style.transform = `translateY(${pos + 3}px)`;
+                setTimeout(() => {
+                    strip.style.transform = `translateY(${pos}px)`;
+                    strip.style.transition = '';
+                }, 80);
+            }, 80);
+        }
+
+        function getCurrentTranslateY(el) {
+            const style = window.getComputedStyle(el);
+            const matrix = new DOMMatrixReadOnly(style.transform);
+            return matrix.m42;
+        }
+
+        function highlightAllReels() {
+            [0, 1, 2].forEach(i => document.getElementById(`reel${i}`).classList.add('winner'));
+            setTimeout(() => resetReelHighlight(), 1800);
+        }
+
+        function resetReelHighlight() {
+            [0, 1, 2].forEach(i => document.getElementById(`reel${i}`).classList.remove('winner'));
+        }
+
+        function setResult(msg, type) {
+            const el = document.getElementById("slotsResult");
+            el.textContent = msg;
+            el.className = `slots-result${type ? ' ' + type : ''}`;
+        }
+
+        // ===== CONFETTI =====
+        function triggerConfetti() {
+            const colors = ['#f5c842', '#ff3b5c', '#00e5ff', '#00e676', '#b47aff'];
+            for (let i = 0; i < 60; i++) {
+                setTimeout(() => {
+                    const el = document.createElement('div');
+                    el.className = 'confetti-piece';
+                    el.style.left = Math.random() * 100 + 'vw';
+                    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    el.style.width = (6 + Math.random() * 10) + 'px';
+                    el.style.height = (6 + Math.random() * 10) + 'px';
+                    el.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+                    el.style.animationDelay = Math.random() * 0.5 + 's';
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        // ===== TOAST =====
+        function showToast(msg, type = "") {
+            const t = document.getElementById("toast");
+            t.textContent = msg;
+            t.className = `toast show ${type}`;
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => { t.className = 'toast'; }, 2500);
+        }
+
+        // ===== LEVER INTERACTION =====
+        (function initLever() {
+            const container = document.getElementById("leverContainer");
+            const arm = document.getElementById("leverArm");
+            const knob = document.getElementById("leverKnob");
+
+            const RAIL_TOP = 10;
+            const RAIL_BOTTOM = 180; // max arm top position (pulled down)
+            const PULL_THRESHOLD = 100;
+
+            let isDragging = false;
+            let startY = 0;
+            let startArmTop = 10;
+            let currentArmTop = 10;
+            let hasFired = false;
+
+            function getY(e) {
+                return e.touches ? e.touches[0].clientY : e.clientY;
+            }
+
+            function onStart(e) {
+                if (isSpinning) return;
+                isDragging = true;
+                hasFired = false;
+                startY = getY(e);
+                startArmTop = currentArmTop;
+                knob.classList.add('pulled');
+                e.preventDefault();
+            }
+
+            function onMove(e) {
+                if (!isDragging) return;
+                const dy = getY(e) - startY;
+                let newTop = Math.max(RAIL_TOP, Math.min(RAIL_BOTTOM, startArmTop + dy));
+                currentArmTop = newTop;
+                arm.style.top = newTop + 'px';
+                e.preventDefault();
+            }
+
+            async function onEnd(e) {
+                if (!isDragging) return;
+                isDragging = false;
+                knob.classList.remove('pulled');
+
+                const pulled = currentArmTop - RAIL_TOP;
+                if (pulled >= PULL_THRESHOLD && !hasFired && !isSpinning) {
+                    hasFired = true;
+                    // Snap to bottom
+                    arm.style.transition = 'top 0.1s ease-out';
+                    arm.style.top = RAIL_BOTTOM + 'px';
+                    currentArmTop = RAIL_BOTTOM;
+                    await new Promise(r => setTimeout(r, 120));
+                    // Trigger spin
+                    spinSlots();
+                    // Spring back up after spin starts
+                    setTimeout(() => {
+                        arm.style.transition = 'top 0.5s cubic-bezier(0.34,1.56,0.64,1)';
+                        arm.style.top = RAIL_TOP + 'px';
+                        currentArmTop = RAIL_TOP;
+                        setTimeout(() => { arm.style.transition = ''; }, 500);
+                    }, 300);
+                } else {
+                    // Spring back
+                    arm.style.transition = 'top 0.4s cubic-bezier(0.34,1.56,0.64,1)';
+                    arm.style.top = RAIL_TOP + 'px';
+                    currentArmTop = RAIL_TOP;
+                    setTimeout(() => { arm.style.transition = ''; }, 400);
+                }
+            }
+
+            // Mouse events
+            knob.addEventListener('mousedown', onStart);
+            arm.addEventListener('mousedown', onStart);
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onEnd);
+
+            // Touch events
+            knob.addEventListener('touchstart', onStart, { passive: false });
+            arm.addEventListener('touchstart', onStart, { passive: false });
+            window.addEventListener('touchmove', onMove, { passive: false });
+            window.addEventListener('touchend', onEnd);
+        })();
+
+        // ===== BOOT =====
+        initReels();
+        await loadBalance();
+    </script>
+
+    <script type="module" src="js/bloqueio-firebase.js"></script>
+</body>
+
+</html>

@@ -30,79 +30,120 @@ body::before {
 
 /* ---- Bankroll allocation ---- */
 .bankroll-panel {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border2);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(245, 200, 66, 0.15);
   border-radius: 18px;
-  padding: 18px;
+  padding: 16px;
   margin-bottom: 16px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 0 20px rgba(245, 200, 66, 0.04);
 }
 
 .bankroll-panel-title {
-  font-size: 11px;
+  font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--text-muted);
-  margin-bottom: 10px;
+  letter-spacing: 0.14em;
+  color: var(--text2);
+  margin-bottom: 12px;
+  font-family: "Orbitron", sans-serif;
+  opacity: 0.7;
 }
 
 .bankroll-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 10px;
-  align-items: center;
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+/* --- Remove setas feias do input number --- */
+.bankroll-row input[type="number"],
+.game-bet-input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.bankroll-row input[type="number"]::-webkit-outer-spin-button,
+.bankroll-row input[type="number"]::-webkit-inner-spin-button,
+.game-bet-input[type="number"]::-webkit-outer-spin-button,
+.game-bet-input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .bankroll-row input {
-  width: 100%;
+  flex: 1;
   min-width: 0;
-  padding: 12px 14px;
-  border-radius: 14px;
+  padding: 11px 14px;
+  border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--text2);
+  color: var(--text);
   font-size: 15px;
+  font-family: "Rajdhani", sans-serif;
+  font-weight: 600;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.bankroll-row input:focus {
+  border-color: rgba(245, 200, 66, 0.4);
+}
+
+.bankroll-row input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .bankroll-row .btn {
-  min-width: 150px;
-  height: 44px;
+  flex-shrink: 0;
+  height: auto;
   padding: 0 16px;
-  font-size: 14px;
+  font-size: 13px;
+  border-radius: 12px;
+  white-space: nowrap;
 }
 
 .bankroll-display {
-  margin-top: 12px;
-  padding: 12px 14px;
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
   font-size: 13px;
-  color: var(--text-muted);
-  font-family: 'Rajdhani', sans-serif;
+  color: var(--text2);
+  font-family: "Rajdhani", sans-serif;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
-.bankroll-display span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.bankroll-display strong {
+  font-family: "Orbitron", sans-serif;
+  font-size: 14px;
 }
 
-@media (max-width: 700px) {
-  .games-grid {
-    grid-template-columns: 1fr;
-  }
+.bank-alloc {
+  opacity: 0.5;
+  font-size: 11px;
+}
 
+/* ---- Responsive ---- */
+@media (max-width: 480px) {
   .bankroll-row {
-    grid-template-columns: 1fr;
+    flex-direction: column;
   }
-
   .bankroll-row .btn {
     width: 100%;
+    padding: 12px;
+    font-size: 14px;
+  }
+  .games-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 360px) {
+  .games-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -566,4 +607,303 @@ body::before {
   75% {
     transform: translateX(4px);
   }
+}
+
+/* ── Botão Retirar Banca ───────────────────────────────────── */
+.btn-withdraw {
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 230, 118, 0.35);
+  background: rgba(0, 230, 118, 0.08);
+  color: var(--green, #00e676);
+  font-size: 14px;
+  font-family: "Rajdhani", sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  letter-spacing: 0.04em;
+}
+.btn-withdraw:hover {
+  background: rgba(0, 230, 118, 0.16);
+  border-color: rgba(0, 230, 118, 0.6);
+}
+.btn-withdraw:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ============================================================
+   🎯 DOUBLE
+   ============================================================ */
+.game-double {
+  background: linear-gradient(
+    135deg,
+    rgba(220, 53, 69, 0.15) 0%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+  border-color: rgba(220, 53, 69, 0.3);
+}
+.game-blackjack {
+  background: linear-gradient(
+    135deg,
+    rgba(245, 200, 66, 0.12) 0%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+  border-color: rgba(245, 200, 66, 0.3);
+}
+
+.double-wheel-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0;
+}
+.double-wheel-wrap canvas {
+  border-radius: 50%;
+  box-shadow:
+    0 0 24px rgba(0, 229, 255, 0.18),
+    0 4px 24px rgba(0, 0, 0, 0.5);
+  display: block;
+}
+.double-needle {
+  position: absolute;
+  top: -8px;
+  font-size: 26px;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+  z-index: 2;
+}
+.double-spin-result {
+  position: absolute;
+  bottom: 6px;
+  font-size: 13px;
+  font-family: "Orbitron", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+  text-shadow: 0 0 8px currentColor;
+}
+
+.double-choices {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+}
+.double-choice {
+  flex: 1;
+  padding: 12px 6px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-family: "Rajdhani", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  line-height: 1.4;
+}
+.double-choice.red {
+  border-color: rgba(220, 53, 69, 0.4);
+}
+.double-choice.black {
+  border-color: rgba(120, 120, 140, 0.4);
+}
+.double-choice.green {
+  border-color: rgba(0, 200, 100, 0.4);
+}
+.double-choice.red.selected {
+  background: rgba(220, 53, 69, 0.25);
+  border-color: #dc3545;
+  box-shadow: 0 0 12px rgba(220, 53, 69, 0.4);
+}
+.double-choice.black.selected {
+  background: rgba(120, 120, 140, 0.25);
+  border-color: #999;
+  box-shadow: 0 0 12px rgba(150, 150, 170, 0.4);
+}
+.double-choice.green.selected {
+  background: rgba(0, 200, 100, 0.25);
+  border-color: #00c864;
+  box-shadow: 0 0 12px rgba(0, 200, 100, 0.4);
+}
+.double-odd {
+  font-size: 11px;
+  color: var(--gold);
+  opacity: 0.85;
+}
+
+/* ============================================================
+   🃏 BLACKJACK
+   ============================================================ */
+.bj-table {
+  background: rgba(0, 100, 50, 0.18);
+  border: 1px solid rgba(0, 180, 80, 0.2);
+  border-radius: 18px;
+  padding: 14px 12px;
+  margin: 10px 0;
+  min-height: 180px;
+}
+.bj-side {
+  margin-bottom: 6px;
+}
+.bj-label {
+  font-family: "Orbitron", sans-serif;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text2);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bj-score {
+  font-size: 14px;
+  font-weight: 700;
+  font-family: "Rajdhani", sans-serif;
+  color: var(--gold);
+}
+.bj-hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 52px;
+}
+.bj-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.06);
+  margin: 10px 0;
+}
+.bj-card {
+  width: 38px;
+  height: 54px;
+  border-radius: 6px;
+  background: #fff;
+  color: #111;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  font-family: "Georgia", serif;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  line-height: 1.2;
+  animation: bj-card-in 0.22s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+}
+.bj-card.red-card {
+  color: #c0392b;
+}
+.bj-card.hidden {
+  background: linear-gradient(
+    135deg,
+    #1a1a2e 25%,
+    #16213e 25%,
+    #16213e 50%,
+    #1a1a2e 50%,
+    #1a1a2e 75%,
+    #16213e 75%
+  );
+  background-size: 8px 8px;
+  color: transparent;
+  border: 2px solid rgba(245, 200, 66, 0.4);
+}
+@keyframes bj-card-in {
+  from {
+    transform: translateY(-14px) scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+.bj-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.bj-actions .btn {
+  flex: 1;
+  padding: 12px 8px;
+}
+.bj-actions #bjDealBtn {
+  flex: 2;
+}
+
+/* ============================================================
+   ❓ COMO JOGAR
+   ============================================================ */
+.modal-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+.modal-title-row .modal-title {
+  margin-bottom: 0;
+}
+.how-to-btn {
+  font-family: "Rajdhani", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text2);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.how-to-btn:hover {
+  background: rgba(245, 200, 66, 0.1);
+  border-color: rgba(245, 200, 66, 0.3);
+  color: var(--gold);
+}
+.how-to-box {
+  background: rgba(0, 229, 255, 0.04);
+  border: 1px solid rgba(0, 229, 255, 0.12);
+  border-radius: 14px;
+  padding: 14px 14px 10px;
+  margin-bottom: 14px;
+  animation: howToIn 0.2s ease;
+}
+@keyframes howToIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.how-to-title {
+  font-family: "Orbitron", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--neon, #00e5ff);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+}
+.how-to-item {
+  font-family: "Rajdhani", sans-serif;
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+.how-to-item strong {
+  color: var(--text);
+}
+.how-to-sep {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+  margin: 8px 0;
 }

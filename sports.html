@@ -26,16 +26,15 @@
         <div class="balance-chip" id="headerBal">🪙 —</div>
     </div>
 
-    <!-- Top Tabs: Real vs Fictício -->
+    <!-- Top Tabs -->
     <div class="sport-mode-tabs">
         <button class="sport-mode-tab active" id="tabReal" onclick="setMode('real')">🌐 Real</button>
         <button class="sport-mode-tab" id="tabFic" onclick="setMode('fic')">🎮 Fictício</button>
+        <button class="sport-mode-tab" id="tabMulti" onclick="setMode('multi')">👥 Multi</button>
     </div>
 
-    <!-- ===================== REAL FOOTBALL ===================== -->
+    <!-- REAL -->
     <div id="panelReal" class="sport-panel active">
-
-        <!-- League Filter -->
         <div class="league-tabs" id="leagueTabs">
             <div class="league-tab active" data-lid="brasileirao_a" onclick="selectLeague('brasileirao_a')">🇧🇷
                 Brasileirão A</div>
@@ -45,7 +44,6 @@
             <div class="league-tab" data-lid="libertadores" onclick="selectLeague('libertadores')">🌎 Libertadores</div>
             <div class="league-tab" data-lid="amistosos" onclick="selectLeague('amistosos')">🤝 Amistosos</div>
         </div>
-
         <div id="liveSection">
             <div class="section-title">🔴 Ao Vivo</div>
             <div id="liveGames">
@@ -54,7 +52,6 @@
                 </div>
             </div>
         </div>
-
         <div id="upcomingSection">
             <div class="section-title">📅 Próximos Jogos</div>
             <div id="upcomingGames">
@@ -63,7 +60,6 @@
                 </div>
             </div>
         </div>
-
         <div id="recentSection">
             <div class="section-title">✅ Resultados Recentes</div>
             <div id="recentGames">
@@ -74,7 +70,7 @@
         </div>
     </div>
 
-    <!-- ===================== FICTIONAL FOOTBALL ===================== -->
+    <!-- FICTÍCIO -->
     <div id="panelFic" class="sport-panel">
         <div class="section-title">🎮 Liga Fictícia</div>
         <div id="ficGames"></div>
@@ -83,14 +79,30 @@
         </div>
     </div>
 
-    <!-- ===================== BET MODAL ===================== -->
+    <!-- MULTIPLAYER -->
+    <div id="panelMulti" class="sport-panel">
+        <div class="multi-subtabs">
+            <button class="multi-subtab active" id="mSubReal" onclick="setMultiSub('real')">🌐 Real</button>
+            <button class="multi-subtab" id="mSubFic" onclick="setMultiSub('fic')">🎮 Fictício</button>
+        </div>
+        <div class="multi-create-bar">
+            <button class="btn btn-gold" onclick="openCreateRoom()">➕ Criar Sala</button>
+            <button class="btn btn-outline" onclick="loadRooms()">🔄 Atualizar</button>
+        </div>
+        <div id="multiRoomList">
+            <div class="loading-placeholder">
+                <div class="spinner spinner-sm"></div> Carregando salas...
+            </div>
+        </div>
+    </div>
+
+    <!-- BET MODAL -->
     <div class="modal" id="betModal">
         <div class="modal-box">
             <div class="modal-handle"></div>
             <button class="modal-close" onclick="closeModal('betModal')">✕</button>
             <div class="modal-title" id="modalTitle">⚽ Apostar</div>
             <div class="modal-match-info" id="modalInfo"></div>
-
             <div class="input-group">
                 <label>Valor da Aposta (BC)</label>
                 <input type="number" id="betAmount" value="50" min="1" />
@@ -101,11 +113,30 @@
                 <span class="bet-preset" onclick="setBA(100)">100</span>
                 <span class="bet-preset" onclick="setBA(500)">500</span>
             </div>
-
             <div class="potential-win" id="potentialWin">Ganho potencial: —</div>
             <div class="result-box mt-12" id="betResult">Confirme sua aposta!</div>
             <button class="btn btn-gold btn-full mt-12" id="confirmBetBtn" onclick="confirmBet()">✅ CONFIRMAR
                 APOSTA</button>
+        </div>
+    </div>
+
+    <!-- CREATE ROOM MODAL -->
+    <div class="modal" id="createRoomModal">
+        <div class="modal-box">
+            <div class="modal-handle"></div>
+            <button class="modal-close" onclick="closeModal('createRoomModal')">✕</button>
+            <div class="modal-title">➕ Criar Sala Multiplayer</div>
+            <div id="createRoomContent"></div>
+        </div>
+    </div>
+
+    <!-- ROOM DETAIL MODAL -->
+    <div class="modal" id="roomModal">
+        <div class="modal-box">
+            <div class="modal-handle"></div>
+            <button class="modal-close" onclick="closeModal('roomModal')">✕</button>
+            <div class="modal-title" id="roomModalTitle">🏟️ Sala</div>
+            <div id="roomModalContent"></div>
         </div>
     </div>
 
@@ -118,7 +149,6 @@
     </nav>
 
     <div class="toast" id="toast"></div>
-
     <script type="module" src="js/sports.js"></script>
     <script type="module" src="js/bloqueio-firebase.js"></script>
 </body>

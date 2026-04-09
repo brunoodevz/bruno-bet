@@ -1,4 +1,4 @@
-// js/sports.js — BrunoBet v2 — Futebol Real + Fictício COMPLETO
+// js/sports.js — BrunoBet v2 — Futebol Real + Fictício + Multiplayer
 import {
   guardPage,
   formatBC,
@@ -9,10 +9,15 @@ import {
   getDoc,
   updateDoc,
   addDoc,
+  setDoc,
   collection,
   query,
   where,
   getDocs,
+  orderBy,
+  limit,
+  serverTimestamp,
+  runTransaction,
 } from "./main.js";
 import {
   LEAGUES,
@@ -27,10 +32,25 @@ const uid = user.uid;
 let currentBalance = 0;
 let currentMode = "real";
 let currentLeague = "brasileirao_a";
+let currentMultiSub = "real";
 let pendingBet = null;
 let activeBets = {};
 let pollingTimer = null;
 let betLocked = false;
+
+// ── username cache ──
+const usernameCache = {};
+async function getUsername(userId) {
+  if (usernameCache[userId]) return usernameCache[userId];
+  try {
+    const snap = await getDoc(doc(db, "users", userId));
+    const name = snap.data()?.username ?? "Jogador";
+    usernameCache[userId] = name;
+    return name;
+  } catch {
+    return "Jogador";
+  }
+}
 
 async function refreshBal() {
   const snap = await getDoc(doc(db, "users", uid));
@@ -38,7 +58,6 @@ async function refreshBal() {
   document.getElementById("headerBal").textContent =
     `🪙 ${formatBC(currentBalance)}`;
 }
-
 await refreshBal();
 
 async function loadActiveBets() {
@@ -57,16 +76,20 @@ async function loadActiveBets() {
   }
 }
 await loadActiveBets();
-
 document.getElementById("loader").style.display = "none";
 
+// ============================================================
+// TABS
+// ============================================================
 window.setMode = (mode) => {
   currentMode = mode;
   document
     .querySelectorAll(".sport-mode-tab")
     .forEach((t) => t.classList.remove("active"));
   document
-    .getElementById(mode === "real" ? "tabReal" : "tabFic")
+    .getElementById(
+      mode === "real" ? "tabReal" : mode === "fic" ? "tabFic" : "tabMulti",
+    )
     .classList.add("active");
   document
     .getElementById("panelReal")
@@ -74,13 +97,28 @@ window.setMode = (mode) => {
   document
     .getElementById("panelFic")
     .classList.toggle("active", mode === "fic");
+  document
+    .getElementById("panelMulti")
+    .classList.toggle("active", mode === "multi");
   if (mode === "fic") {
     clearInterval(pollingTimer);
     if (!ficState.matches.length) generateFicMatches();
+  } else if (mode === "multi") {
+    clearInterval(pollingTimer);
+    loadRooms();
   } else {
     loadLeague(currentLeague);
     startPolling();
   }
+};
+
+window.setMultiSub = (sub) => {
+  currentMultiSub = sub;
+  document
+    .getElementById("mSubReal")
+    .classList.toggle("active", sub === "real");
+  document.getElementById("mSubFic").classList.toggle("active", sub === "fic");
+  loadRooms();
 };
 
 window.selectLeague = (lid) => {
@@ -92,6 +130,9 @@ window.selectLeague = (lid) => {
   loadLeague(lid);
 };
 
+// ============================================================
+// REAL FOOTBALL
+// ============================================================
 async function loadLeague(lid) {
   const league = LEAGUES[lid];
   if (!league) return;
@@ -221,15 +262,9 @@ function renderFixtureCard(fix, odds, isLive) {
     betSection = `<div class="pending-bet-banner">⏳ Aposta ativa: <strong>${choiceLabel}</strong> · BC ${formatBC(existingBet.amount)} · ${existingBet.odd}× <span class="pending-result">Aguardando resultado…</span></div>`;
   } else if (odds && !fix.isFinished) {
     betSection = `<div class="odds-row">
-      <button class="odd-btn" onclick='openBetModal(${JSON.stringify(fixData)},"home",${odds.home.odd})'>
-        <div class="odd-label">${fix.homeTeam.name.split(" ")[0]}</div><div class="odd-val">${odds.home.odd}×</div>
-      </button>
-      <button class="odd-btn draw" onclick='openBetModal(${JSON.stringify(fixData)},"draw",${odds.draw.odd})'>
-        <div class="odd-label">Empate</div><div class="odd-val">${odds.draw.odd}×</div>
-      </button>
-      <button class="odd-btn" onclick='openBetModal(${JSON.stringify(fixData)},"away",${odds.away.odd})'>
-        <div class="odd-label">${fix.awayTeam.name.split(" ")[0]}</div><div class="odd-val">${odds.away.odd}×</div>
-      </button>
+      <button class="odd-btn" onclick='openBetModal(${JSON.stringify(fixData)},"home",${odds.home.odd})'><div class="odd-label">${fix.homeTeam.name.split(" ")[0]}</div><div class="odd-val">${odds.home.odd}×</div></button>
+      <button class="odd-btn draw" onclick='openBetModal(${JSON.stringify(fixData)},"draw",${odds.draw.odd})'><div class="odd-label">Empate</div><div class="odd-val">${odds.draw.odd}×</div></button>
+      <button class="odd-btn" onclick='openBetModal(${JSON.stringify(fixData)},"away",${odds.away.odd})'><div class="odd-label">${fix.awayTeam.name.split(" ")[0]}</div><div class="odd-val">${odds.away.odd}×</div></button>
     </div>`;
   }
   return `<div class="fixture-card${isLive ? " live-card" : ""}">
@@ -280,9 +315,8 @@ window.openFicBet = (idx, choice, odd) => {
 
 function openBetUI(matchTitle, choiceLabel, odd) {
   document.getElementById("modalTitle").textContent = "⚽ Fazer Aposta";
-  document.getElementById("modalInfo").innerHTML = `
-    <div class="modal-match-title">${matchTitle}</div>
-    <div class="modal-choice">Escolha: <strong>${choiceLabel}</strong> · <span class="text-gold">${odd}×</span></div>`;
+  document.getElementById("modalInfo").innerHTML =
+    `<div class="modal-match-title">${matchTitle}</div><div class="modal-choice">Escolha: <strong>${choiceLabel}</strong> · <span class="text-gold">${odd}×</span></div>`;
   document.getElementById("betResult").textContent = "Confirme sua aposta!";
   document.getElementById("betResult").className = "result-box mt-12";
   document.getElementById("confirmBetBtn").disabled = false;
@@ -375,7 +409,7 @@ async function placeRealBet(amount) {
 }
 
 // ============================================================
-// FICTIONAL FOOTBALL — full 90-min realistic simulation
+// FICTIONAL FOOTBALL
 // ============================================================
 const FIC_TEAMS = [
   { name: "Abner FC", emoji: "👨🏻‍🦲", atk: 80, def: 85, form: "VVVDE" },
@@ -395,21 +429,24 @@ const FIC_TEAMS = [
   { name: "Real Madruga FC", emoji: "🧢", atk: 69, def: 68, form: "DDDEV" },
   { name: "Bigode Grosso FC", emoji: "🥸", atk: 73, def: 74, form: "VDVEV" },
 ];
-
 const SCORER_POOL = [
   ["Abner S.", "Rodrigo Faro", "Tiringa", "Gordão da XJ", "R. Cariani"],
   ["Gilvan T.", "Xandão", "Gaybriel S.", "Edy 1", "Galã do Amor"],
   ["Davi Britto", "Edy 2", "Sergio Sacani", "NINÃO", "Júlio Balestrin"],
-  ["Sandro Curió", "Gabriel Breier", "Loba Alfa", "Prof. Sacramento", "NomadeRaiz"],
+  [
+    "Sandro Curió",
+    "Gabriel Breier",
+    "Loba Alfa",
+    "Prof. Sacramento",
+    "NomadeRaiz",
+  ],
 ];
-
 const ficState = { matches: [], running: {} };
 
 window.generateFicMatches = () => {
   Object.values(ficState.running).forEach((id) => clearInterval(id));
   ficState.running = {};
   ficState.matches = [];
-
   const shuffled = [...FIC_TEAMS].sort(() => Math.random() - 0.5).slice(0, 8);
   for (let i = 0; i < shuffled.length - 1; i += 2) {
     const home = shuffled[i],
@@ -474,32 +511,13 @@ function renderFicCard(m, idx) {
       halftime: `<span class="upcoming-badge" style="color:var(--gold);border-color:rgba(245,200,66,0.3);">⏸ INTERVALO</span>`,
       finished: `<span class="fin-badge">FT</span>`,
     }[m.status] ?? "";
-
   const scoreDisplay =
     m.status === "open"
       ? `<span style="font-size:13px;color:var(--muted);letter-spacing:2px;">VS</span>`
       : `${m.homeGoals}<span style="color:var(--muted);font-size:20px;margin:0 4px;">-</span>${m.awayGoals}`;
-
   let oddsSection = "";
   if (m.status === "open" && !m.bet) {
-    oddsSection = `
-      <div class="odds-row">
-        <button class="odd-btn" onclick="openFicBet(${idx},'home',${m.odds.home})">
-          <div class="odd-label">${m.home.name.split(" ")[0]}</div>
-          <div class="odd-val">${m.odds.home}×</div>
-        </button>
-        <button class="odd-btn draw" onclick="openFicBet(${idx},'draw',${m.odds.draw})">
-          <div class="odd-label">Empate</div>
-          <div class="odd-val">${m.odds.draw}×</div>
-        </button>
-        <button class="odd-btn" onclick="openFicBet(${idx},'away',${m.odds.away})">
-          <div class="odd-label">${m.away.name.split(" ")[0]}</div>
-          <div class="odd-val">${m.odds.away}×</div>
-        </button>
-      </div>
-      <button class="btn btn-gold btn-full" style="margin-top:10px;font-size:13px;padding:10px;" onclick="startFicMatch(${idx})">
-        ▶ INICIAR SEM APOSTA
-      </button>`;
+    oddsSection = `<div class="odds-row"><button class="odd-btn" onclick="openFicBet(${idx},'home',${m.odds.home})"><div class="odd-label">${m.home.name.split(" ")[0]}</div><div class="odd-val">${m.odds.home}×</div></button><button class="odd-btn draw" onclick="openFicBet(${idx},'draw',${m.odds.draw})"><div class="odd-label">Empate</div><div class="odd-val">${m.odds.draw}×</div></button><button class="odd-btn" onclick="openFicBet(${idx},'away',${m.odds.away})"><div class="odd-label">${m.away.name.split(" ")[0]}</div><div class="odd-val">${m.odds.away}×</div></button></div><button class="btn btn-gold btn-full" style="margin-top:10px;font-size:13px;padding:10px;" onclick="startFicMatch(${idx})">▶ INICIAR SEM APOSTA</button>`;
   } else if (m.bet && m.status === "open") {
     const choiceLabel =
       m.bet.choice === "home"
@@ -507,11 +525,7 @@ function renderFicCard(m, idx) {
         : m.bet.choice === "away"
           ? m.away.name
           : "Empate";
-    oddsSection = `
-      <div class="pending-bet-banner">⏳ Aposta: <strong>${choiceLabel}</strong> · BC ${formatBC(m.bet.amount)} · ${m.bet.odd}×</div>
-      <button class="btn btn-gold btn-full" style="margin-top:10px;font-size:13px;padding:10px;" onclick="startFicMatch(${idx})">
-        ▶ INICIAR PARTIDA
-      </button>`;
+    oddsSection = `<div class="pending-bet-banner">⏳ Aposta: <strong>${choiceLabel}</strong> · BC ${formatBC(m.bet.amount)} · ${m.bet.odd}×</div><button class="btn btn-gold btn-full" style="margin-top:10px;font-size:13px;padding:10px;" onclick="startFicMatch(${idx})">▶ INICIAR PARTIDA</button>`;
   } else if (m.bet && m.status === "running") {
     const choiceLabel =
       m.bet.choice === "home"
@@ -525,49 +539,20 @@ function renderFicCard(m, idx) {
       ? `<div style="margin-top:10px;">${renderBetResult(m)}</div>`
       : "";
   }
-
   const eventsHtml = m.events.length
     ? `<div class="fic-events-log">${m.events
         .slice(-5)
         .map(
           (e) =>
-            `<div class="fic-event fic-event-${e.type}">
-          <span class="fic-event-min">${e.minute}'</span>
-          <span class="fic-event-icon">${eventIcon(e.type)}</span>
-          <span class="fic-event-desc">${e.desc}</span>
-        </div>`,
+            `<div class="fic-event fic-event-${e.type}"><span class="fic-event-min">${e.minute}'</span><span class="fic-event-icon">${eventIcon(e.type)}</span><span class="fic-event-desc">${e.desc}</span></div>`,
         )
-        .join("")}
-      </div>`
+        .join("")}</div>`
     : "";
-
   const progressHtml =
     m.status === "running" || m.status === "halftime"
       ? `<div class="fic-progress-wrap" style="margin:8px 0 0;"><div class="fic-progress-fill" id="ficProg${idx}" style="width:${Math.min(100, (m.minute / 90) * 100)}%"></div></div>`
       : "";
-
-  return `<div class="fic-match" id="ficCard${idx}">
-    <div class="fic-header">
-      <span class="fic-badge">⚽ Liga BrunoBet · Rodada ${idx + 1}</span>
-      ${statusLabel}
-    </div>
-    <div class="fic-teams">
-      <div class="fic-team">
-        <div class="fic-emoji">${m.home.emoji}</div>
-        <div class="fic-name">${m.home.name}</div>
-        <div style="font-size:9px;color:var(--muted);margin-top:2px;letter-spacing:1px;">${m.home.form}</div>
-      </div>
-      <div class="fic-score" id="ficScore${idx}">${scoreDisplay}</div>
-      <div class="fic-team">
-        <div class="fic-emoji">${m.away.emoji}</div>
-        <div class="fic-name">${m.away.name}</div>
-        <div style="font-size:9px;color:var(--muted);margin-top:2px;letter-spacing:1px;">${m.away.form}</div>
-      </div>
-    </div>
-    ${progressHtml}
-    ${eventsHtml}
-    ${oddsSection}
-  </div>`;
+  return `<div class="fic-match" id="ficCard${idx}"><div class="fic-header"><span class="fic-badge">⚽ Liga BrunoBet · Rodada ${idx + 1}</span>${statusLabel}</div><div class="fic-teams"><div class="fic-team"><div class="fic-emoji">${m.home.emoji}</div><div class="fic-name">${m.home.name}</div><div style="font-size:9px;color:var(--muted);margin-top:2px;letter-spacing:1px;">${m.home.form}</div></div><div class="fic-score" id="ficScore${idx}">${scoreDisplay}</div><div class="fic-team"><div class="fic-emoji">${m.away.emoji}</div><div class="fic-name">${m.away.name}</div><div style="font-size:9px;color:var(--muted);margin-top:2px;letter-spacing:1px;">${m.away.form}</div></div></div>${progressHtml}${eventsHtml}${oddsSection}</div>`;
 }
 
 function renderBetResult(m) {
@@ -589,7 +574,6 @@ function renderBetResult(m) {
     ? `<div class="result-box win">🏆 GANHOU! Apostou ${m.bet.label} · +BC ${formatBC(winAmt)}</div>`
     : `<div class="result-box lose">💔 Perdeu. Venceu: ${outcomeLabel} (${m.homeGoals}-${m.awayGoals})</div>`;
 }
-
 function eventIcon(type) {
   return (
     {
@@ -632,23 +616,17 @@ window.startFicMatch = async (idx) => {
   m.awayGoals = 0;
   m.events = [];
   rerenderCard(idx);
-
   const allEvents = generateMatchScript(m);
   let lastEventIdx = 0;
   const TICK_MS = 180;
-
   ficState.running[idx] = setInterval(async () => {
     m.minute++;
-
     if (m.minute === 45) {
       m.status = "halftime";
       rerenderCard(idx);
       return;
     }
-    if (m.minute === 46 && m.status === "halftime") {
-      m.status = "running";
-    }
-
+    if (m.minute === 46 && m.status === "halftime") m.status = "running";
     while (
       lastEventIdx < allEvents.length &&
       allEvents[lastEventIdx].minute <= m.minute
@@ -664,25 +642,20 @@ window.startFicMatch = async (idx) => {
       }
       lastEventIdx++;
     }
-
     const scoreEl = document.getElementById(`ficScore${idx}`);
     const progEl = document.getElementById(`ficProg${idx}`);
     if (scoreEl)
       scoreEl.innerHTML = `${m.homeGoals}<span style="color:var(--muted);font-size:20px;margin:0 4px;">-</span>${m.awayGoals}`;
     if (progEl) progEl.style.width = Math.min(100, (m.minute / 90) * 100) + "%";
-
-    // Full re-render on events, halftime border
     const shouldRerender =
       m.minute % 10 === 0 ||
       (lastEventIdx > 0 && allEvents[lastEventIdx - 1]?.minute === m.minute);
     if (shouldRerender) rerenderCard(idx);
-
     if (m.minute >= 90) {
       clearInterval(ficState.running[idx]);
       delete ficState.running[idx];
       m.status = "finished";
       m.minute = 90;
-
       if (m.bet) {
         const outcome =
           m.homeGoals > m.awayGoals
@@ -742,10 +715,8 @@ function generateMatchScript(m) {
     0.3,
     (m.away.atk / 100) * 2.0 - (m.home.def / 100) * 0.7,
   );
-
-  const homeGoals = poissonSample(homeXG);
-  const awayGoals = poissonSample(awayXG);
-
+  const homeGoals = poissonSample(homeXG),
+    awayGoals = poissonSample(awayXG);
   for (let i = 0; i < homeGoals; i++) {
     const min = randomMinute();
     const scorer =
@@ -768,8 +739,6 @@ function generateMatchScript(m) {
       desc: `${scorer} marca para ${m.away.name}!`,
     });
   }
-
-  // Yellows
   const yCount = 1 + Math.floor(Math.random() * 4);
   for (let i = 0; i < yCount; i++) {
     const min = randomMinute();
@@ -784,8 +753,6 @@ function generateMatchScript(m) {
       desc: `${p} (${team.name}) cartão amarelo`,
     });
   }
-
-  // Red card 8%
   if (Math.random() < 0.08) {
     const min = 25 + Math.floor(Math.random() * 60);
     const isH = Math.random() < 0.5;
@@ -799,8 +766,6 @@ function generateMatchScript(m) {
       desc: `${p} (${team.name}) EXPULSO!`,
     });
   }
-
-  // Subs 2nd half
   for (let i = 0; i < 2; i++)
     events.push({
       minute: 55 + Math.floor(Math.random() * 30),
@@ -815,19 +780,13 @@ function generateMatchScript(m) {
       team: "away",
       desc: `Substituição ${m.away.name}`,
     });
-
-  // VAR 12%
-  if (Math.random() < 0.12) {
-    const min = 15 + Math.floor(Math.random() * 65);
+  if (Math.random() < 0.12)
     events.push({
-      minute: min,
+      minute: 15 + Math.floor(Math.random() * 65),
       type: "var",
       team: "none",
       desc: "Revisão VAR em andamento…",
     });
-  }
-
-  // Own goal 4%
   if (Math.random() < 0.04) {
     const min = randomMinute();
     const isH = Math.random() < 0.5;
@@ -838,7 +797,6 @@ function generateMatchScript(m) {
       desc: `Gol contra! (${isH ? m.home.name : m.away.name})`,
     });
   }
-
   return events.sort((a, b) => a.minute - b.minute);
 }
 
@@ -852,7 +810,6 @@ function poissonSample(lambda) {
   } while (p > L);
   return k - 1;
 }
-
 function randomMinute() {
   const r = Math.random();
   if (r < 0.12) return 1 + Math.floor(Math.random() * 14);
@@ -862,7 +819,6 @@ function randomMinute() {
   if (r < 0.88) return 65 + Math.floor(Math.random() * 20);
   return 85 + Math.floor(Math.random() * 5);
 }
-
 function rerenderCard(idx) {
   const m = ficState.matches[idx];
   const card = document.getElementById(`ficCard${idx}`);
@@ -870,6 +826,600 @@ function rerenderCard(idx) {
   const wrapper = document.createElement("div");
   wrapper.innerHTML = renderFicCard(m, idx);
   card.replaceWith(wrapper.firstChild);
+}
+
+// ============================================================
+// MULTIPLAYER
+// ============================================================
+
+// ── Criação de sala ──
+window.openCreateRoom = async () => {
+  const sub = currentMultiSub;
+  const el = document.getElementById("createRoomContent");
+
+  if (sub === "real") {
+    // Pick from recent/upcoming real fixtures
+    el.innerHTML = `<div class="loading-placeholder"><div class="spinner spinner-sm"></div> Carregando jogos...</div>`;
+    document.getElementById("createRoomModal").classList.add("open");
+    try {
+      const league = LEAGUES[currentLeague];
+      const { upcoming, live } = await getAllFixturesForLeague(league);
+      const fixtures = [
+        ...live.map(parseFixture),
+        ...upcoming.map(parseFixture),
+      ].slice(0, 12);
+      if (!fixtures.length) {
+        el.innerHTML = `<div class="empty-state">Nenhum jogo disponível para criar sala real agora.</div>`;
+        return;
+      }
+      el.innerHTML = `
+        <p class="multi-create-hint">Escolha um jogo real para a sala:</p>
+        <div class="multi-fixture-pick" id="multiFixturePick">
+          ${fixtures
+            .map(
+              (f, i) => `
+            <div class="multi-fix-option" id="mfopt${i}" onclick="selectRoomFixture(${i})">
+              <div class="mfo-teams">${f.homeTeam.name} <span>vs</span> ${f.awayTeam.name}</div>
+              <div class="mfo-time">${formatKickoff(f.date)}</div>
+            </div>`,
+            )
+            .join("")}
+        </div>
+        <div id="roomFixtureSelected" style="display:none">
+          <div class="input-group mt-12">
+            <label>Nome da sala</label>
+            <input type="text" id="roomNameInput" placeholder="Ex: Quem vai ganhar hoje?" maxlength="40" />
+          </div>
+          <button class="btn btn-gold btn-full mt-12" onclick="submitCreateRoom('real')">🏟️ CRIAR SALA</button>
+        </div>`;
+      // store fixtures for later
+      window._createRoomFixtures = fixtures;
+    } catch (e) {
+      el.innerHTML = `<div class="empty-state">⚠️ Erro ao carregar jogos.</div>`;
+    }
+  } else {
+    // Fictício — pick two teams
+    el.innerHTML = `
+      <p class="multi-create-hint">Escolha os times para a partida:</p>
+      <div class="multi-team-pick-row">
+        <div class="multi-team-col">
+          <div class="multi-team-label">🏠 Casa</div>
+          <select id="roomHomeTeam" class="input">
+            ${FIC_TEAMS.map((t, i) => `<option value="${i}">${t.emoji} ${t.name}</option>`).join("")}
+          </select>
+        </div>
+        <div class="multi-team-vs">VS</div>
+        <div class="multi-team-col">
+          <div class="multi-team-label">✈️ Fora</div>
+          <select id="roomAwayTeam" class="input">
+            ${FIC_TEAMS.map((t, i) => `<option value="${i}" ${i === 1 ? "selected" : ""}>${t.emoji} ${t.name}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div class="input-group mt-12">
+        <label>Nome da sala</label>
+        <input type="text" id="roomNameInput" placeholder="Ex: Clássico dos Gordos" maxlength="40" />
+      </div>
+      <button class="btn btn-gold btn-full mt-12" onclick="submitCreateRoom('fic')">🏟️ CRIAR SALA</button>`;
+    document.getElementById("createRoomModal").classList.add("open");
+  }
+};
+
+window.selectRoomFixture = (i) => {
+  document
+    .querySelectorAll(".multi-fix-option")
+    .forEach((el, j) => el.classList.toggle("selected", j === i));
+  window._selectedRoomFixtureIdx = i;
+  document.getElementById("roomFixtureSelected").style.display = "block";
+};
+
+window.submitCreateRoom = async (type) => {
+  const mySnap = await getDoc(doc(db, "users", uid));
+  const myUsername = mySnap.data()?.username ?? "Jogador";
+  const roomName = (
+    document.getElementById("roomNameInput")?.value ?? ""
+  ).trim();
+
+  if (!roomName) {
+    showToast("Dê um nome à sala!", "lose");
+    return;
+  }
+
+  if (type === "real") {
+    const idx = window._selectedRoomFixtureIdx;
+    if (idx == null) {
+      showToast("Selecione um jogo!", "lose");
+      return;
+    }
+    const fix = window._createRoomFixtures[idx];
+    await addDoc(collection(db, "multiRooms"), {
+      type: "real",
+      name: roomName,
+      creatorUid: uid,
+      creatorName: myUsername,
+      fixtureId: fix.id,
+      homeTeam: fix.homeTeam.name,
+      awayTeam: fix.awayTeam.name,
+      kickoff: fix.date ?? null,
+      status: "open",
+      bets: {},
+      pot: 0,
+      createdAt: Date.now(),
+    });
+  } else {
+    const homeIdx = parseInt(document.getElementById("roomHomeTeam").value);
+    const awayIdx = parseInt(document.getElementById("roomAwayTeam").value);
+    if (homeIdx === awayIdx) {
+      showToast("Escolha times diferentes!", "lose");
+      return;
+    }
+    const home = FIC_TEAMS[homeIdx],
+      away = FIC_TEAMS[awayIdx];
+    const hStr = home.atk * 0.55 + home.def * 0.45 + formScore(home.form) * 3;
+    const aStr = away.atk * 0.55 + away.def * 0.45 + formScore(away.form) * 3;
+    const tot = hStr + aStr;
+    const mg = 0.9;
+    const rawHP = (hStr / tot) * 1.07,
+      rawAP = (aStr / tot) * 0.93,
+      rawDP = 0.24;
+    const norm = rawHP + rawAP + rawDP;
+    const odds = {
+      home: Math.max(1.05, +(mg / (rawHP / norm)).toFixed(2)),
+      draw: Math.max(1.05, +(mg / (rawDP / norm)).toFixed(2)),
+      away: Math.max(1.05, +(mg / (rawAP / norm)).toFixed(2)),
+    };
+    await addDoc(collection(db, "multiRooms"), {
+      type: "fic",
+      name: roomName,
+      creatorUid: uid,
+      creatorName: myUsername,
+      homeTeam: home.name,
+      homeEmoji: home.emoji,
+      awayTeam: away.name,
+      awayEmoji: away.emoji,
+      homeIdx,
+      awayIdx,
+      odds,
+      status: "open",
+      bets: {},
+      pot: 0,
+      result: null,
+      createdAt: Date.now(),
+    });
+  }
+
+  showToast("🏟️ Sala criada!", "win");
+  closeModal("createRoomModal");
+  loadRooms();
+};
+
+// ── Listar salas ──
+window.loadRooms = async () => {
+  const container = document.getElementById("multiRoomList");
+  container.innerHTML = renderLoading("Carregando salas…");
+  try {
+    const q = query(
+      collection(db, "multiRooms"),
+      where("type", "==", currentMultiSub),
+      orderBy("createdAt", "desc"),
+      limit(30),
+    );
+    const snap = await getDocs(q);
+    const rooms = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    if (!rooms.length) {
+      container.innerHTML = `<div class="empty-state">Nenhuma sala ${currentMultiSub === "real" ? "real" : "fictícia"} aberta.<br>Seja o primeiro a criar uma! 🏟️</div>`;
+      return;
+    }
+    container.innerHTML = rooms.map((r) => renderRoomCard(r)).join("");
+  } catch (e) {
+    console.error(e);
+    container.innerHTML = `<div class="empty-state">⚠️ Erro ao carregar salas.</div>`;
+  }
+};
+
+function renderRoomCard(r) {
+  const betCount = Object.keys(r.bets ?? {}).length;
+  const myBet = (r.bets ?? {})[uid];
+  const isCreator = r.creatorUid === uid;
+  const statusBadge =
+    r.status === "open"
+      ? `<span class="multi-room-badge open">🟢 Aberta</span>`
+      : r.status === "running"
+        ? `<span class="multi-room-badge running">⚽ Ao vivo</span>`
+        : `<span class="multi-room-badge finished">🏁 Encerrada</span>`;
+  const matchLine =
+    r.type === "fic"
+      ? `${r.homeEmoji ?? "⚽"} ${r.homeTeam} <span class="vs-sep">vs</span> ${r.awayEmoji ?? "⚽"} ${r.awayTeam}`
+      : `${r.homeTeam} <span class="vs-sep">vs</span> ${r.awayTeam}`;
+  const potLine =
+    r.pot > 0
+      ? `💰 Pote: <strong>${formatBC(r.pot)} BC</strong>`
+      : `💰 Pote: —`;
+  const myBetLine = myBet
+    ? `<div class="multi-my-bet">✅ Sua aposta: <strong>${myBet.label}</strong> · ${formatBC(myBet.amount)} BC</div>`
+    : "";
+  let resultLine = "";
+  if (r.status === "finished" && r.result) {
+    const outcome = r.result.outcome;
+    const outcomeLabel =
+      outcome === "home"
+        ? r.homeTeam
+        : outcome === "away"
+          ? r.awayTeam
+          : "Empate";
+    const score = r.result.score ? ` (${r.result.score})` : "";
+    resultLine = `<div class="multi-result-line">🏆 Venceu: <strong>${outcomeLabel}</strong>${score}</div>`;
+    if (myBet) {
+      const won = myBet.choice === outcome;
+      resultLine += won
+        ? `<div class="result-box win" style="margin-top:6px;">🏆 Você ganhou! +${formatBC(myBet.payout ?? 0)} BC</div>`
+        : `<div class="result-box lose" style="margin-top:6px;">💔 Você perdeu ${formatBC(myBet.amount)} BC</div>`;
+    }
+  }
+  const canStart =
+    isCreator && r.type === "fic" && r.status === "open" && betCount > 0;
+  const canBet = r.status === "open" && !myBet;
+  return `<div class="multi-room-card" onclick="openRoom('${r.id}')">
+    <div class="multi-room-header">
+      <span class="multi-room-name">${r.name}</span>
+      ${statusBadge}
+    </div>
+    <div class="multi-room-match">${matchLine}</div>
+    <div class="multi-room-meta">
+      <span>👥 ${betCount} aposta${betCount !== 1 ? "s" : ""}</span>
+      <span>${potLine}</span>
+    </div>
+    ${myBetLine}
+    ${resultLine}
+    <div class="multi-room-footer">
+      <span class="multi-room-creator">por ${r.creatorName}</span>
+      ${canBet ? `<span class="multi-room-cta">Apostar →</span>` : ""}
+      ${canStart ? `<span class="multi-room-cta">Iniciar →</span>` : ""}
+    </div>
+  </div>`;
+}
+
+// ── Abrir sala ──
+window.openRoom = async (roomId) => {
+  const roomSnap = await getDoc(doc(db, "multiRooms", roomId));
+  if (!roomSnap.exists()) {
+    showToast("Sala não encontrada.", "lose");
+    return;
+  }
+  const r = { id: roomSnap.id, ...roomSnap.data() };
+  window._currentRoom = r;
+  renderRoomModal(r);
+  document.getElementById("roomModal").classList.add("open");
+};
+
+function renderRoomModal(r) {
+  document.getElementById("roomModalTitle").textContent = `🏟️ ${r.name}`;
+  const bets = r.bets ?? {};
+  const betCount = Object.keys(bets).length;
+  const myBet = bets[uid];
+  const isCreator = r.creatorUid === uid;
+  const pot = r.pot ?? 0;
+
+  // Match header
+  const matchHeader =
+    r.type === "fic"
+      ? `<div class="room-match-box"><span>${r.homeEmoji ?? "⚽"} ${r.homeTeam}</span><span class="room-vs">VS</span><span>${r.awayEmoji ?? "⚽"} ${r.awayTeam}</span></div>`
+      : `<div class="room-match-box"><span>${r.homeTeam}</span><span class="room-vs">VS</span><span>${r.awayTeam}</span></div>`;
+
+  // Odds row
+  const odds = r.odds ?? { home: "?", draw: "?", away: "?" };
+  const oddsRow =
+    r.status === "open" && !myBet
+      ? `
+    <div class="room-odds-title">Faça sua aposta:</div>
+    <div class="odds-row">
+      <button class="odd-btn" onclick="openRoomBet('home',${odds.home})"><div class="odd-label">${r.homeTeam.split(" ")[0]}</div><div class="odd-val">${odds.home}×</div></button>
+      <button class="odd-btn draw" onclick="openRoomBet('draw',${odds.draw})"><div class="odd-label">Empate</div><div class="odd-val">${odds.draw}×</div></button>
+      <button class="odd-btn" onclick="openRoomBet('away',${odds.away})"><div class="odd-label">${r.awayTeam.split(" ")[0]}</div><div class="odd-val">${odds.away}×</div></button>
+    </div>`
+      : "";
+
+  // My bet banner
+  const myBetBanner = myBet
+    ? `<div class="pending-bet-banner">✅ Sua aposta: <strong>${myBet.label}</strong> · ${formatBC(myBet.amount)} BC · ${myBet.odd}×</div>`
+    : "";
+
+  // Result
+  let resultSection = "";
+  if (r.status === "finished" && r.result) {
+    const outcome = r.result.outcome;
+    const outcomeLabel =
+      outcome === "home"
+        ? r.homeTeam
+        : outcome === "away"
+          ? r.awayTeam
+          : "Empate";
+    const score = r.result.score ? ` — ${r.result.score}` : "";
+    resultSection = `<div class="room-result-box"><div class="room-result-label">Resultado Final${score}</div><div class="room-result-winner">🏆 ${outcomeLabel}</div></div>`;
+    if (myBet) {
+      const won = myBet.choice === outcome;
+      resultSection += won
+        ? `<div class="result-box win" style="margin-top:8px;">🏆 Você ganhou +${formatBC(myBet.payout ?? 0)} BC!</div>`
+        : `<div class="result-box lose" style="margin-top:8px;">💔 Você perdeu ${formatBC(myBet.amount)} BC</div>`;
+    }
+  }
+
+  // Running simulation
+  let simSection = "";
+  if (r.status === "running" && r.type === "fic") {
+    simSection = `<div class="room-sim-live" id="roomSimDisplay"><div class="spinner spinner-sm" style="margin:0 auto"></div></div>`;
+  }
+
+  // Creator controls
+  let creatorControls = "";
+  if (isCreator && r.type === "fic" && r.status === "open") {
+    creatorControls =
+      betCount > 0
+        ? `<button class="btn btn-gold btn-full mt-12" onclick="startMultiRoom('${r.id}')">▶ INICIAR SIMULAÇÃO (${betCount} jogadores)</button>`
+        : `<div class="empty-state" style="padding:12px 0;">Aguardando jogadores apostarem…</div>`;
+  }
+
+  // Players list
+  const playerLines = Object.values(bets)
+    .map((b) => {
+      const label =
+        b.choice === "home"
+          ? r.homeTeam
+          : b.choice === "away"
+            ? r.awayTeam
+            : "Empate";
+      return `<div class="room-player-row"><span class="room-player-name">${b.username ?? "Jogador"}</span><span class="room-player-bet">${label} · ${formatBC(b.amount)} BC · ${b.odd}×</span></div>`;
+    })
+    .join("");
+
+  document.getElementById("roomModalContent").innerHTML = `
+    ${matchHeader}
+    <div class="room-pot-row"><span>👥 ${betCount} jogadores</span><span>💰 Pote: ${formatBC(pot)} BC</span></div>
+    ${resultSection}
+    ${simSection}
+    ${myBetBanner}
+    ${oddsRow}
+    ${creatorControls}
+    ${betCount > 0 ? `<div class="room-players-section"><div class="room-players-title">Apostas na sala</div>${playerLines}</div>` : ""}
+  `;
+}
+
+// ── Apostar em sala ──
+window.openRoomBet = (choice, odd) => {
+  const r = window._currentRoom;
+  if (!r) return;
+  const label =
+    choice === "home" ? r.homeTeam : choice === "away" ? r.awayTeam : "Empate";
+  pendingBet = { isMulti: true, roomId: r.id, choice, odd, label };
+  openBetUI(`${r.homeTeam} vs ${r.awayTeam}`, label, odd);
+};
+
+// Override confirmBet to handle multi rooms
+const _origConfirmBet = window.confirmBet;
+window.confirmBet = async () => {
+  if (!pendingBet || betLocked) return;
+  const amount = Math.floor(
+    parseFloat(document.getElementById("betAmount").value),
+  );
+  if (!amount || amount <= 0 || isNaN(amount)) {
+    showToast("Valor inválido", "lose");
+    return;
+  }
+  if (amount > currentBalance) {
+    showToast("Saldo insuficiente!", "lose");
+    return;
+  }
+  betLocked = true;
+  const btn = document.getElementById("confirmBetBtn");
+  btn.disabled = true;
+  btn.textContent = "Processando…";
+  try {
+    if (pendingBet.isMulti) await placeMultiRoomBet(amount);
+    else if (pendingBet.isFic) await placeFicBet(amount);
+    else await placeRealBet(amount);
+  } catch (e) {
+    console.error(e);
+    showToast("Erro ao processar aposta.", "lose");
+  }
+  betLocked = false;
+  btn.disabled = false;
+  btn.textContent = "✅ CONFIRMAR APOSTA";
+  closeModal("betModal");
+};
+
+async function placeMultiRoomBet(amount) {
+  const { roomId, choice, odd, label } = pendingBet;
+  const mySnap = await getDoc(doc(db, "users", uid));
+  const myUsername = mySnap.data()?.username ?? "Jogador";
+
+  try {
+    await runTransaction(db, async (tx) => {
+      const roomRef = doc(db, "multiRooms", roomId);
+      const userRef = doc(db, "users", uid);
+      const roomSnap = await tx.get(roomRef);
+      const userSnap = await tx.get(userRef);
+      if (!roomSnap.exists()) throw new Error("Sala não encontrada");
+      const r = roomSnap.data();
+      if (r.status !== "open") throw new Error("Sala não está aberta");
+      if ((r.bets ?? {})[uid]) throw new Error("Você já apostou nesta sala");
+      const bal = userSnap.data()?.brunobetBalance ?? 0;
+      if (bal < amount) throw new Error("Saldo insuficiente");
+      const newBets = {
+        ...(r.bets ?? {}),
+        [uid]: {
+          uid,
+          username: myUsername,
+          choice,
+          odd,
+          amount,
+          label,
+          payout: 0,
+        },
+      };
+      const newPot = (r.pot ?? 0) + amount;
+      tx.update(roomRef, { bets: newBets, pot: newPot });
+      tx.update(userRef, { brunobetBalance: bal - amount });
+    });
+    currentBalance -= amount;
+    document.getElementById("headerBal").textContent =
+      `🪙 ${formatBC(currentBalance)}`;
+    showToast(`✅ Aposta registrada! ${label} · ${formatBC(amount)} BC`, "win");
+    // refresh room modal
+    const fresh = await getDoc(doc(db, "multiRooms", roomId));
+    window._currentRoom = { id: fresh.id, ...fresh.data() };
+    renderRoomModal(window._currentRoom);
+    loadRooms();
+  } catch (e) {
+    showToast(e.message ?? "Erro ao apostar.", "lose");
+    throw e;
+  }
+}
+
+// ── Iniciar simulação fictícia da sala ──
+window.startMultiRoom = async (roomId) => {
+  const roomRef = doc(db, "multiRooms", roomId);
+  const roomSnap = await getDoc(roomRef);
+  if (!roomSnap.exists()) return;
+  const r = { id: roomSnap.id, ...roomSnap.data() };
+  if (r.creatorUid !== uid) {
+    showToast("Só o criador pode iniciar.", "lose");
+    return;
+  }
+  if (r.status !== "open") return;
+
+  await updateDoc(roomRef, { status: "running" });
+  window._currentRoom = { ...r, status: "running" };
+  renderRoomModal(window._currentRoom);
+
+  // Build a fake ficState match to reuse simulation engine
+  const homeTeam = FIC_TEAMS[r.homeIdx];
+  const awayTeam = FIC_TEAMS[r.awayIdx];
+  const fakeMatch = {
+    home: homeTeam,
+    away: awayTeam,
+    status: "running",
+    minute: 0,
+    homeGoals: 0,
+    awayGoals: 0,
+    events: [],
+    scorers: {
+      home: SCORER_POOL[r.homeIdx % 4],
+      away: SCORER_POOL[r.awayIdx % 4],
+    },
+    odds: r.odds,
+    bet: null,
+    homeProb: 0.45,
+    awayProb: 0.35,
+    drawProb: 0.2,
+  };
+
+  const allEvents = generateMatchScript(fakeMatch);
+  let lastEventIdx = 0;
+  const simDisplay = document.getElementById("roomSimDisplay");
+
+  const ticker = setInterval(async () => {
+    fakeMatch.minute++;
+    if (fakeMatch.minute === 45) {
+      if (simDisplay)
+        simDisplay.innerHTML = `<div class="multi-sim-score">⏸ INTERVALO · ${fakeMatch.homeGoals}-${fakeMatch.awayGoals}</div>`;
+      return;
+    }
+    while (
+      lastEventIdx < allEvents.length &&
+      allEvents[lastEventIdx].minute <= fakeMatch.minute
+    ) {
+      const ev = allEvents[lastEventIdx];
+      fakeMatch.events.push(ev);
+      if (ev.type === "goal") {
+        if (ev.team === "home") fakeMatch.homeGoals++;
+        else fakeMatch.awayGoals++;
+      } else if (ev.type === "owngoal") {
+        if (ev.team === "home") fakeMatch.awayGoals++;
+        else fakeMatch.homeGoals++;
+      }
+      lastEventIdx++;
+    }
+    if (simDisplay) {
+      const lastEv = fakeMatch.events[fakeMatch.events.length - 1];
+      simDisplay.innerHTML = `
+        <div class="multi-sim-score">${fakeMatch.minute}' · ${fakeMatch.homeGoals}-${fakeMatch.awayGoals}</div>
+        ${lastEv ? `<div class="multi-sim-event">${eventIcon(lastEv.type)} ${lastEv.desc}</div>` : ""}
+        <div class="multi-sim-progress"><div style="width:${Math.min(100, (fakeMatch.minute / 90) * 100)}%;height:100%;background:var(--gold);border-radius:4px;transition:width .3s;"></div></div>`;
+    }
+
+    if (fakeMatch.minute >= 90) {
+      clearInterval(ticker);
+      const outcome =
+        fakeMatch.homeGoals > fakeMatch.awayGoals
+          ? "home"
+          : fakeMatch.awayGoals > fakeMatch.homeGoals
+            ? "away"
+            : "draw";
+      const score = `${fakeMatch.homeGoals}-${fakeMatch.awayGoals}`;
+      await resolveMultiRoom(roomId, outcome, score, r);
+    }
+  }, 180);
+};
+
+// ── Resolver sala (pagar vencedores) ──
+async function resolveMultiRoom(roomId, outcome, score, r) {
+  const roomRef = doc(db, "multiRooms", roomId);
+  const bets = r.bets ?? {};
+  const winners = Object.entries(bets).filter(([, b]) => b.choice === outcome);
+  const totalPot = r.pot ?? 0;
+
+  // Total staked by winners (to distribute proportionally)
+  const winnerStakeTotal = winners.reduce((s, [, b]) => s + b.amount, 0);
+
+  // Update each winner's balance and payout
+  const updatedBets = { ...bets };
+  for (const [wUid, b] of winners) {
+    // Payout = their proportion of total pot × odds × stake / winnerStake
+    const payout =
+      winnerStakeTotal > 0
+        ? Math.floor((b.amount / winnerStakeTotal) * totalPot * b.odd)
+        : 0;
+    updatedBets[wUid] = { ...b, payout };
+    try {
+      const userRef = doc(db, "users", wUid);
+      await runTransaction(db, async (tx) => {
+        const uSnap = await tx.get(userRef);
+        const bal = uSnap.data()?.brunobetBalance ?? 0;
+        tx.update(userRef, { brunobetBalance: bal + payout });
+      });
+    } catch (e) {
+      console.warn("Payout error for", wUid, e);
+    }
+  }
+
+  await updateDoc(roomRef, {
+    status: "finished",
+    result: { outcome, score },
+    bets: updatedBets,
+  });
+
+  // Refresh UI for current user
+  const isWinner = bets[uid]?.choice === outcome;
+  const myPayout = updatedBets[uid]?.payout ?? 0;
+  if (isWinner) {
+    currentBalance += myPayout;
+    document.getElementById("headerBal").textContent =
+      `🪙 ${formatBC(currentBalance)}`;
+    showToast(
+      `🏆 Sala encerrada! Você ganhou +${formatBC(myPayout)} BC!`,
+      "win",
+    );
+  } else if (bets[uid]) {
+    showToast(
+      `💔 Sala encerrada. Você perdeu ${formatBC(bets[uid].amount)} BC.`,
+      "lose",
+    );
+  }
+
+  const fresh = await getDoc(doc(db, "multiRooms", roomId));
+  window._currentRoom = { id: fresh.id, ...fresh.data() };
+  renderRoomModal(window._currentRoom);
+  loadRooms();
 }
 
 // Init

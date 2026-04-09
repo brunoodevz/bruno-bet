@@ -29,7 +29,7 @@
     <!-- Games Grid -->
     <div class="section-title">Escolha seu jogo</div>
     <div class="games-grid">
-        <div class="game-card game-slots" onclick="openGame('slots')">
+        <div class="game-card game-slots" onclick="location.href='fortune-geovan.html'">
             <span class="game-badge hot">HOT</span>
             <div class="game-icon">🎰</div>
             <div class="game-name">Fortune Geovan</div>
@@ -52,7 +52,6 @@
             <div class="game-desc">Cara ou coroa · 2x</div>
         </div>
         <div class="game-card game-dice" onclick="openGame('dice')">
-            <span class="game-badge new">NOVO</span>
             <div class="game-icon">🎲</div>
             <div class="game-name">Dice</div>
             <div class="game-desc">Acerte o número · até 6x</div>
@@ -62,47 +61,17 @@
             <div class="game-name">Mines</div>
             <div class="game-desc">Evite as minas!</div>
         </div>
-    </div>
-
-    <!-- ================== SLOTS MODAL ================== -->
-    <div class="modal" id="slotsModal">
-        <div class="modal-box">
-            <div class="modal-handle"></div>
-            <button class="modal-close" onclick="closeModal('slotsModal')">✕</button>
-            <div class="modal-title">🎰 Fortune Geovan</div>
-
-            <!-- Banca -->
-            <div class="bankroll-panel">
-                <div class="bankroll-panel-title">🏦 Banca do jogo</div>
-                <div class="bankroll-row">
-                    <input type="number" id="slotsBankrollInput" class="input" value="500" min="1"
-                        placeholder="Banca (BC)" />
-                    <button class="btn btn-gold" id="slotsBankrollBtn" onclick="confirmBankroll('slots')">✅ Alocar
-                        Banca</button>
-                </div>
-                <div class="bankroll-display" id="slotsBankrollDisplay">
-                    <span style="color:var(--text-muted)">💰 Banca: — <span style="opacity:.6">(defina
-                            acima)</span></span>
-                </div>
-            </div>
-
-            <div class="slots-display" id="slotsDisplay">
-                <div class="slot-reel" id="reel0">🍋</div>
-                <div class="slot-reel" id="reel1">🍊</div>
-                <div class="slot-reel" id="reel2">🍇</div>
-            </div>
-            <div class="slots-result" id="slotsResult">Boa sorte! 🍀</div>
-            <div class="input-group mt-12">
-                <label>Aposta por rodada (BC)</label>
-                <input type="number" id="slotsBet" class="game-bet-input" value="50" min="1" disabled />
-            </div>
-            <div class="bet-row">
-                <span class="bet-preset" onclick="document.getElementById('slotsBet').value=10">10</span>
-                <span class="bet-preset" onclick="document.getElementById('slotsBet').value=50">50</span>
-                <span class="bet-preset" onclick="document.getElementById('slotsBet').value=100">100</span>
-                <span class="bet-preset" onclick="document.getElementById('slotsBet').value=500">500</span>
-            </div>
-            <button class="btn btn-gold btn-full" id="spinBtn" onclick="spinSlots()">🎰 GIRAR</button>
+        <div class="game-card game-double" onclick="openGame('double')">
+            <span class="game-badge new">NOVO</span>
+            <div class="game-icon">🎯</div>
+            <div class="game-name">Double</div>
+            <div class="game-desc">Vermelho · Preto · Verde 14x</div>
+        </div>
+        <div class="game-card game-blackjack" onclick="openGame('blackjack')">
+            <span class="game-badge hot">HOT</span>
+            <div class="game-icon">🃏</div>
+            <div class="game-name">Blackjack</div>
+            <div class="game-desc">21 contra o dealer · até 2.5x</div>
         </div>
     </div>
 
@@ -291,6 +260,152 @@
         <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
         <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
     </nav>
+
+
+    <!-- ================== DOUBLE MODAL ================== -->
+    <div class="modal" id="doubleModal">
+        <div class="modal-box">
+            <div class="modal-handle"></div>
+            <button class="modal-close" onclick="closeModal('doubleModal')">✕</button>
+            <div class="modal-title-row">
+                <div class="modal-title">🎯 Double</div>
+                <button class="how-to-btn" onclick="toggleHowTo('doubleHow')">❓ Como jogar</button>
+            </div>
+            <div class="how-to-box" id="doubleHow" style="display:none">
+                <div class="how-to-title">🎯 Como funciona o Double</div>
+                <div class="how-to-item">🔴 <strong>Vermelho</strong> — 7 em 15 chances. Paga <strong>2x</strong> a
+                    aposta.</div>
+                <div class="how-to-item">⚫ <strong>Preto</strong> — 7 em 15 chances. Paga <strong>2x</strong> a aposta.
+                </div>
+                <div class="how-to-item">🟢 <strong>Verde</strong> — 1 em 15 chances. Paga <strong>14x</strong> a
+                    aposta!</div>
+                <div class="how-to-sep"></div>
+                <div class="how-to-item">1. Aloque uma banca (deduzida do saldo).</div>
+                <div class="how-to-item">2. Escolha a cor, defina o valor da aposta e clique em GIRAR.</div>
+                <div class="how-to-item">3. Se acertar, o <strong>lucro vai para a banca</strong>. Se errar, a aposta
+                    sai da banca.</div>
+                <div class="how-to-item">4. Retire a banca a qualquer momento entre rodadas.</div>
+            </div>
+            <div class="bankroll-panel">
+                <div class="bankroll-panel-title">🏦 Banca do jogo</div>
+                <div class="bankroll-row">
+                    <input type="number" id="doubleBankrollInput" class="input" value="500" min="1"
+                        placeholder="Banca (BC)" />
+                    <button class="btn btn-gold" id="doubleBankrollBtn" onclick="confirmBankroll('double')">✅ Alocar
+                        Banca</button>
+                </div>
+                <div class="bankroll-display" id="doubleBankrollDisplay">
+                    <span style="color:var(--text-muted)">💰 Banca: — <span style="opacity:.6">(defina
+                            acima)</span></span>
+                </div>
+                <button class="btn btn-danger btn-sm mt-8" id="doubleWithdrawBtn"
+                    onclick="withdrawGameBankroll('double')" style="display:none;width:100%">💸 Retirar Banca</button>
+            </div>
+            <div class="double-wheel-wrap">
+                <canvas id="doubleCanvas" width="300" height="300"></canvas>
+                <div class="double-needle">▼</div>
+                <div id="doubleSpinResult" class="double-spin-result"></div>
+            </div>
+            <div class="double-choices">
+                <button class="double-choice red" id="dblChoiceRed" onclick="setDoubleChoice('red')">
+                    🔴 Vermelho<br><span class="double-odd">2x</span>
+                </button>
+                <button class="double-choice black" id="dblChoiceBlack" onclick="setDoubleChoice('black')">
+                    ⚫ Preto<br><span class="double-odd">2x</span>
+                </button>
+                <button class="double-choice green" id="dblChoiceGreen" onclick="setDoubleChoice('green')">
+                    🟢 Verde<br><span class="double-odd">14x</span>
+                </button>
+            </div>
+            <div class="input-group mt-12">
+                <label>Aposta (BC)</label>
+                <input type="number" id="doubleBet" class="game-bet-input" value="50" min="1" disabled />
+            </div>
+            <div class="bet-row">
+                <span class="bet-preset" onclick="document.getElementById('doubleBet').value=10">10</span>
+                <span class="bet-preset" onclick="document.getElementById('doubleBet').value=50">50</span>
+                <span class="bet-preset" onclick="document.getElementById('doubleBet').value=100">100</span>
+                <span class="bet-preset" onclick="document.getElementById('doubleBet').value=500">500</span>
+            </div>
+            <div id="doubleResult" class="result-box">Escolha uma cor e gire!</div>
+            <button class="btn btn-gold btn-full mt-12" id="doubleBtn" onclick="spinDouble()">🎯 GIRAR</button>
+        </div>
+    </div>
+
+    <!-- ================== BLACKJACK MODAL ================== -->
+    <div class="modal" id="blackjackModal">
+        <div class="modal-box">
+            <div class="modal-handle"></div>
+            <button class="modal-close" onclick="closeModal('blackjackModal')">✕</button>
+            <div class="modal-title-row">
+                <div class="modal-title">🃏 Blackjack</div>
+                <button class="how-to-btn" onclick="toggleHowTo('bjHow')">❓ Como jogar</button>
+            </div>
+            <div class="how-to-box" id="bjHow" style="display:none">
+                <div class="how-to-title">🃏 Como funciona o Blackjack</div>
+                <div class="how-to-item">🎯 <strong>Objetivo:</strong> chegar mais perto de 21 que o dealer sem passar.
+                </div>
+                <div class="how-to-item">🃏 <strong>Cartas:</strong> A = 1 ou 11 · J/Q/K = 10 · demais = valor da carta.
+                </div>
+                <div class="how-to-sep"></div>
+                <div class="how-to-item">➕ <strong>HIT</strong> — pede mais uma carta.</div>
+                <div class="how-to-item">✋ <strong>STAND</strong> — fica com as cartas atuais. O dealer joga.</div>
+                <div class="how-to-sep"></div>
+                <div class="how-to-item">🏆 <strong>Vitória normal</strong> — paga <strong>2x</strong> (lucro = aposta).
+                </div>
+                <div class="how-to-item">🃏 <strong>Blackjack</strong> (A + 10/J/Q/K na 1ª mão) — paga
+                    <strong>2.5x</strong>!</div>
+                <div class="how-to-item">🤝 <strong>Empate</strong> — aposta devolvida.</div>
+                <div class="how-to-item">💥 <strong>Bust</strong> — passou de 21, perde a aposta.</div>
+                <div class="how-to-sep"></div>
+                <div class="how-to-item">🤖 O <strong>dealer</strong> para em 17+. Em soft 17 pode arriscar mais uma
+                    carta.</div>
+            </div>
+            <div class="bankroll-panel">
+                <div class="bankroll-panel-title">🏦 Banca do jogo</div>
+                <div class="bankroll-row">
+                    <input type="number" id="blackjackBankrollInput" class="input" value="500" min="1"
+                        placeholder="Banca (BC)" />
+                    <button class="btn btn-gold" id="blackjackBankrollBtn" onclick="confirmBankroll('blackjack')">✅
+                        Alocar Banca</button>
+                </div>
+                <div class="bankroll-display" id="blackjackBankrollDisplay">
+                    <span style="color:var(--text-muted)">💰 Banca: — <span style="opacity:.6">(defina
+                            acima)</span></span>
+                </div>
+                <button class="btn btn-danger btn-sm mt-8" id="blackjackWithdrawBtn"
+                    onclick="withdrawGameBankroll('blackjack')" style="display:none;width:100%">💸 Retirar
+                    Banca</button>
+            </div>
+            <div class="bj-table">
+                <div class="bj-side">
+                    <div class="bj-label">🤖 Dealer <span id="bjDealerScore" class="bj-score"></span></div>
+                    <div class="bj-hand" id="bjDealerHand"></div>
+                </div>
+                <div class="bj-divider"></div>
+                <div class="bj-side">
+                    <div class="bj-label">Você <span id="bjPlayerScore" class="bj-score"></span></div>
+                    <div class="bj-hand" id="bjPlayerHand"></div>
+                </div>
+            </div>
+            <div id="bjResult" class="result-box">Aposte e inicie a rodada!</div>
+            <div class="input-group mt-12">
+                <label>Aposta (BC)</label>
+                <input type="number" id="blackjackBet" class="game-bet-input" value="50" min="1" disabled />
+            </div>
+            <div class="bet-row">
+                <span class="bet-preset" onclick="document.getElementById('blackjackBet').value=10">10</span>
+                <span class="bet-preset" onclick="document.getElementById('blackjackBet').value=50">50</span>
+                <span class="bet-preset" onclick="document.getElementById('blackjackBet').value=100">100</span>
+                <span class="bet-preset" onclick="document.getElementById('blackjackBet').value=500">500</span>
+            </div>
+            <div class="bj-actions">
+                <button class="btn btn-gold btn-full" id="bjDealBtn" onclick="bjDeal()">🃏 DEAL</button>
+                <button class="btn btn-neon" id="bjHitBtn" onclick="bjHit()" disabled>➕ HIT</button>
+                <button class="btn btn-outline" id="bjStandBtn" onclick="bjStand()" disabled>✋ STAND</button>
+            </div>
+        </div>
+    </div>
 
     <div class="toast" id="toast"></div>
     <script type="module" src="js/games.js"></script>

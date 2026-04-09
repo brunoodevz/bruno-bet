@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BrunoBet — 🏆 Ranking</title>
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <style>
+        body {
+            background: #04060f;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 70% 40% at 50% 0%, rgba(245, 200, 66, 0.1) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 80%, rgba(123, 47, 247, 0.07) 0%, transparent 60%);
+            z-index: 0;
+        }
+
+        /* ── HEADER ── */
+        .page-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            height: 60px;
+            background: rgba(4, 6, 15, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(245, 200, 66, 0.15);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text);
+            text-decoration: none;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .page-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            letter-spacing: 0.08em;
+            color: var(--gold);
+            text-shadow: 0 0 20px rgba(245, 200, 66, 0.5);
+        }
+
+        .balance-chip {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gold);
+            background: rgba(245, 200, 66, 0.1);
+            border: 1px solid rgba(245, 200, 66, 0.3);
+            border-radius: 20px;
+            padding: 6px 14px;
+        }
+
+        /* ── CONTENT ── */
+        .content {
+            position: relative;
+            z-index: 1;
+            padding: 20px 16px;
+            max-width: 480px;
+            margin: 0 auto;
+            padding-bottom: calc(68px + 24px);
+        }
+
+        /* ── PÓDIO TOP 3 ── */
+        .podium {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        .podium-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            max-width: 120px;
+        }
+
+        .podium-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            border: 3px solid transparent;
+            flex-shrink: 0;
+        }
+
+        .podium-item.first .podium-avatar {
+            width: 64px;
+            height: 64px;
+            font-size: 26px;
+            border-color: #f5c842;
+            background: rgba(245, 200, 66, 0.15);
+            box-shadow: 0 0 20px rgba(245, 200, 66, 0.35);
+        }
+
+        .podium-item.second .podium-avatar {
+            border-color: #aab4c0;
+            background: rgba(170, 180, 192, 0.1);
+        }
+
+        .podium-item.third .podium-avatar {
+            border-color: #cd7f32;
+            background: rgba(205, 127, 50, 0.1);
+        }
+
+        .podium-name {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--text);
+            text-align: center;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .podium-balance {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            color: var(--gold);
+            text-align: center;
+        }
+
+        .podium-block {
+            width: 100%;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 0.05em;
+        }
+
+        .podium-item.first .podium-block {
+            height: 72px;
+            background: linear-gradient(160deg, rgba(245, 200, 66, 0.25), rgba(245, 200, 66, 0.08));
+            border: 1px solid rgba(245, 200, 66, 0.35);
+            color: #f5c842;
+        }
+
+        .podium-item.second .podium-block {
+            height: 52px;
+            background: rgba(170, 180, 192, 0.08);
+            border: 1px solid rgba(170, 180, 192, 0.2);
+            color: #aab4c0;
+        }
+
+        .podium-item.third .podium-block {
+            height: 40px;
+            background: rgba(205, 127, 50, 0.08);
+            border: 1px solid rgba(205, 127, 50, 0.2);
+            color: #cd7f32;
+        }
+
+        /* ── LISTA ── */
+        .rank-section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: var(--text2);
+            margin-bottom: 10px;
+        }
+
+        .rank-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rank-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 14px;
+            padding: 12px 14px;
+            transition: border-color 0.2s;
+        }
+
+        .rank-item.is-me {
+            border-color: rgba(245, 200, 66, 0.35);
+            background: rgba(245, 200, 66, 0.05);
+        }
+
+        .rank-pos {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text2);
+            width: 26px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .rank-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .rank-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .rank-username {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .rank-username .you-badge {
+            font-size: 10px;
+            background: rgba(245, 200, 66, 0.2);
+            color: var(--gold);
+            border-radius: 6px;
+            padding: 1px 6px;
+            margin-left: 6px;
+            font-family: 'Orbitron', sans-serif;
+            vertical-align: middle;
+        }
+
+        .rank-level {
+            font-size: 11px;
+            color: var(--text2);
+            font-family: 'Rajdhani', sans-serif;
+            margin-top: 1px;
+        }
+
+        .rank-balance {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gold);
+            flex-shrink: 0;
+            text-align: right;
+        }
+
+        .rank-balance span {
+            display: block;
+            font-size: 10px;
+            color: var(--text2);
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        /* ── EMPTY / LOADING ── */
+        .rank-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text2);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+        }
+
+        .rank-empty .emoji {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        /* ── ME CARD ── */
+        .my-rank-card {
+            background: rgba(245, 200, 66, 0.07);
+            border: 1px solid rgba(245, 200, 66, 0.25);
+            border-radius: 16px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .my-rank-card .my-pos {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 32px;
+            color: var(--gold);
+            line-height: 1;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .my-rank-card .my-info {
+            flex: 1;
+        }
+
+        .my-rank-card .my-label {
+            font-size: 11px;
+            color: var(--text2);
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .my-rank-card .my-name {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .my-rank-card .my-bal {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loading-overlay" id="loader">
+        <div class="logo-icon-load"><img src="img/favicon-brunobet.png" alt="BrunoBet logo"></div>
+        <div class="loading-logo">BrunoBet</div>
+        <div class="spinner"></div>
+    </div>
+
+    <div class="page-header">
+        <div class="header-left">
+            <a href="dashboard.html" class="back-btn">←</a>
+            <div class="page-title">🏆 Ranking</div>
+        </div>
+        <div class="balance-chip" id="headerBal">🪙 —</div>
+    </div>
+
+    <div class="content">
+
+        <!-- Minha posição -->
+        <div class="my-rank-card" id="myRankCard" style="display:none">
+            <div class="my-pos" id="myPos">—</div>
+            <div class="my-info">
+                <div class="my-label">Sua posição</div>
+                <div class="my-name" id="myName">—</div>
+            </div>
+            <div class="my-bal" id="myBal">— BC</div>
+        </div>
+
+        <!-- Pódio top 3 -->
+        <div class="podium" id="podium" style="display:none"></div>
+
+        <!-- Lista 4º em diante -->
+        <div class="rank-section-title" id="rankListTitle" style="display:none">Todos os jogadores</div>
+        <div class="rank-list" id="rankList">
+            <div class="rank-empty">
+                <div class="spinner" style="margin:0 auto 12px"></div>
+                Carregando ranking...
+            </div>
+        </div>
+
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
+        <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
+        <a href="games.html" class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>
+        <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
+        <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script type="module">
+        import {
+            guardPage,
+            formatBC,
+            getLevel,
+            db,
+            collection,
+            query,
+            getDocs,
+            orderBy,
+            limit,
+            doc,
+            getDoc,
+        } from "./js/main.js";
+
+        const { user } = await guardPage();
+        const uid = user.uid;
+
+        // ── Carrega saldo próprio ──
+        const mySnap = await getDoc(doc(db, "users", uid));
+        const myData = mySnap.data() || {};
+        const myBalance = myData.brunobetBalance ?? 0;
+        document.getElementById("headerBal").textContent = `🪙 ${formatBC(myBalance)}`;
+
+        // ── Busca todos os usuários ──
+        const snap = await getDocs(query(collection(db, "users"), limit(200)));
+        const all = snap.docs
+            .map(d => ({ uid: d.id, ...d.data() }))
+            .filter(u => (u.brunobetBalance ?? 0) >= 1)          // só quem tem ≥ 1 BC
+            .sort((a, b) => (b.brunobetBalance ?? 0) - (a.brunobetBalance ?? 0));
+
+        if (all.length === 0) {
+            document.getElementById("rankList").innerHTML = `
+                <div class="rank-empty">
+                    <div class="emoji">😶</div>
+                    Nenhum jogador com saldo ainda.
+                </div>`;
+            document.getElementById("loader").classList.add("hidden");
+            return;
+        }
+
+        // ── Minha posição ──
+        const myRankIdx = all.findIndex(u => u.uid === uid);
+        if (myRankIdx !== -1) {
+            const me = all[myRankIdx];
+            document.getElementById("myRankCard").style.display = "flex";
+            document.getElementById("myPos").textContent = `#${myRankIdx + 1}`;
+            document.getElementById("myName").textContent = me.username || "Você";
+            document.getElementById("myBal").textContent = `🪙 ${formatBC(me.brunobetBalance ?? 0)} BC`;
+        }
+
+        // ── Helpers ──
+        function avatarLetter(u) {
+            const name = u.username || "?";
+            return name.charAt(0).toUpperCase();
+        }
+
+        function levelLabel(u) {
+            const xp = u.xp ?? 0;
+            const lvl = getLevel(xp);
+            return `${lvl.icon} ${lvl.name}`;
+        }
+
+        // ── Pódio top 3 ──
+        const top3 = all.slice(0, 3);
+        if (top3.length > 0) {
+            document.getElementById("podium").style.display = "flex";
+
+            // Ordem visual: 2º | 1º | 3º
+            const order = [
+                { data: top3[1], cls: "second", medal: "🥈", rank: 2 },
+                { data: top3[0], cls: "first", medal: "🥇", rank: 1 },
+                { data: top3[2], cls: "third", medal: "🥉", rank: 3 },
+            ].filter(p => p.data);
+
+            document.getElementById("podium").innerHTML = order.map(p => {
+                const u = p.data;
+                const isMe = u.uid === uid;
+                return `
+                <div class="podium-item ${p.cls}">
+                    <div class="podium-avatar" style="${isMe ? 'border-color:var(--gold)' : ''}">
+                        ${avatarLetter(u)}
+                    </div>
+                    <div class="podium-name">${u.username || "Jogador"}${isMe ? ' 👈' : ''}</div>
+                    <div class="podium-balance">🪙 ${formatBC(u.brunobetBalance ?? 0)}</div>
+                    <div class="podium-block">${p.medal}</div>
+                </div>`;
+            }).join("");
+        }
+
+        // ── Lista 4º em diante ──
+        const rest = all.slice(3);
+        if (rest.length > 0) {
+            document.getElementById("rankListTitle").style.display = "block";
+        }
+
+        document.getElementById("rankList").innerHTML = rest.length === 0 ? "" : rest.map((u, i) => {
+            const pos = i + 4;
+            const isMe = u.uid === uid;
+            return `
+            <div class="rank-item${isMe ? ' is-me' : ''}">
+                <div class="rank-pos">${pos}</div>
+                <div class="rank-avatar">${avatarLetter(u)}</div>
+                <div class="rank-info">
+                    <div class="rank-username">
+                        ${u.username || "Jogador"}
+                        ${isMe ? '<span class="you-badge">VOCÊ</span>' : ''}
+                    </div>
+                    <div class="rank-level">${levelLabel(u)}</div>
+                </div>
+                <div class="rank-balance">
+                    ${formatBC(u.brunobetBalance ?? 0)}
+                    <span>BC</span>
+                </div>
+            </div>`;
+        }).join("");
+
+        document.getElementById("loader").classList.add("hidden");
+    </script>
+    <script type="module" src="js/bloqueio-firebase.js"></script>
+</body>
+
+</html>

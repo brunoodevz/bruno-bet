@@ -630,3 +630,350 @@ body::before {
 .fic-match:has(.live-badge) {
   border-color: rgba(0, 230, 118, 0.3);
 }
+
+/* ============================================================
+   👥 MULTIPLAYER
+   ============================================================ */
+
+/* Sub-tabs */
+.multi-subtabs {
+  display: flex;
+  gap: 6px;
+  padding: 0 16px;
+  margin-bottom: 12px;
+}
+.multi-subtab {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border2);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: "Rajdhani", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.multi-subtab.active {
+  background: rgba(245, 200, 66, 0.12);
+  border-color: rgba(245, 200, 66, 0.4);
+  color: var(--gold);
+}
+
+/* Create bar */
+.multi-create-bar {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 14px;
+}
+.multi-create-bar .btn {
+  flex: 1;
+  padding: 11px 14px;
+  font-size: 14px;
+}
+
+/* Room card */
+.multi-room-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin: 0 16px 10px;
+  cursor: pointer;
+  transition:
+    border-color 0.18s,
+    transform 0.15s;
+}
+.multi-room-card:active {
+  transform: scale(0.98);
+}
+.multi-room-card:hover {
+  border-color: var(--border2);
+}
+
+.multi-room-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.multi-room-name {
+  font-family: "Rajdhani", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.multi-room-badge {
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 2px 8px;
+  letter-spacing: 0.05em;
+  font-family: "Orbitron", sans-serif;
+}
+.multi-room-badge.open {
+  background: rgba(0, 230, 118, 0.12);
+  color: var(--green);
+  border: 1px solid rgba(0, 230, 118, 0.3);
+}
+.multi-room-badge.running {
+  background: rgba(255, 59, 92, 0.12);
+  color: var(--red);
+  border: 1px solid rgba(255, 59, 92, 0.3);
+}
+.multi-room-badge.finished {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+.multi-room-match {
+  font-family: "Rajdhani", sans-serif;
+  font-size: 14px;
+  color: var(--text2);
+  margin-bottom: 8px;
+}
+.vs-sep {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0 4px;
+}
+.multi-room-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--muted);
+  font-family: "Rajdhani", sans-serif;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.multi-room-meta strong {
+  color: var(--gold);
+}
+.multi-my-bet {
+  font-size: 12px;
+  color: var(--green);
+  font-family: "Rajdhani", sans-serif;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.multi-result-line {
+  font-size: 12px;
+  color: var(--text2);
+  font-family: "Rajdhani", sans-serif;
+  margin-bottom: 4px;
+}
+.multi-room-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  font-family: "Rajdhani", sans-serif;
+}
+.multi-room-creator {
+  opacity: 0.7;
+}
+.multi-room-cta {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+/* Create room modal */
+.multi-create-hint {
+  font-size: 13px;
+  color: var(--text2);
+  font-family: "Rajdhani", sans-serif;
+  margin-bottom: 10px;
+}
+.multi-fixture-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+.multi-fix-option {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.multi-fix-option:hover,
+.multi-fix-option.selected {
+  border-color: var(--gold);
+  background: rgba(245, 200, 66, 0.06);
+}
+.mfo-teams {
+  font-family: "Rajdhani", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.mfo-teams span {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 0 4px;
+}
+.mfo-time {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-family: "Rajdhani", sans-serif;
+}
+
+/* Team picker */
+.multi-team-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.multi-team-col {
+  flex: 1;
+}
+.multi-team-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 6px;
+  font-family: "Orbitron", sans-serif;
+}
+.multi-team-vs {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 22px;
+  color: var(--muted);
+  flex-shrink: 0;
+  padding-top: 18px;
+}
+
+/* Room modal */
+.room-match-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  font-family: "Rajdhani", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.room-vs {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 18px;
+  color: var(--muted);
+}
+.room-pot-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-family: "Rajdhani", sans-serif;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.room-pot-row strong {
+  color: var(--gold);
+}
+.room-odds-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  font-family: "Orbitron", sans-serif;
+  margin-bottom: 8px;
+}
+.room-result-box {
+  background: rgba(245, 200, 66, 0.07);
+  border: 1px solid rgba(245, 200, 66, 0.2);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+.room-result-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  font-family: "Orbitron", sans-serif;
+  margin-bottom: 4px;
+}
+.room-result-winner {
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 22px;
+  color: var(--gold);
+}
+.room-players-section {
+  margin-top: 14px;
+}
+.room-players-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  font-family: "Orbitron", sans-serif;
+  margin-bottom: 8px;
+}
+.room-player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-radius: 10px;
+  margin-bottom: 5px;
+}
+.room-player-name {
+  font-family: "Rajdhani", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.room-player-bet {
+  font-size: 12px;
+  color: var(--gold);
+  font-family: "Rajdhani", sans-serif;
+  font-weight: 600;
+}
+
+/* Live sim */
+.room-sim-live {
+  background: rgba(255, 59, 92, 0.06);
+  border: 1px solid rgba(255, 59, 92, 0.2);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+.multi-sim-score {
+  font-family: "Orbitron", sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.multi-sim-event {
+  font-size: 13px;
+  color: var(--text2);
+  font-family: "Rajdhani", sans-serif;
+  margin-bottom: 8px;
+}
+.multi-sim-progress {
+  height: 4px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
