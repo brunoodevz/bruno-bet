@@ -15,142 +15,125 @@ const { user } = await guardPage();
 const uid = user.uid;
 let currentBalance = 0;
 
-async function refreshBal() {
-  const snap = await getDoc(doc(db, "users", uid));
-  currentBalance = snap.data()?.brunobetBalance ?? 0;
-  document.getElementById("headerBal").textContent =
-    `🪙 ${formatBC(currentBalance)}`;
-  updateGlobalBankDisplay();
-}
-
-await refreshBal();
-document.getElementById("loader").style.display = "none";
-
-// ============================================================
-// SISTEMA DE BANCA GERAL (compartilhada entre todos os jogos)
-// - Ao alocar: deduz do saldo, salva em Firestore (gameBanks/{uid})
-// - Banca pode ser retirada entre rodadas (não durante jogo ativo)
-// - GANHOS e PERDAS afetam apenas a banca geral
-// ============================================================
-
+// ── Banca global — declarada aqui para evitar ReferenceError em refreshBal ──
+const GLOBAL_BANK_KEY = "globalGames";
 const BANK_DOC = () => doc(db, "gameBanks", uid);
 let globalBank = null; // { allocated, remaining }
 
-async function loadBankFromFirestore() {
+async function refreshBal() {
+  try {
+    const snap = await getDoc(doc(db, "users", uid));
+    currentBalance = snap.data()?.brunobetBalance ?? 0;
+    const headerBal = document.getElementById("headerBal");
+    if (headerBal) headerBal.textContent = `🪙 ${formatBC(currentBalance)}`;
+    updateGlobalBankDisplay();
+  } catch (e) {
+    console.error("[games.js] Erro ao carregar saldo:", e);
+  }
+}
+
+try {
+  await refreshBal();
+} catch (e) {
+  console.error("[games.js] refreshBal falhou:", e);
+}
+const loaderEl = document.getElementById("loader");
+if (loaderEl) loaderEl.style.display = "none";
+
+// ============================================================
+// BANCA GLOBAL DOS GAMES
+// - Uma única banca compartilhada por todos os jogos
+// - Ao alocar: deduz do brunobetBalance
+// - Ganhos somam à banca; Perdas saem da banca
+// - Usuário pode retirar a banca entre rodadas
+// ============================================================
+
+async function loadGlobalBank() {
   try {
     const snap = await getDoc(BANK_DOC());
     if (snap.exists()) {
       const data = snap.data();
-      if (data.global && data.global.remaining > 0) {
-        globalBank = { ...data.global };
+      if (data[GLOBAL_BANK_KEY] && data[GLOBAL_BANK_KEY].remaining > 0) {
+        globalBank = { ...data[GLOBAL_BANK_KEY] };
       }
     }
   } catch (e) {
-    console.warn("Erro ao carregar banca:", e);
+    console.warn("Erro ao carregar banca global:", e);
   }
 }
 
-async function saveBankToFirestore() {
-  const payload = {
-    global: globalBank
+async function saveGlobalBank() {
+  try {
+    const payload = {};
+    payload[GLOBAL_BANK_KEY] = globalBank
       ? {
           allocated: globalBank.allocated,
           remaining: globalBank.remaining,
           updatedAt: Date.now(),
         }
-      : null,
-  };
-  try {
+      : null;
     await setDoc(BANK_DOC(), payload, { merge: true });
   } catch (e) {
-    console.warn("Erro ao salvar banca:", e);
+    console.warn("Erro ao salvar banca global:", e);
   }
 }
 
-await loadBankFromFirestore();
-
-function updateGlobalBankDisplay() {
-  const el = document.getElementById("globalBankDisplay");
-  if (!el) return;
-  const allocBtn = document.getElementById("globalBankBtn");
-  const inp = document.getElementById("globalBankInput");
-  const withdrawBtn = document.getElementById("globalWithdrawBtn");
-
-  if (globalBank) {
-    const pct = globalBank.remaining / globalBank.allocated;
-    const color =
-      pct < 0.3 ? "var(--red)" : pct < 0.6 ? "var(--gold)" : "var(--green)";
-    el.innerHTML = `<span style="color:${color}">💰 Banca: <strong>${formatBC(globalBank.remaining)}</strong> <span class="bank-alloc">/ ${formatBC(globalBank.allocated)} BC alocados</span></span>`;
-    if (allocBtn) {
-      allocBtn.textContent = "🔒 Banca Ativa";
-      allocBtn.disabled = true;
-      allocBtn.style.opacity = "0.5";
-    }
-    if (inp) inp.disabled = true;
-    if (withdrawBtn) withdrawBtn.style.display = "block";
-  } else {
-    el.innerHTML = `<span style="color:var(--text2)">💰 Banca: — <span style="opacity:.6">(sem banca ativa)</span></span>`;
-    if (allocBtn) {
-      allocBtn.textContent = "✅ Alocar Banca";
-      allocBtn.disabled = false;
-      allocBtn.style.opacity = "1";
-    }
-    if (inp) inp.disabled = false;
-    if (withdrawBtn) withdrawBtn.style.display = "none";
-  }
+try {
+  await loadGlobalBank();
+} catch (e) {
+  console.error("[games.js] loadGlobalBank falhou:", e);
 }
 
-function updateModalBankDisplay() {
-  const games = ["horse", "coin", "dice", "mines", "double", "blackjack"];
-  games.forEach((game) => {
-    const el = document.getElementById(`${game}BankDisplay`);
-    if (!el) return;
-    if (globalBank) {
-      const pct = globalBank.remaining / globalBank.allocated;
-      const color =
-        pct < 0.3 ? "var(--red)" : pct < 0.6 ? "var(--gold)" : "var(--green)";
-      el.innerHTML = `<span style="color:${color}">💰 Banca disponível: <strong>${formatBC(globalBank.remaining)} BC</strong></span>`;
-      document
-        .querySelectorAll(`#${game}Modal .game-bet-input`)
-        .forEach((i) => (i.disabled = false));
-    } else {
-      el.innerHTML = `<span style="color:var(--text2)">💰 Sem banca ativa. <a href="#" onclick="closeModal('${game}Modal');return false;" style="color:var(--gold)">Alocar banca ↗</a></span>`;
-      document
-        .querySelectorAll(`#${game}Modal .game-bet-input`)
-        .forEach((i) => (i.disabled = true));
-    }
-  });
-}
-
-window.confirmGlobalBank = async () => {
-  if (globalBank) return;
-  const inp = document.getElementById("globalBankInput");
-  const amount = Math.floor(parseFloat(inp?.value || 0));
+async function allocateGlobalBank(amount) {
+  amount = Math.floor(amount);
   if (amount <= 0) {
     showToast("Banca inválida!", "lose");
-    return;
+    return false;
   }
+  if (globalBank) {
+    showToast("Você já tem uma banca ativa!", "lose");
+    return false;
+  }
+
+  // Busca saldo atualizado do Firestore antes de deduzir (evita stale cache)
+  try {
+    await refreshBal();
+  } catch (e) {
+    console.error(
+      "[games.js] Erro ao atualizar saldo antes de alocar banca:",
+      e,
+    );
+  }
+
   if (amount > currentBalance) {
-    showToast("Saldo insuficiente!", "lose");
-    return;
+    showToast("Saldo insuficiente para essa banca!", "lose");
+    return false;
   }
-  currentBalance = await applyResult(uid, -amount, "Banca Geral", {
-    action: "entrada_banca_geral",
-    banca: amount,
-  });
+
+  try {
+    currentBalance = await applyResult(uid, -amount, "Banca Games", {
+      action: "entrada_banca_global",
+      banca: amount,
+    });
+  } catch (e) {
+    console.error("[games.js] Erro ao alocar banca:", e);
+    showToast("Erro ao alocar banca. Tente novamente.", "lose");
+    return false;
+  }
+
   globalBank = { allocated: amount, remaining: amount };
-  await saveBankToFirestore();
-  document.getElementById("headerBal").textContent =
-    `🪙 ${formatBC(currentBalance)}`;
+  await saveGlobalBank();
+  const headerBal = document.getElementById("headerBal");
+  if (headerBal) headerBal.textContent = `🪙 ${formatBC(currentBalance)}`;
   showToast(`🏦 Banca de ${formatBC(amount)} BC alocada!`, "info");
   updateGlobalBankDisplay();
-  updateModalBankDisplay();
-};
+  return true;
+}
 
-window.withdrawGlobalBank = async () => {
+async function withdrawGlobalBank() {
   if (!globalBank) return;
   if (minesState?.active) {
-    showToast("Finalize o jogo de Mines antes de retirar a banca!", "lose");
+    showToast("Finalize o Mines antes de retirar a banca!", "lose");
     return;
   }
   const amount = globalBank.remaining;
@@ -159,17 +142,20 @@ window.withdrawGlobalBank = async () => {
     return;
   }
   globalBank = null;
-  await saveBankToFirestore();
-  currentBalance = await applyResult(uid, amount, "Retirada de Banca Geral", {
-    action: "retirada_banca_geral",
+  await saveGlobalBank();
+  currentBalance = await applyResult(uid, amount, "Retirada Banca Games", {
+    action: "retirada_banca_global",
     valor: amount,
   });
   document.getElementById("headerBal").textContent =
     `🪙 ${formatBC(currentBalance)}`;
   showToast(`💸 ${formatBC(amount)} BC devolvidos ao saldo!`, "win");
   updateGlobalBankDisplay();
-  updateModalBankDisplay();
-};
+  // Desabilita inputs de apostas em todos os modais
+  document
+    .querySelectorAll(".game-bet-input")
+    .forEach((i) => (i.disabled = true));
+}
 
 async function deductFromBank(amount) {
   if (!globalBank) return;
@@ -178,32 +164,73 @@ async function deductFromBank(amount) {
     globalBank = null;
     showToast("Banca esgotada! Aloque uma nova banca.", "lose");
   }
-  await saveBankToFirestore();
+  await saveGlobalBank();
   updateGlobalBankDisplay();
-  updateModalBankDisplay();
 }
 
 async function addWinToBank(winnings) {
   if (!globalBank || winnings <= 0) return;
   globalBank.remaining += winnings;
-  await saveBankToFirestore();
+  await saveGlobalBank();
   updateGlobalBankDisplay();
-  updateModalBankDisplay();
 }
 
-updateGlobalBankDisplay();
-updateModalBankDisplay();
+function updateGlobalBankDisplay() {
+  const el = document.getElementById("globalBankDisplay");
+  const btn = document.getElementById("globalBankBtn");
+  const inp = document.getElementById("globalBankInput");
+  const withdrawBtn = document.getElementById("globalWithdrawBtn");
+  if (!el) return;
 
-// ============================================================
-// HELPERS
-// ============================================================
+  // Habilita/desabilita inputs de apostas conforme banca
+  document
+    .querySelectorAll(".game-bet-input")
+    .forEach((i) => (i.disabled = !globalBank));
+
+  if (globalBank) {
+    const pct = globalBank.remaining / globalBank.allocated;
+    const color =
+      pct < 0.3 ? "var(--red)" : pct < 0.6 ? "var(--gold)" : "var(--green)";
+    el.innerHTML = `<span style="color:${color}">💰 Banca: <strong>${formatBC(globalBank.remaining)}</strong> <span class="bank-alloc">/ ${formatBC(globalBank.allocated)} BC alocados</span></span>`;
+    if (btn) {
+      btn.textContent = "🔒 Banca Ativa";
+      btn.disabled = true;
+      btn.style.opacity = "0.5";
+    }
+    if (inp) inp.disabled = true;
+    if (withdrawBtn) withdrawBtn.style.display = "block";
+  } else {
+    el.innerHTML = `<span style="color:var(--text2)">💰 Banca: — <span style="opacity:.6">(defina acima)</span></span>`;
+    if (btn) {
+      btn.textContent = "✅ Alocar Banca";
+      btn.disabled = false;
+      btn.style.opacity = "1";
+    }
+    if (inp) inp.disabled = false;
+    if (withdrawBtn) withdrawBtn.style.display = "none";
+  }
+}
+
+window.confirmGlobalBankroll = async () => {
+  if (globalBank) return;
+  const inp = document.getElementById("globalBankInput");
+  const amount = Math.floor(parseFloat(inp?.value || 0));
+  await allocateGlobalBank(amount);
+};
+
+window.withdrawGlobalBankroll = async () => {
+  await withdrawGlobalBank();
+};
+
+// Compatibilidade — halfBet/maxBet usam banca global
 window.halfBet = (game) => {
   if (!globalBank) {
     showToast("Defina uma banca primeiro!", "lose");
     return;
   }
+  const half = Math.floor(globalBank.remaining / 2);
   const inp = document.getElementById(`${game}Bet`);
-  if (inp) inp.value = Math.max(1, Math.floor(globalBank.remaining / 2));
+  if (inp) inp.value = Math.max(1, half);
 };
 
 window.maxBet = (game) => {
@@ -215,9 +242,12 @@ window.maxBet = (game) => {
   if (inp) inp.value = globalBank.remaining;
 };
 
+// ============================================================
+// HELPERS
+// ============================================================
 window.openGame = (game) => {
   document.getElementById(`${game}Modal`).classList.add("open");
-  updateModalBankDisplay();
+  updateGlobalBankDisplay();
   if (game === "horse") initHorse();
   if (game === "mines") initMinesGrid();
   if (game === "double") initDoubleWheel();
@@ -284,8 +314,12 @@ function initHorse() {
   horseOdds = HORSES.map(() => +(1.5 + Math.random() * 3.5).toFixed(2));
   document.getElementById("horseTrack").innerHTML =
     HORSES.map(
-      (h, i) =>
-        `<div class="horse-item" id="horseItem${i}" onclick="selectHorse(${i})"><span class="horse-dot" style="background:${h.color}"></span><span class="horse-name">${h.name}</span><span class="horse-odd" id="horseOdd${i}">${horseOdds[i]}x</span></div>`,
+      (h, i) => `
+      <div class="horse-item" id="horseItem${i}" onclick="selectHorse(${i})">
+        <span class="horse-dot" style="background:${h.color}"></span>
+        <span class="horse-name">${h.name}</span>
+        <span class="horse-odd" id="horseOdd${i}">${horseOdds[i]}x</span>
+      </div>`,
     ).join("") +
     `<canvas id="horseCanvas" width="600" height="220" style="width:100%;border-radius:12px;margin-top:10px;display:block;"></canvas>`;
   drawHorseIdle();
@@ -446,6 +480,7 @@ window.runHorse = async () => {
   if (horseRunning) return;
   const ctx = await placeBet("horseBet");
   if (!ctx) return;
+
   horseRunning = true;
   document.getElementById("horseBtn").disabled = true;
   const canvas = document.getElementById("horseCanvas");
@@ -459,6 +494,7 @@ window.runHorse = async () => {
   speeds[winnerIdx] += 0.5;
   const dust = [];
   let frame = 0;
+
   await new Promise((resolve) => {
     function tick() {
       frame++;
@@ -515,6 +551,7 @@ window.runHorse = async () => {
     }
     horseAnimFrame = requestAnimationFrame(tick);
   });
+
   drawTrackBg(c, W, H);
   HORSES.forEach((h, i) =>
     drawHorse(
@@ -526,6 +563,7 @@ window.runHorse = async () => {
       frame,
     ),
   );
+
   const won = winnerIdx === selectedHorse.index;
   await deductFromBank(ctx.bet);
   if (won) {
@@ -553,6 +591,7 @@ window.runHorse = async () => {
 // 🪙 COIN FLIP
 // ============================================================
 let coinChoice = null;
+
 window.setCoinChoice = (choice) => {
   coinChoice = choice;
   document
@@ -562,6 +601,7 @@ window.setCoinChoice = (choice) => {
     .getElementById("choiceT")
     .classList.toggle("selected", choice === "tails");
 };
+
 window.flipCoin = async () => {
   if (!coinChoice) {
     showToast("Escolha cara ou coroa!", "lose");
@@ -569,6 +609,7 @@ window.flipCoin = async () => {
   }
   const ctx = await placeBet("coinBet");
   if (!ctx) return;
+
   const btn = document.getElementById("coinBtn");
   btn.disabled = true;
   const coinEl = document.getElementById("coinEl");
@@ -604,12 +645,14 @@ window.flipCoin = async () => {
 // ============================================================
 const DICE_EMOJIS = ["", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"];
 let diceChoice = null;
+
 window.setDiceNum = (n) => {
   diceChoice = n;
   document
     .querySelectorAll(".dice-num")
     .forEach((btn, i) => btn.classList.toggle("selected", i + 1 === n));
 };
+
 window.rollDice = async () => {
   if (!diceChoice) {
     showToast("Escolha um número!", "lose");
@@ -617,6 +660,7 @@ window.rollDice = async () => {
   }
   const ctx = await placeBet("diceBet");
   if (!ctx) return;
+
   const btn = document.getElementById("diceBtn");
   btn.disabled = true;
   const display = document.getElementById("diceDisplay");
@@ -649,7 +693,7 @@ window.rollDice = async () => {
 };
 
 // ============================================================
-// 💣 MINES — bloqueio total após perder, reset com botão
+// 💣 MINES — com bloqueio após perder + botão Jogar Novamente
 // ============================================================
 const GRID_SIZE = 25,
   MINE_COUNT = 3;
@@ -663,17 +707,7 @@ let minesState = {
   multiplier: 1,
 };
 
-function _minesRenderGrid() {
-  document.getElementById("minesGrid").innerHTML = Array(GRID_SIZE)
-    .fill(0)
-    .map(
-      (_, i) =>
-        `<div class="mine-cell" id="mineCell${i}" onclick="clickMine(${i})">🟫</div>`,
-    )
-    .join("");
-}
-
-function _minesResetState() {
+function initMinesGrid() {
   minesState = {
     active: false,
     lost: false,
@@ -687,30 +721,24 @@ function _minesResetState() {
   document.getElementById("minesGems").textContent = "💎 0 gemas";
   document.getElementById("minesBombs").textContent = `💣 ${MINE_COUNT} minas`;
   document.getElementById("minesCashBtn").disabled = true;
+  document.getElementById("minesStartBtn").disabled = false;
+  document.getElementById("minesStartBtn").style.display = "";
+  document.getElementById("minesPlayAgainBtn").style.display = "none";
   document.getElementById("minesResult").textContent =
     "Inicie o jogo e clique nas células!";
   document.getElementById("minesResult").className = "result-box mt-8";
-  document.getElementById("minesGrid").style.pointerEvents = "auto";
-  document.getElementById("minesGrid").style.opacity = "1";
-  document.getElementById("minesStartBtn").style.display = "block";
-  document.getElementById("minesStartBtn").disabled = false;
-  document.getElementById("minesRestartBtn").style.display = "none";
+  // Reabilita input de aposta se tiver banca
+  document.getElementById("minesBet").disabled = !globalBank;
+  document.getElementById("minesGrid").innerHTML = Array(GRID_SIZE)
+    .fill(0)
+    .map(
+      (_, i) =>
+        `<div class="mine-cell" id="mineCell${i}" onclick="clickMine(${i})">🟫</div>`,
+    )
+    .join("");
 }
-
-function initMinesGrid() {
-  // Não reseta se ainda está em estado "perdeu" — aguarda o clique no botão Jogar Novamente
-  if (minesState.lost) return;
-  _minesResetState();
-  _minesRenderGrid();
-}
-
-window.restartMines = () => {
-  _minesResetState();
-  _minesRenderGrid();
-};
 
 window.startMines = async () => {
-  if (minesState.lost) return;
   const bet = Math.floor(parseFloat(document.getElementById("minesBet").value));
   if (!bet || bet <= 0) {
     showToast("Valor inválido", "lose");
@@ -727,6 +755,7 @@ window.startMines = async () => {
     );
     return;
   }
+
   const mines = new Set();
   while (mines.size < MINE_COUNT)
     mines.add(Math.floor(Math.random() * GRID_SIZE));
@@ -744,16 +773,15 @@ window.startMines = async () => {
   document.getElementById("minesResult").textContent =
     "Boa sorte! Evite as minas 💣";
   document.getElementById("minesMultiplier").textContent = "1.00x";
-  document.getElementById("minesGrid").style.pointerEvents = "auto";
-  document.getElementById("minesGrid").style.opacity = "1";
 };
 
 window.clickMine = async (i) => {
-  if (!minesState.active || minesState.revealed[i]) return;
+  if (!minesState.active || minesState.revealed[i] || minesState.lost) return;
   minesState.revealed[i] = true;
   const cell = document.getElementById(`mineCell${i}`);
+
   if (minesState.mines.includes(i)) {
-    // PERDEU
+    // PERDEU — revela tudo, bloqueia grid
     cell.className = "mine-cell bomb revealed";
     cell.textContent = "💣";
     minesState.active = false;
@@ -763,11 +791,13 @@ window.clickMine = async (i) => {
       el.className = "mine-cell bomb revealed";
       el.textContent = "💣";
     });
-    document.getElementById("minesGrid").style.pointerEvents = "none";
-    document.getElementById("minesGrid").style.opacity = "0.6";
     document.getElementById("minesCashBtn").disabled = true;
     document.getElementById("minesStartBtn").style.display = "none";
-    document.getElementById("minesRestartBtn").style.display = "block";
+    document.getElementById("minesPlayAgainBtn").style.display = "";
+    // Bloqueia todos os cells
+    document
+      .querySelectorAll(".mine-cell")
+      .forEach((c) => (c.style.pointerEvents = "none"));
     setResult(
       "minesResult",
       `💥 BOOM! Perdeu ${formatBC(minesState.bet)} BC da banca!`,
@@ -797,7 +827,6 @@ window.clickMine = async (i) => {
 window.cashoutMines = async () => {
   if (!minesState.active || minesState.gems === 0) return;
   minesState.active = false;
-  minesState.lost = false;
   document.getElementById("minesCashBtn").disabled = true;
   const winnings = Math.floor(minesState.bet * minesState.multiplier);
   await deductFromBank(minesState.bet);
@@ -811,10 +840,11 @@ window.cashoutMines = async () => {
     `+${formatBC(winnings)} BC na banca! (${minesState.multiplier}x) 💎`,
     "win",
   );
-  document.getElementById("minesStartBtn").style.display = "none";
-  document.getElementById("minesRestartBtn").style.display = "block";
-  document.getElementById("minesGrid").style.pointerEvents = "none";
-  document.getElementById("minesGrid").style.opacity = "0.6";
+  document.getElementById("minesStartBtn").disabled = false;
+};
+
+window.resetMines = () => {
+  initMinesGrid();
 };
 
 window.closeMines = async () => {
@@ -826,17 +856,15 @@ window.closeMines = async () => {
 };
 
 // ============================================================
-// ❓ COMO JOGAR
+// 🎯 DOUBLE
 // ============================================================
+
 window.toggleHowTo = (id) => {
   const el = document.getElementById(id);
   if (!el) return;
   el.style.display = el.style.display !== "none" ? "none" : "block";
 };
 
-// ============================================================
-// 🎯 DOUBLE
-// ============================================================
 const DBL_SEGMENTS = [
   { color: "green", label: "0" },
   { color: "red", label: "1" },
@@ -878,12 +906,12 @@ function drawDoubleWheel(angle) {
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
   const W = canvas.width,
-    H = canvas.height;
-  const cx = W / 2,
+    H = canvas.height,
+    cx = W / 2,
     cy = H / 2,
     R = Math.min(W, H) / 2 - 4;
-  const N = DBL_SEGMENTS.length;
-  const slice = (Math.PI * 2) / N;
+  const N = DBL_SEGMENTS.length,
+    slice = (Math.PI * 2) / N;
   ctx.clearRect(0, 0, W, H);
   for (let i = 0; i < N; i++) {
     const start = angle + i * slice - Math.PI / 2,
@@ -954,9 +982,11 @@ window.spinDouble = async () => {
   if (doubleSpinning) return;
   const betCtx = await placeBet("doubleBet");
   if (!betCtx) return;
+
   doubleSpinning = true;
   document.getElementById("doubleBtn").disabled = true;
   document.getElementById("doubleSpinResult").textContent = "";
+
   const r = Math.random();
   let winSegIdx;
   if (r < 1 / 15) {
@@ -968,22 +998,24 @@ window.spinDouble = async () => {
     const blacks = [2, 4, 6, 8, 10, 12, 14];
     winSegIdx = blacks[Math.floor(Math.random() * blacks.length)];
   }
+
   const N = DBL_SEGMENTS.length,
     slice = (Math.PI * 2) / N;
   const targetAngle = -winSegIdx * slice - slice / 2;
   const extraSpins = (5 + Math.floor(Math.random() * 4)) * Math.PI * 2;
-  const startAngle = doubleAngle;
   const totalDelta =
     extraSpins +
-    ((targetAngle - (startAngle % (Math.PI * 2)) + Math.PI * 4) %
+    ((targetAngle - (doubleAngle % (Math.PI * 2)) + Math.PI * 4) %
       (Math.PI * 2));
   const duration = 3500,
+    startAngle = doubleAngle,
     startTime = performance.now();
+
   await new Promise((resolve) => {
     function frame(now) {
       const elapsed = now - startTime,
-        t = Math.min(elapsed / duration, 1),
-        ease = 1 - Math.pow(1 - t, 3);
+        t = Math.min(elapsed / duration, 1);
+      const ease = 1 - Math.pow(1 - t, 3);
       doubleAngle = startAngle + totalDelta * ease;
       drawDoubleWheel(doubleAngle);
       if (t < 1) requestAnimationFrame(frame);
@@ -995,9 +1027,9 @@ window.spinDouble = async () => {
     }
     requestAnimationFrame(frame);
   });
+
   const seg = DBL_SEGMENTS[winSegIdx],
-    won = seg.color === doubleChoice,
-    segColor = DBL_COLORS[seg.color];
+    won = seg.color === doubleChoice;
   const spinResultEl = document.getElementById("doubleSpinResult");
   spinResultEl.textContent =
     seg.color === "green"
@@ -1005,20 +1037,20 @@ window.spinDouble = async () => {
       : seg.color === "red"
         ? "🔴 VERMELHO"
         : "⚫ PRETO";
-  spinResultEl.style.color = segColor;
+  spinResultEl.style.color = DBL_COLORS[seg.color];
+
   const bet = betCtx.bet;
   await deductFromBank(bet);
   if (won) {
     const mult = doubleChoice === "green" ? 14 : 2,
       payout = bet * mult;
     await addWinToBank(payout);
-    const profit = payout - bet;
     setResult(
       "doubleResult",
-      `✅ ${spinResultEl.textContent}! +${formatBC(profit)} BC de lucro! (${mult}x)`,
+      `✅ ${spinResultEl.textContent}! +${formatBC(payout - bet)} BC de lucro! (${mult}x)`,
       "win",
     );
-    showToast(`+${formatBC(profit)} BC lucro! 🎯`, "win");
+    showToast(`+${formatBC(payout - bet)} BC lucro! 🎯`, "win");
   } else {
     setResult(
       "doubleResult",
@@ -1061,11 +1093,13 @@ function bjCreateDeck() {
   }
   return deck;
 }
+
 function bjCardValue(rank) {
   if (["J", "Q", "K"].includes(rank)) return 10;
   if (rank === "A") return 11;
   return parseInt(rank);
 }
+
 function bjHandValue(hand) {
   let total = 0,
     aces = 0;
@@ -1079,12 +1113,14 @@ function bjHandValue(hand) {
   }
   return total;
 }
+
 function bjIsRed(suit) {
   return suit === "♥" || suit === "♦";
 }
 function bjRenderCard(card, hidden = false) {
   if (hidden) return `<div class="bj-card hidden"></div>`;
-  return `<div class="${bjIsRed(card.suit) ? "bj-card red-card" : "bj-card"}">${card.rank}<br>${card.suit}</div>`;
+  const cls = bjIsRed(card.suit) ? "bj-card red-card" : "bj-card";
+  return `<div class="${cls}">${card.rank}<br>${card.suit}</div>`;
 }
 function bjRenderHand(handEl, hand, hideSecond = false) {
   handEl.innerHTML = hand
@@ -1172,6 +1208,7 @@ async function bjFinishRound(playerBlackjack = false, playerBust = false) {
   bjRenderHand(document.getElementById("bjDealerHand"), bjDealerHand, false);
   bjUpdateScores(false);
   await new Promise((r) => setTimeout(r, 600));
+  const playerVal = bjHandValue(bjPlayerHand);
   let dealerVal = bjHandValue(bjDealerHand);
   if (!playerBust) {
     while (bjDealerShouldHit(bjDealerHand) && bjHandValue(bjDealerHand) <= 21) {
@@ -1187,8 +1224,7 @@ async function bjFinishRound(playerBlackjack = false, playerBust = false) {
     }
   }
   dealerVal = bjHandValue(bjDealerHand);
-  const playerVal = bjHandValue(bjPlayerHand),
-    dealerBust = dealerVal > 21,
+  const dealerBust = dealerVal > 21,
     dealerBlackjack = bjDealerHand.length === 2 && dealerVal === 21;
   let outcome;
   if (playerBust) outcome = "lose";
@@ -1198,25 +1234,28 @@ async function bjFinishRound(playerBlackjack = false, playerBust = false) {
   else if (playerVal > dealerVal) outcome = "win";
   else if (playerVal === dealerVal) outcome = "push";
   else outcome = "lose";
+
   const stake = bjCurrentBet;
   await deductFromBank(stake);
   if (outcome === "bj") {
     const payout = Math.floor(stake * 2.5);
     await addWinToBank(payout);
-    const profit = payout - stake;
     setResult(
       "bjResult",
-      `🃏 BLACKJACK! +${formatBC(profit)} BC de lucro! (2.5x)`,
+      `🃏 BLACKJACK! +${formatBC(payout - stake)} BC de lucro! (2.5x)`,
       "win",
     );
-    showToast(`BLACKJACK! +${formatBC(profit)} BC! 🃏`, "win");
+    showToast(`BLACKJACK! +${formatBC(payout - stake)} BC! 🃏`, "win");
   } else if (outcome === "win") {
     const payout = stake * 2;
     await addWinToBank(payout);
-    const profit = payout - stake;
     const reason = dealerBust ? "💥 Dealer estourou!" : "✅ Você venceu!";
-    setResult("bjResult", `${reason} +${formatBC(profit)} BC de lucro!`, "win");
-    showToast(`+${formatBC(profit)} BC lucro! 🃏`, "win");
+    setResult(
+      "bjResult",
+      `${reason} +${formatBC(payout - stake)} BC de lucro!`,
+      "win",
+    );
+    showToast(`+${formatBC(payout - stake)} BC lucro! 🃏`, "win");
   } else if (outcome === "push") {
     await addWinToBank(stake);
     setResult(

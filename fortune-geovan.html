@@ -919,130 +919,105 @@
 
     <div class="content">
 
-        <!-- BANKROLL PANEL -->
-        <div class="bankroll-panel">
-            <div class="bankroll-panel-title">🏦 Banca do Jogo</div>
-            <div class="bankroll-row">
-                <input type="number" id="slotsBankrollInput" class="input" value="500" min="1"
-                    placeholder="Banca (BC)" />
-                <button class="btn btn-gold" id="slotsBankrollBtn" onclick="confirmBankroll()">✅ Alocar</button>
-            </div>
-            <div class="bankroll-display" id="slotsBankrollDisplay">
-                <span style="color:var(--text2)">💰 Banca: — <span style="opacity:.6">(defina acima)</span></span>
-            </div>
-            <button class="btn btn-withdraw" id="slotsWithdrawBtn" onclick="withdrawBankroll()"
-                style="display:none;margin-top:10px;width:100%;">
-                💸 Retirar Banca
-            </button>
+        <div class="lights-row">
+            <div class="light"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+            <div class="light"></div>
+            <div class="light"></div>
         </div>
 
-        <!-- SLOT MACHINE + LEVER -->
-        <div class="machine-wrapper">
-            <div class="slot-machine">
-                <div class="machine-top">
-                    <div class="machine-name">Fortune Geovan</div>
-                    <div class="machine-subtitle">Slot Machine · até 50x</div>
+        <div class="reels-container">
+            <div class="reels-inner">
+                <div class="reel-window" id="reel0">
+                    <div class="reel-strip" id="strip0"></div>
                 </div>
-
-                <div class="lights-row">
-                    <div class="light"></div>
-                    <div class="light"></div>
-                    <div class="light"></div>
-                    <div class="light"></div>
-                    <div class="light"></div>
-                    <div class="light"></div>
-                    <div class="light"></div>
+                <div class="reel-window" id="reel1">
+                    <div class="reel-strip" id="strip1"></div>
                 </div>
-
-                <div class="reels-container">
-                    <div class="reels-inner">
-                        <div class="reel-window" id="reel0">
-                            <div class="reel-strip" id="strip0"></div>
-                        </div>
-                        <div class="reel-window" id="reel1">
-                            <div class="reel-strip" id="strip1"></div>
-                        </div>
-                        <div class="reel-window" id="reel2">
-                            <div class="reel-strip" id="strip2"></div>
-                        </div>
-                    </div>
+                <div class="reel-window" id="reel2">
+                    <div class="reel-strip" id="strip2"></div>
                 </div>
-
-                <div class="slots-result" id="slotsResult">Puxe a alavanca para girar! 🍀</div>
-
-                <div class="machine-bottom">
-                    <div class="coin-slot"></div>
-                </div>
-            </div>
-
-            <!-- LEVER -->
-            <div class="lever-container" id="leverContainer">
-                <div class="lever-rail"></div>
-                <div class="lever-arm" id="leverArm">
-                    <div class="lever-knob" id="leverKnob"></div>
-                </div>
-                <div class="lever-base"></div>
-                <div class="lever-label">PULL</div>
             </div>
         </div>
 
-        <!-- BET AREA -->
-        <div class="bet-area">
-            <div class="bet-label">Aposta por Rodada (BC)</div>
-            <input type="number" id="slotsBet" class="game-bet-input" value="50" min="1" disabled />
-            <div class="bet-presets">
-                <div class="bet-preset" onclick="setBet(10)">10</div>
-                <div class="bet-preset" onclick="setBet(50)">50</div>
-                <div class="bet-preset" onclick="setBet(100)">100</div>
-                <div class="bet-preset" onclick="setBet(500)">500</div>
+        <div class="slots-result" id="slotsResult">Puxe a alavanca para girar! 🍀</div>
+
+        <div class="machine-bottom">
+            <div class="coin-slot"></div>
+        </div>
+    </div>
+
+    <!-- LEVER -->
+    <div class="lever-container" id="leverContainer">
+        <div class="lever-rail"></div>
+        <div class="lever-arm" id="leverArm">
+            <div class="lever-knob" id="leverKnob"></div>
+        </div>
+        <div class="lever-base"></div>
+        <div class="lever-label">PULL</div>
+    </div>
+    </div>
+
+    <!-- BET AREA -->
+    <div class="bet-area">
+        <div class="bet-label">Aposta por Rodada (BC)</div>
+        <input type="number" id="slotsBet" class="game-bet-input" value="50" min="1" disabled />
+        <div class="bet-presets">
+            <div class="bet-preset" onclick="setBet(10)">10</div>
+            <div class="bet-preset" onclick="setBet(50)">50</div>
+            <div class="bet-preset" onclick="setBet(100)">100</div>
+            <div class="bet-preset" onclick="setBet(500)">500</div>
+        </div>
+    </div>
+
+    <!-- SPIN BUTTON -->
+    <button class="btn-spin" id="spinBtn" onclick="spinSlots()" disabled>🎰 GIRAR</button>
+
+    <!-- PAYTABLE -->
+    <div class="paytable" style="margin-top:20px">
+        <div class="paytable-title">📋 Tabela de Pagamentos</div>
+        <div class="paytable-grid">
+            <div class="paytable-row">
+                <span class="paytable-sym">7️⃣7️⃣7️⃣</span>
+                <span class="paytable-mult">50x</span>
+            </div>
+            <div class="paytable-row">
+                <span class="paytable-sym">💎💎💎</span>
+                <span class="paytable-mult">30x</span>
+            </div>
+            <div class="paytable-row">
+                <span class="paytable-sym">⭐⭐⭐</span>
+                <span class="paytable-mult">15x</span>
+            </div>
+            <div class="paytable-row">
+                <span class="paytable-sym">🃏🃏🃏</span>
+                <span class="paytable-mult">10x</span>
+            </div>
+            <div class="paytable-row">
+                <span class="paytable-sym">🍒🍒🍒</span>
+                <span class="paytable-mult">5x</span>
+            </div>
+            <div class="paytable-row">
+                <span class="paytable-sym">🍇🍇🍇</span>
+                <span class="paytable-mult">4x</span>
+            </div>
+            <div class="paytable-row">
+                <span class="paytable-sym">🍊🍊🍊</span>
+                <span class="paytable-mult">3x</span>
+            </div>
+            <div class="paytable-row">
+                <span class="paytable-sym">🍋🍋🍋</span>
+                <span class="paytable-mult">2x</span>
             </div>
         </div>
-
-        <!-- SPIN BUTTON -->
-        <button class="btn-spin" id="spinBtn" onclick="spinSlots()" disabled>🎰 GIRAR</button>
-
-        <!-- PAYTABLE -->
-        <div class="paytable" style="margin-top:20px">
-            <div class="paytable-title">📋 Tabela de Pagamentos</div>
-            <div class="paytable-grid">
-                <div class="paytable-row">
-                    <span class="paytable-sym">7️⃣7️⃣7️⃣</span>
-                    <span class="paytable-mult">50x</span>
-                </div>
-                <div class="paytable-row">
-                    <span class="paytable-sym">💎💎💎</span>
-                    <span class="paytable-mult">30x</span>
-                </div>
-                <div class="paytable-row">
-                    <span class="paytable-sym">⭐⭐⭐</span>
-                    <span class="paytable-mult">15x</span>
-                </div>
-                <div class="paytable-row">
-                    <span class="paytable-sym">🃏🃏🃏</span>
-                    <span class="paytable-mult">10x</span>
-                </div>
-                <div class="paytable-row">
-                    <span class="paytable-sym">🍒🍒🍒</span>
-                    <span class="paytable-mult">5x</span>
-                </div>
-                <div class="paytable-row">
-                    <span class="paytable-sym">🍇🍇🍇</span>
-                    <span class="paytable-mult">4x</span>
-                </div>
-                <div class="paytable-row">
-                    <span class="paytable-sym">🍊🍊🍊</span>
-                    <span class="paytable-mult">3x</span>
-                </div>
-                <div class="paytable-row">
-                    <span class="paytable-sym">🍋🍋🍋</span>
-                    <span class="paytable-mult">2x</span>
-                </div>
-            </div>
-            <div
-                style="text-align:center;margin-top:12px;font-size:12px;color:var(--text2);font-family:'Rajdhani',sans-serif;">
-                🎯 Dois iguais = 1.5x · Combinação errada = Perde aposta
-            </div>
+        <div
+            style="text-align:center;margin-top:12px;font-size:12px;color:var(--text2);font-family:'Rajdhani',sans-serif;">
+            🎯 Dois iguais = 1.5x · Combinação errada = Perde aposta
         </div>
+    </div>
     </div>
 
     <nav class="bottom-nav">
@@ -1070,7 +1045,6 @@
         const { user } = await guardPage();
         const uid = user.uid;
         let currentBalance = 0;
-        let bankroll = null;
         let isSpinning = false;
 
         // ===== SYMBOLS & MULTIPLIERS =====
@@ -1111,174 +1085,91 @@
         async function loadBalance() {
             const snap = await getDoc(doc(db, "users", uid));
             currentBalance = snap.data()?.brunobetBalance ?? 0;
-            document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
+            const headerBal = document.getElementById("headerBal");
+            if (headerBal) headerBal.textContent = `🪙 ${formatBC(currentBalance)}`;
 
-            // Carrega banca de slots salva no Firestore
-            try {
+            window.setBet = (v) => { document.getElementById("slotsBet").value = v; };
+            // ===== SPIN FUNCTION =====
+            window.spinSlots = async () => {
+                if (isSpinning) return;
+                const bet = Math.floor(parseFloat(document.getElementById("slotsBet").value));
+                if (!bet || bet <= 0) { showToast("Aposta inválida!", "lose"); return; }
+
+                // Carrega banca geral dos games
                 const bankSnap = await getDoc(doc(db, "gameBanks", uid));
-                if (bankSnap.exists() && bankSnap.data().slots && bankSnap.data().slots.remaining > 0) {
-                    bankroll = { ...bankSnap.data().slots };
+                const bankData = bankSnap.exists() ? bankSnap.data()?.globalGames : null;
+                if (!bankData || bankData.remaining <= 0) {
+                    showToast("Sem banca! Aloque uma banca na página de Jogos.", "lose"); return;
                 }
-            } catch (e) { console.warn("Erro ao carregar banca:", e); }
-            updateBankrollUI();
+                if (bet > bankData.remaining) {
+                    showToast(`Aposta maior que a banca! (${formatBC(bankData.remaining)} BC)`, "lose"); return;
+                }
+                let slotsBank = { ...bankData };
 
-            document.getElementById("loader").classList.add("hidden");
-        }
+                isSpinning = true;
+                document.getElementById("spinBtn").disabled = true;
+                resetReelHighlight();
+                setResult("Girando... 🎰", "");
 
-        // ===== BANKROLL =====
-        async function saveSlotsBankToFirestore() {
-            try {
-                const payload = bankroll
-                    ? { slots: { allocated: bankroll.allocated, remaining: bankroll.remaining, updatedAt: Date.now() } }
-                    : { slots: null };
-                await setDoc(doc(db, "gameBanks", uid), payload, { merge: true });
-            } catch (e) { console.warn("Erro ao salvar banca slots:", e); }
-        }
+                const results = SYMBOLS.map(() => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
+                const spinPromises = [0, 1, 2].map((i) => spinReel(i, results[i], 800 + i * 600));
+                await Promise.all(spinPromises);
 
-        function setBankrollActiveUI(active) {
-            const btn = document.getElementById("slotsBankrollBtn");
-            const inp = document.getElementById("slotsBankrollInput");
-            const withdrawBtn = document.getElementById("slotsWithdrawBtn");
-            const betInp = document.getElementById("slotsBet");
-            const spinBtn = document.getElementById("spinBtn");
-            if (active) {
-                btn.textContent = "🔒 Banca Ativa";
-                btn.disabled = true;
-                btn.style.opacity = "0.5";
-                inp.disabled = true;
-                withdrawBtn.style.display = "block";
-                betInp.disabled = false;
-                spinBtn.disabled = false;
-            } else {
-                btn.textContent = "✅ Alocar";
-                btn.disabled = false;
-                btn.style.opacity = "1";
-                inp.disabled = false;
-                withdrawBtn.style.display = "none";
-                betInp.disabled = true;
-                spinBtn.disabled = true;
-            }
-        }
+                // Deduz aposta da banca geral
+                slotsBank.remaining = Math.max(0, slotsBank.remaining - bet);
 
-        function updateBankrollUI() {
-            const display = document.getElementById("slotsBankrollDisplay");
-            if (!bankroll) {
-                display.innerHTML = `<span style="color:var(--text2)">💰 Banca: — <span style="opacity:.6">(defina acima)</span></span>`;
-                setBankrollActiveUI(false);
-            } else {
-                const pct = bankroll.remaining / bankroll.allocated;
-                const color = pct > 0.5 ? "var(--green)" : pct > 0.2 ? "var(--gold)" : "var(--red)";
-                display.innerHTML = `<span style="color:${color}">💰 Banca: <strong style="font-family:'Orbitron',sans-serif;font-size:14px">${formatBC(bankroll.remaining)}</strong> <span style="opacity:.5;font-size:11px">/ ${formatBC(bankroll.allocated)} BC alocados</span></span>`;
-                setBankrollActiveUI(true);
-            }
-        }
+                let msg = "";
+                let type = "lose";
+                let winnings = 0;
 
-        window.confirmBankroll = async () => {
-            if (bankroll) return;
-            const inp = document.getElementById("slotsBankrollInput");
-            const amount = Math.floor(parseFloat(inp.value || 0));
-            if (!amount || amount <= 0) { showToast("Banca inválida!", "lose"); return; }
-            if (amount > currentBalance) { showToast("Saldo insuficiente!", "lose"); return; }
-
-            currentBalance = await applyResult(uid, -amount, "Banca", { game: "slots", action: "entrada_banca", banca: amount });
-            bankroll = { allocated: amount, remaining: amount };
-            await saveSlotsBankToFirestore();
-
-            document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
-            showToast(`🏦 Banca de ${formatBC(amount)} BC alocada!`, "info");
-            updateBankrollUI();
-        };
-
-        window.withdrawBankroll = async () => {
-            if (!bankroll || isSpinning) return;
-            const amount = bankroll.remaining;
-            if (amount <= 0) { showToast("Banca já está vazia!", "lose"); return; }
-
-            bankroll = null;
-            await saveSlotsBankToFirestore();
-
-            currentBalance = await applyResult(uid, amount, "Retirada de Banca", { game: "slots", action: "retirada_banca", valor: amount });
-            document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
-            showToast(`💸 ${formatBC(amount)} BC devolvidos ao saldo!`, "win");
-            updateBankrollUI();
-        };
-
-        window.setBet = (v) => {
-            if (!bankroll) { showToast("Defina uma banca primeiro!", "lose"); return; }
-            document.getElementById("slotsBet").value = v;
-        };
-
-        // ===== SPIN FUNCTION =====
-        window.spinSlots = async () => {
-            if (isSpinning) return;
-            const bet = Math.floor(parseFloat(document.getElementById("slotsBet").value));
-            if (!bet || bet <= 0) { showToast("Aposta inválida!", "lose"); return; }
-            if (!bankroll) { showToast("Defina uma banca primeiro!", "lose"); return; }
-            if (bet > bankroll.remaining) { showToast(`Aposta maior que a banca! (${formatBC(bankroll.remaining)} BC)`, "lose"); return; }
-
-            isSpinning = true;
-            document.getElementById("spinBtn").disabled = true;
-            document.getElementById("slotsBankrollBtn").disabled = true;
-            document.getElementById("slotsWithdrawBtn").disabled = true;
-            resetReelHighlight();
-            setResult("Girando... 🎰", "");
-
-            const results = SYMBOLS.map(() => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
-            const spinPromises = [0, 1, 2].map((i) => spinReel(i, results[i], 800 + i * 600));
-            await Promise.all(spinPromises);
-
-            // Deduz aposta da banca
-            bankroll.remaining = Math.max(0, bankroll.remaining - bet);
-
-            let msg = "";
-            let type = "lose";
-            let winnings = 0;
-
-            if (results[0] === results[1] && results[1] === results[2]) {
-                const mult = MULTIPLIERS[results[0]] || 2;
-                winnings = bet * mult;
-                if (mult >= 15) {
-                    msg = `🎉 JACKPOT! Três ${results[0]}! +${formatBC(winnings)} BC na banca! (${mult}x)`;
-                    triggerConfetti();
-                    showToast(`🏆 JACKPOT ${mult}x! +${formatBC(winnings)} BC`, "win");
+                if (results[0] === results[1] && results[1] === results[2]) {
+                    const mult = MULTIPLIERS[results[0]] || 2;
+                    winnings = bet * mult;
+                    if (mult >= 15) {
+                        msg = `🎉 JACKPOT! Três ${results[0]}! +${formatBC(winnings)} BC na banca! (${mult}x)`;
+                        triggerConfetti();
+                        showToast(`🏆 JACKPOT ${mult}x! +${formatBC(winnings)} BC`, "win");
+                    } else {
+                        msg = `🎉 Três iguais! ${results[0]} +${formatBC(winnings)} BC na banca! (${mult}x)`;
+                        showToast(`+${formatBC(winnings)} BC na banca (${mult}x) 🎉`, "win");
+                    }
+                    type = "win";
+                    highlightAllReels();
+                } else if (results[0] === results[1] || results[1] === results[2] || results[0] === results[2]) {
+                    winnings = Math.floor(bet * 1.5);
+                    const sym = results[0] === results[1] ? results[0] : results[2];
+                    msg = `✅ Dois iguais! ${sym} +${formatBC(winnings)} BC na banca! (1.5x)`;
+                    showToast(`+${formatBC(winnings)} BC na banca`, "win");
+                    type = "win";
                 } else {
-                    msg = `🎉 Três iguais! ${results[0]} +${formatBC(winnings)} BC na banca! (${mult}x)`;
-                    showToast(`+${formatBC(winnings)} BC na banca (${mult}x) 🎉`, "win");
+                    msg = `❌ Perdeu ${formatBC(bet)} BC da banca.`;
+                    showToast(`-${formatBC(bet)} BC`, "lose");
                 }
-                type = "win";
-                highlightAllReels();
-            } else if (results[0] === results[1] || results[1] === results[2] || results[0] === results[2]) {
-                winnings = Math.floor(bet * 1.5);
-                const sym = results[0] === results[1] ? results[0] : results[2];
-                msg = `✅ Dois iguais! ${sym} +${formatBC(winnings)} BC na banca! (1.5x)`;
-                showToast(`+${formatBC(winnings)} BC na banca`, "win");
-                type = "win";
-            } else {
-                msg = `❌ Perdeu ${formatBC(bet)} BC da banca.`;
-                showToast(`-${formatBC(bet)} BC`, "lose");
-            }
 
-            // Ganhos entram na banca (não na conta)
-            if (winnings > 0) {
-                bankroll.remaining += winnings;
-            }
+                // Ganhos entram na banca (não na conta)
+                if (winnings > 0) {
+                    slotsBank.remaining += winnings;
+                }
 
-            // Banca esgotada?
-            if (bankroll.remaining === 0) {
-                bankroll = null;
-                showToast("Banca esgotada! Aloque uma nova.", "lose");
-            }
+                // Banca esgotada?
+                if (slotsBank.remaining <= 0) {
+                    slotsBank = null;
+                    showToast("Banca esgotada! Aloque uma nova banca na página de Jogos.", "lose");
+                }
 
-            await saveSlotsBankToFirestore();
-            updateBankrollUI();
-            setResult(msg, type);
+                // Salva banca geral de volta ao Firestore
+                await setDoc(doc(db, "gameBanks", uid), {
+                    globalGames: slotsBank ? { allocated: slotsBank.allocated, remaining: slotsBank.remaining, updatedAt: Date.now() } : null
+                }, { merge: true });
+                setResult(msg, type);
 
-            isSpinning = false;
-            if (bankroll) {
-                document.getElementById("spinBtn").disabled = false;
-                document.getElementById("slotsWithdrawBtn").disabled = false;
-            }
-        };
+                isSpinning = false;
+                if (slotsBank && slotsBank.remaining > 0) {
+                    document.getElementById("spinBtn").disabled = false;
+                }
+            };
+
+        }
 
         // ===== REEL SPIN ANIMATION =====
         async function spinReel(reelIdx, finalSymbol, duration) {
@@ -1505,7 +1396,16 @@
 
         // ===== BOOT =====
         initReels();
-        await loadBalance();
+        try {
+            await loadBalance();
+        } catch (e) {
+            console.error('[fortune-geovan] loadBalance falhou:', e);
+        } finally {
+            // Garante que o loader sempre some, mesmo com erro
+            const loader = document.getElementById('loader');
+            if (loader) loader.style.display = 'none';
+            document.documentElement.style.visibility = 'visible';
+        }
     </script>
 
     <script type="module" src="js/bloqueio-firebase.js"></script>
