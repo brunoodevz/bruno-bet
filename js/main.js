@@ -1,4 +1,4 @@
-// js/main.js — BrunoBet v2 shared utilities
+// js/main.js — BrunoBet 2.0
 import { auth, db } from "./firebase.js";
 import {
   onAuthStateChanged,
@@ -44,9 +44,6 @@ export {
 
 // ============================================================
 // AUTH GUARD
-// Uses sessionStorage so user must log in on every new tab/window.
-// Firebase IndexedDB persistence is cleared on page load if no
-// sessionStorage flag exists — forcing re-login.
 // ============================================================
 export function guardPage(redirectTo = "index.html") {
   document.documentElement.style.visibility = "hidden";
@@ -55,7 +52,6 @@ export function guardPage(redirectTo = "index.html") {
     const loader = document.getElementById("loader");
     if (loader) loader.style.display = "flex";
 
-    // Check sessionStorage flag — if not set this tab session, sign out first
     const SESSION_KEY = "bb_tab_auth";
     const validated = sessionStorage.getItem(SESSION_KEY);
 
@@ -79,24 +75,16 @@ export function guardPage(redirectTo = "index.html") {
     };
 
     if (!validated) {
-      // No session flag for this tab — force sign out then redirect
-      signOut(auth)
-        .then(() => {
-          window.location.replace(redirectTo);
-        })
-        .catch(() => {
-          window.location.replace(redirectTo);
-        });
+      signOut(auth).finally(() => window.location.replace(redirectTo));
     } else {
-      const unsubscribe = onAuthStateChanged(auth, async (user) => {
-        unsubscribe();
+      const unsub = onAuthStateChanged(auth, async (user) => {
+        unsub();
         await proceed(user);
       });
     }
   });
 }
 
-// Called after successful login to set the session flag
 export function markSessionValid() {
   sessionStorage.setItem("bb_tab_auth", "1");
 }
@@ -115,20 +103,9 @@ export async function getBetBalance(uid) {
 }
 
 // ============================================================
-// BET LOGIC
+// BET LOGIC — aposta direta, sem banca persistente
+// netChange positivo = ganhou, negativo = perdeu
 // ============================================================
-export async function deductBet(uid, amount) {
-  const data = await getUserData(uid);
-  const balance = data?.brunobetBalance ?? 0;
-  if (balance < amount) throw new Error("Saldo insuficiente");
-  await updateDoc(doc(db, "users", uid), { brunobetBalance: balance - amount });
-  return balance - amount;
-}
-
-// BUG CORRIGIDO: applyResult agora usa runTransaction para evitar
-// race condition onde chamadas paralelas multiplicavam o saldo.
-// Antes: ler saldo → calcular → escrever (sem atomicidade).
-// Agora: tudo dentro de uma transação atômica do Firestore.
 export async function applyResult(uid, netChange, gameName, details = {}) {
   let newBalance;
 
@@ -139,11 +116,9 @@ export async function applyResult(uid, netChange, gameName, details = {}) {
 
     const balance = snap.data().brunobetBalance ?? 0;
     newBalance = Math.floor(Math.max(0, balance + netChange));
-
     transaction.update(userRef, { brunobetBalance: newBalance });
   });
 
-  // addDoc fora da transação (Firestore não suporta addDoc dentro de transaction)
   await addDoc(collection(db, "brunobetHistory"), {
     uid,
     gameName,
@@ -153,18 +128,13 @@ export async function applyResult(uid, netChange, gameName, details = {}) {
     createdAt: Date.now(),
   });
 
-  await addXP(uid, netChange > 0 ? 15 : 5);
-  await updateMissions(uid, gameName);
-
   return newBalance;
 }
 
 // ============================================================
-// HISTORY — WITHOUT orderBy to avoid Firestore index requirement
-// We sort client-side instead.
+// HISTORY
 // ============================================================
 export async function getHistory(uid, lim = 30) {
-  // Use only "where" (no orderBy) to avoid composite index requirement
   const q = query(
     collection(db, "brunobetHistory"),
     where("uid", "==", uid),
@@ -172,13 +142,12 @@ export async function getHistory(uid, lim = 30) {
   );
   const snap = await getDocs(q);
   const results = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-  // Sort client-side by createdAt descending
   results.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
   return results.slice(0, lim);
 }
 
 // ============================================================
-// XP & LEVELS
+// XP & LEVELS (mantido para compatibilidade)
 // ============================================================
 export const LEVELS = [
   { name: "Bronze", min: 0, max: 500, class: "level-bronze", icon: "🥉" },
@@ -209,6 +178,222 @@ export async function addXP(uid, amount) {
 }
 
 // ============================================================
+// BRUNOGEMS (BG)
+// Regras: nunca gerada em jogos. Só via ranking e streak.
+// ============================================================
+
+// Crédita BG de forma segura via transaction
+export async function creditGems(uid, amount, reason = "sistema") {
+  if (amount <= 0) return;
+  let newGems;
+
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+    const snap = await transaction.get(userRef);
+    if (!snap.exists()) throw new Error("Usuário não encontrado");
+    const current = snap.data().brunoGemsBalance ?? 0;
+    newGems = current + amount;
+    transaction.update(userRef, { brunoGemsBalance: newGems });
+  });
+
+  await addDoc(collection(db, "gemsHistory"), {
+    uid,
+    amount,
+    reason,
+    createdAt: Date.now(),
+  });
+
+  return newGems;
+}
+
+// Debita BG de forma segura via transaction
+export async function debitGems(uid, amount, reason = "gasto") {
+  if (amount <= 0) throw new Error("Valor inválido");
+  let newGems;
+
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+    const snap = await transaction.get(userRef);
+    if (!snap.exists()) throw new Error("Usuário não encontrado");
+    const current = snap.data().brunoGemsBalance ?? 0;
+    if (current < amount) throw new Error("BrunoGems insuficientes");
+    newGems = current - amount;
+    transaction.update(userRef, { brunoGemsBalance: newGems });
+  });
+
+  await addDoc(collection(db, "gemsHistory"), {
+    uid,
+    amount: -amount,
+    reason,
+    createdAt: Date.now(),
+  });
+
+  return newGems;
+}
+
+export async function getGemsBalance(uid) {
+  const data = await getUserData(uid);
+  return data?.brunoGemsBalance ?? 0;
+}
+
+// ============================================================
+// STREAK DE LOGIN DIÁRIO
+// Começa no 2º dia. Ciclo de 7 dias.
+// Perde streak ao faltar um dia.
+// ============================================================
+const STREAK_REWARDS = {
+  2: 1,
+  3: 1,
+  4: 2,
+  5: 2,
+  6: 3,
+  7: 5,
+};
+
+function todayDateStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function yesterdayDateStr() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// Retorna { streakCount, gemsEarned, alreadyClaimed }
+export async function processStreak(uid) {
+  const today = todayDateStr();
+  const yesterday = yesterdayDateStr();
+  let gemsEarned = 0;
+  let streakCount = 1;
+  let alreadyClaimed = false;
+
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+    const snap = await transaction.get(userRef);
+    if (!snap.exists()) throw new Error("Usuário não encontrado");
+
+    const data = snap.data();
+    const lastLogin = data.lastLoginDate ?? null;
+    const currentStreak = data.streakCount ?? 1;
+    const currentGems = data.brunoGemsBalance ?? 0;
+
+    // Já fez login hoje
+    if (lastLogin === today) {
+      streakCount = currentStreak;
+      alreadyClaimed = true;
+      return;
+    }
+
+    // Veio ontem → mantém streak e incrementa
+    let newStreak;
+    if (lastLogin === yesterday) {
+      newStreak = currentStreak + 1;
+      if (newStreak > 7) newStreak = 1; // reinicia ciclo
+    } else {
+      // Falhou um ou mais dias → reseta
+      newStreak = 1;
+    }
+
+    streakCount = newStreak;
+
+    // Recompensa em BG (dia 1 não tem recompensa)
+    const reward = STREAK_REWARDS[newStreak] ?? 0;
+    gemsEarned = reward;
+
+    const updates = {
+      lastLoginDate: today,
+      streakCount: newStreak,
+    };
+    if (reward > 0) {
+      updates.brunoGemsBalance = currentGems + reward;
+    }
+
+    transaction.update(userRef, updates);
+  });
+
+  if (gemsEarned > 0) {
+    await addDoc(collection(db, "gemsHistory"), {
+      uid,
+      amount: gemsEarned,
+      reason: `streak_dia_${streakCount}`,
+      createdAt: Date.now(),
+    });
+  }
+
+  return { streakCount, gemsEarned, alreadyClaimed };
+}
+
+// ============================================================
+// RANKING SEMANAL POR LUCRO
+// Reset toda segunda-feira.
+// Recompensas: 1º → 10 BG, 2º-5º → 5 BG, demais → 1 BG
+// ============================================================
+
+// Retorna o número da semana (segunda-feira como início)
+function getWeekKey() {
+  const d = new Date();
+  const day = d.getDay(); // 0 = dom, 1 = seg...
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1); // ajusta para segunda
+  const monday = new Date(d.setDate(diff));
+  return `${monday.getFullYear()}-W${String(Math.ceil(monday.getDate() / 7)).padStart(2, "0")}-${monday.getMonth()}`;
+}
+
+// Salva o saldo inicial da semana (chamado no login de segunda ou 1º login da semana)
+export async function ensureWeeklySnapshot(uid) {
+  const weekKey = getWeekKey();
+  const userRef = doc(db, "users", uid);
+  const snap = await getDoc(userRef);
+  if (!snap.exists()) return;
+
+  const data = snap.data();
+  const savedWeek = data.weeklySnapshotKey ?? null;
+
+  if (savedWeek !== weekKey) {
+    // Nova semana — salva saldo atual como base
+    await updateDoc(userRef, {
+      weeklySnapshotKey: weekKey,
+      weeklyStartBalance: data.brunobetBalance ?? 0,
+    });
+  }
+}
+
+// Retorna lucro semanal do usuário
+export function getWeeklyProfit(userData) {
+  const current = userData.brunobetBalance ?? 0;
+  const start = userData.weeklyStartBalance ?? current;
+  return current - start;
+}
+
+// Leaderboard semanal por lucro
+export async function getWeeklyLeaderboard(lim = 20) {
+  const snap = await getDocs(query(collection(db, "users"), limit(200)));
+  const results = snap.docs.map((d) => {
+    const data = { uid: d.id, ...d.data() };
+    data.weeklyProfit = getWeeklyProfit(data);
+    return data;
+  });
+  results.sort((a, b) => b.weeklyProfit - a.weeklyProfit);
+  return results.slice(0, lim).map((r, i) => ({ rank: i + 1, ...r }));
+}
+
+// Distribui BG do ranking (chamado no reset semanal — apenas admin/cron)
+export async function distributeWeeklyRewards() {
+  const board = await getWeeklyLeaderboard(50);
+  for (const entry of board) {
+    let gems = 0;
+    if (entry.rank === 1) gems = 10;
+    else if (entry.rank <= 5) gems = 5;
+    else gems = 1;
+
+    if (gems > 0 && entry.weeklyProfit > 0) {
+      await creditGems(entry.uid, gems, `ranking_semanal_${entry.rank}º`);
+    }
+  }
+}
+
+// ============================================================
 // DAILY MISSIONS
 // ============================================================
 const MISSIONS_DEF = [
@@ -220,26 +405,26 @@ const MISSIONS_DEF = [
     type: "any",
   },
   {
-    id: "play_football",
-    label: "Apostar em futebol",
-    target: 1,
-    reward: 75,
-    type: "Futebol",
-  },
-  { id: "win1", label: "Ganhar 1 aposta", target: 1, reward: 60, type: "win" },
-  {
     id: "play5",
     label: "Jogar 5 partidas",
     target: 5,
-    reward: 120,
+    reward: 100,
     type: "any",
   },
+  { id: "win1", label: "Ganhar 1 aposta", target: 1, reward: 60, type: "win" },
   {
-    id: "play_slots",
+    id: "play_fortune",
     label: "Jogar Fortune Geovan",
     target: 2,
     reward: 40,
     type: "Fortune Geovan",
+  },
+  {
+    id: "play_mines",
+    label: "Jogar Mines 2x",
+    target: 2,
+    reward: 40,
+    type: "Mines",
   },
 ];
 
@@ -266,7 +451,7 @@ export async function getMissions(uid) {
   return missions;
 }
 
-export async function updateMissions(uid, gameName) {
+export async function updateMissions(uid, gameName, isWin = false) {
   const key = todayKey();
   const ref = doc(db, "brunobetMissions", `${uid}_${key}`);
   const snap = await getDoc(ref);
@@ -275,7 +460,9 @@ export async function updateMissions(uid, gameName) {
   let changed = false;
   const missions = data.missions.map((m) => {
     if (m.claimed || m.progress >= m.target) return m;
-    if (m.type === "any" || m.type === gameName) {
+    const matches =
+      m.type === "any" || m.type === gameName || (m.type === "win" && isWin);
+    if (matches) {
       changed = true;
       return { ...m, progress: Math.min(m.target, m.progress + 1) };
     }
@@ -284,37 +471,31 @@ export async function updateMissions(uid, gameName) {
   if (changed) await updateDoc(ref, { missions });
 }
 
-// BUG CORRIGIDO: claimMission agora usa runTransaction para evitar
-// duplo clique ou chamadas paralelas creditarem a recompensa múltiplas vezes.
 export async function claimMission(uid, missionId) {
   const key = todayKey();
   const missionRef = doc(db, "brunobetMissions", `${uid}_${key}`);
   const userRef = doc(db, "users", uid);
-
-  let reward = 0;
-  let missionLabel = "";
-  let newBalance = 0;
+  let reward = 0,
+    missionLabel = "",
+    newBalance = 0;
 
   await runTransaction(db, async (transaction) => {
     const [missionSnap, userSnap] = await Promise.all([
       transaction.get(missionRef),
       transaction.get(userRef),
     ]);
-
     if (!missionSnap.exists()) throw new Error("Missão não encontrada");
     if (!userSnap.exists()) throw new Error("Usuário não encontrado");
 
     const data = missionSnap.data();
     const idx = data.missions.findIndex((m) => m.id === missionId);
     if (idx < 0) throw new Error("Missão não existe");
-
     const m = data.missions[idx];
     if (m.claimed) throw new Error("Missão já resgatada");
     if (m.progress < m.target) throw new Error("Missão não concluída");
 
     reward = m.reward;
     missionLabel = m.label;
-
     const bal = userSnap.data().brunobetBalance ?? 0;
     newBalance = bal + reward;
 
@@ -336,14 +517,406 @@ export async function claimMission(uid, missionId) {
 }
 
 // ============================================================
-// LEADERBOARD — also avoids orderBy + where combo index
+// PETS
 // ============================================================
-export async function getLeaderboard(lim = 20) {
-  const q = query(collection(db, "users"), limit(lim));
-  const snap = await getDocs(q);
-  const results = snap.docs.map((d, i) => ({ uid: d.id, ...d.data() }));
-  results.sort((a, b) => (b.xp || 0) - (a.xp || 0));
-  return results.map((r, i) => ({ rank: i + 1, ...r }));
+export const PETS_DEF = {
+  nanno:        { id: "nanno",        name: "Nanno",        rarity: "Raro",   emoji: "🐱", img: "img/pets/nanno.png" },
+  pet77:        { id: "pet77",        name: "77",           rarity: "Raro",   emoji: "7️⃣", img: "img/pets/77.png" },
+  paulo:        { id: "paulo",        name: "Paulo",        rarity: "Épico",  emoji: "😎", img: "img/pets/paulo.png" },
+  geovan_normal:{ id: "geovan_normal",name: "Geovan",       rarity: "Épico",  emoji: "🟢", img: "img/pets/geovan-normal.png" },
+  gabriel:      { id: "gabriel",      name: "Gabriel",      rarity: "Mítico", emoji: "👑", img: "img/pets/gabriel.png" },
+  geovan_rubik: { id: "geovan_rubik", name: "Geovan Rubik", rarity: "Mítico", emoji: "🧩", img: "img/pets/geovan-rubik.png" },
+};
+
+export const RARITY_BONUS = {
+  Raro: { label: "+2% BC nas apostas ganhas", multiplier: 1.02 },
+  Épico: { label: "+4% BC nas apostas ganhas", multiplier: 1.04 },
+  Mítico: { label: "+7% BC nas apostas ganhas", multiplier: 1.07 },
+};
+
+// Compensação quando inventário cheio — NUNCA BG, só BC ou cancelar
+export const FULL_INVENTORY_COMP = {
+  Raro:   { bc: 300 },
+  Épico:  { bc: 800 },
+  Mítico: { bc: 2000 },
+};
+
+// XP Boost: pet equipado dá XP dobrado por 2h após login
+export const XP_BOOST_DURATION_MS = 2 * 60 * 60 * 1000;
+
+export async function activateXPBoost(uid) {
+  const expiresAt = Date.now() + XP_BOOST_DURATION_MS;
+  await updateDoc(doc(db, "users", uid), { xpBoostExpiresAt: expiresAt });
+  return expiresAt;
+}
+
+export function isXPBoostActive(userData) {
+  return Date.now() < (userData?.xpBoostExpiresAt ?? 0);
+}
+
+// ACESSÓRIOS DE CARD
+export const ACCESSORIES_DEF = {
+  model_minimal:      { id: "model_minimal",      type: "model", name: "Minimalista",    desc: "Design limpo e elegante",              rarity: "Comum", css: "card-model-minimal" },
+  model_ornate:       { id: "model_ornate",       type: "model", name: "Ornamentado",    desc: "Detalhes elaborados e luxuosos",        rarity: "Raro",  css: "card-model-ornate" },
+  model_tech:         { id: "model_tech",         type: "model", name: "Tech/Futurista", desc: "Visual cyberpunk de alta tecnologia",  rarity: "Épico", css: "card-model-tech" },
+  deco_emblem:        { id: "deco_emblem",        type: "deco",  name: "Emblema",        desc: "Ícone de status no canto do card",      rarity: "Comum", css: "card-deco-emblem" },
+  deco_border_epic:   { id: "deco_border_epic",   type: "deco",  name: "Borda Épica",    desc: "Borda animada com aura roxa",           rarity: "Épico", css: "card-deco-border-epic" },
+  deco_border_mythic: { id: "deco_border_mythic", type: "deco",  name: "Borda Mítica",   desc: "Borda dourada pulsante com partículas", rarity: "Mítico",css: "card-deco-border-mythic" },
+};
+
+export const LOOTBOX_ACC_TABLE = {
+  basic:   [ { type: "bc", weight: 80 }, { type: "acc", accId: "model_minimal", weight: 12 }, { type: "acc", accId: "deco_emblem", weight: 8 } ],
+  premium: [ { type: "bc", weight: 60 }, { type: "acc", accId: "model_minimal", weight: 10 }, { type: "acc", accId: "model_ornate", weight: 12 }, { type: "acc", accId: "deco_emblem", weight: 8 }, { type: "acc", accId: "deco_border_epic", weight: 10 } ],
+  elite:   [ { type: "bc", weight: 50 }, { type: "acc", accId: "model_ornate", weight: 12 }, { type: "acc", accId: "model_tech", weight: 10 }, { type: "acc", accId: "deco_border_epic", weight: 12 }, { type: "acc", accId: "deco_border_mythic", weight: 8 }, { type: "acc", accId: "deco_emblem", weight: 8 } ],
+};
+
+export async function addAccessory(uid, accId) {
+  const accDef = ACCESSORIES_DEF[accId];
+  if (!accDef) throw new Error("Acessório inválido");
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+    const snap = await transaction.get(userRef);
+    if (!snap.exists()) throw new Error("Usuário não encontrado");
+    const accs = snap.data().accessories ?? [];
+    if (!accs.includes(accId)) transaction.update(userRef, { accessories: [...accs, accId] });
+  });
+}
+
+export async function equipAccessory(uid, petId, slot, accId) {
+  const data = await getUserData(uid);
+  const pets = data?.pets ?? [];
+  const idx = pets.findIndex(p => p.id === petId);
+  if (idx < 0) throw new Error("Pet não encontrado");
+  const field = slot === "model" ? "equippedModel" : "equippedDeco";
+  pets[idx][field] = accId;
+  await updateDoc(doc(db, "users", uid), { pets });
+}
+
+export async function getUserAccessories(uid) {
+  const data = await getUserData(uid);
+  return data?.accessories ?? [];
+}
+
+export async function getUserPets(uid) {
+  const data = await getUserData(uid);
+  return {
+    pets: data?.pets ?? [],
+    equippedPet: data?.equippedPet ?? null,
+  };
+}
+
+// Adiciona pet ao inventário. Se cheio, retorna { full: true, rarity }
+export async function addPet(uid, petId) {
+  const petDef = PETS_DEF[petId];
+  if (!petDef) throw new Error("Pet inválido");
+
+  let result = { success: false, full: false };
+
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+    const snap = await transaction.get(userRef);
+    if (!snap.exists()) throw new Error("Usuário não encontrado");
+
+    const data = snap.data();
+    const pets = data.pets ?? [];
+
+    if (pets.length >= 3) {
+      result = { success: false, full: true, rarity: petDef.rarity };
+      return;
+    }
+
+    const newPet = {
+      id: petId,
+      name: petDef.name,
+      rarity: petDef.rarity,
+      emoji: petDef.emoji,
+      addedAt: Date.now(),
+    };
+    const newPets = [...pets, newPet];
+    const updates = { pets: newPets };
+
+    // Equipa automaticamente se for o primeiro
+    if (pets.length === 0) updates.equippedPet = petId;
+
+    transaction.update(userRef, updates);
+    result = { success: true, full: false, pet: newPet };
+  });
+
+  return result;
+}
+
+export async function equipPet(uid, petId) {
+  const data = await getUserData(uid);
+  const pets = data?.pets ?? [];
+  if (!pets.find((p) => p.id === petId))
+    throw new Error("Pet não está no inventário");
+  await updateDoc(doc(db, "users", uid), { equippedPet: petId });
+}
+
+export async function removePet(uid, petId) {
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+    const snap = await transaction.get(userRef);
+    if (!snap.exists()) throw new Error("Usuário não encontrado");
+    const data = snap.data();
+    const newPets = (data.pets ?? []).filter((p) => p.id !== petId);
+    const updates = { pets: newPets };
+    if (data.equippedPet === petId) {
+      updates.equippedPet = newPets.length > 0 ? newPets[0].id : null;
+    }
+    transaction.update(userRef, updates);
+  });
+}
+
+// Retorna o multiplicador do pet equipado (para apostas)
+export async function getEquippedPetBonus(uid) {
+  const data = await getUserData(uid);
+  const equippedId = data?.equippedPet ?? null;
+  if (!equippedId) return 1;
+  const petDef = PETS_DEF[equippedId];
+  if (!petDef) return 1;
+  return RARITY_BONUS[petDef.rarity]?.multiplier ?? 1;
+}
+
+// ============================================================
+// LOOTBOXES DE BC
+// Preços: 1000, 10000, 30000 BC
+// Valor esperado sempre menor que o custo (house edge ~30%)
+// ============================================================
+export const LOOTBOX_TIERS = [
+  {
+    id: "basic",
+    label: "Caixa Básica",
+    cost: 1000,
+    rewards: [
+      { amount: 200, weight: 40 },
+      { amount: 500, weight: 30 },
+      { amount: 800, weight: 18 },
+      { amount: 1500, weight: 10 },
+      { amount: 3000, weight: 2 },
+    ],
+  },
+  {
+    id: "premium",
+    label: "Caixa Premium",
+    cost: 10000,
+    rewards: [
+      { amount: 2000, weight: 40 },
+      { amount: 5000, weight: 30 },
+      { amount: 8000, weight: 18 },
+      { amount: 15000, weight: 10 },
+      { amount: 30000, weight: 2 },
+    ],
+  },
+  {
+    id: "elite",
+    label: "Caixa Elite",
+    cost: 30000,
+    rewards: [
+      { amount: 6000, weight: 40 },
+      { amount: 15000, weight: 30 },
+      { amount: 24000, weight: 18 },
+      { amount: 45000, weight: 10 },
+      { amount: 80000, weight: 2 },
+    ],
+  },
+];
+
+function rollLootboxBC(tier) {
+  const total = tier.rewards.reduce((s, r) => s + r.weight, 0);
+  let roll = Math.random() * total;
+  for (const r of tier.rewards) {
+    roll -= r.weight;
+    if (roll <= 0) return r.amount;
+  }
+  return tier.rewards[0].amount;
+}
+
+function rollLootboxDrop(tierId) {
+  const table = LOOTBOX_ACC_TABLE[tierId];
+  if (!table) return { type: "bc" };
+  const total = table.reduce((s, r) => s + r.weight, 0);
+  let roll = Math.random() * total;
+  for (const r of table) {
+    roll -= r.weight;
+    if (roll <= 0) return r;
+  }
+  return table[0];
+}
+
+// Retorna { type, reward?, accId?, accDef?, netChange, newBalance }
+export async function openLootbox(uid, tierId) {
+  const tier = LOOTBOX_TIERS.find((t) => t.id === tierId);
+  if (!tier) throw new Error("Lootbox inválida");
+
+  const drop = rollLootboxDrop(tierId);
+  let reward = 0, newBalance = 0;
+
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+    const snap = await transaction.get(userRef);
+    if (!snap.exists()) throw new Error("Usuário não encontrado");
+
+    const data = snap.data();
+    const bal = data.brunobetBalance ?? 0;
+    if (bal < tier.cost) throw new Error("Saldo insuficiente");
+
+    if (drop.type === "bc") {
+      reward = rollLootboxBC(tier);
+      newBalance = bal - tier.cost + reward;
+      transaction.update(userRef, { brunobetBalance: newBalance });
+    } else {
+      // acessório: apenas debita custo
+      reward = 0;
+      newBalance = bal - tier.cost;
+      const accs = data.accessories ?? [];
+      const newAccs = accs.includes(drop.accId) ? accs : [...accs, drop.accId];
+      transaction.update(userRef, { brunobetBalance: newBalance, accessories: newAccs });
+    }
+  });
+
+  await addDoc(collection(db, "brunobetHistory"), {
+    uid,
+    gameName: "Lootbox",
+    netChange: drop.type === "bc" ? reward - tier.cost : -tier.cost,
+    balanceAfter: newBalance,
+    lootboxTier: tierId,
+    dropType: drop.type,
+    reward: drop.type === "bc" ? reward : drop.accId,
+    createdAt: Date.now(),
+  });
+
+  if (drop.type === "acc") {
+    return { type: "acc", accId: drop.accId, accDef: ACCESSORIES_DEF[drop.accId], netChange: -tier.cost, newBalance };
+  }
+  return { type: "bc", reward, netChange: reward - tier.cost, newBalance };
+}
+
+// ============================================================
+// OVOS (BG) — Lootboxes premium
+// Preços: 5, 10, 25 BG
+// ============================================================
+export const EGG_TIERS = [
+  {
+    id: "egg_basic",
+    label: "Ovo Básico",
+    cost: 5,
+    color: "#4caf50",
+    desc: "Foco em Raros, pequena chance de Épico",
+    table: [
+      { petId: "nanno",        weight: 44 },
+      { petId: "pet77",        weight: 44 },
+      { petId: "paulo",        weight: 10 },
+      { petId: "geovan_normal",weight: 2  },
+    ],
+  },
+  {
+    id: "egg_advanced",
+    label: "Ovo Avançado",
+    cost: 10,
+    color: "#2196f3",
+    desc: "Foco em Épicos, chance de Mítico",
+    table: [
+      { petId: "nanno",        weight: 15 },
+      { petId: "pet77",        weight: 15 },
+      { petId: "paulo",        weight: 38 },
+      { petId: "geovan_normal",weight: 25 },
+      { petId: "gabriel",      weight: 6  },
+      { petId: "geovan_rubik", weight: 1  },
+    ],
+  },
+  {
+    id: "egg_elite",
+    label: "Ovo Elite",
+    cost: 15,
+    color: "#9c27b0",
+    desc: "Equilíbrio entre Épico e Mítico",
+    table: [
+      { petId: "paulo",        weight: 30 },
+      { petId: "geovan_normal",weight: 30 },
+      { petId: "gabriel",      weight: 28 },
+      { petId: "geovan_rubik", weight: 12 },
+    ],
+  },
+  {
+    id: "egg_supreme",
+    label: "Ovo Supremo",
+    cost: 25,
+    color: "#f44336",
+    desc: "Alta chance de Épico, relevante de Mítico",
+    table: [
+      { petId: "paulo",        weight: 35 },
+      { petId: "geovan_normal",weight: 35 },
+      { petId: "gabriel",      weight: 22 },
+      { petId: "geovan_rubik", weight: 8  },
+    ],
+  },
+  {
+    id: "egg_legendary",
+    label: "Ovo Lendário",
+    cost: 40,
+    color: "#ffc107",
+    desc: "Maior chance de pets Míticos",
+    table: [
+      { petId: "paulo",        weight: 20 },
+      { petId: "geovan_normal",weight: 20 },
+      { petId: "gabriel",      weight: 38 },
+      { petId: "geovan_rubik", weight: 22 },
+    ],
+  },
+];
+
+function rollEgg(tier) {
+  const total = tier.table.reduce((s, r) => s + r.weight, 0);
+  let roll = Math.random() * total;
+  for (const r of tier.table) {
+    roll -= r.weight;
+    if (roll <= 0) return r.petId;
+  }
+  return tier.table[0].petId;
+}
+
+// Retorna { petId, petDef, inventoryResult }
+// Se inventoryResult.full === true, chamar resolveFullInventory
+export async function openEgg(uid, tierId) {
+  const tier = EGG_TIERS.find((t) => t.id === tierId);
+  if (!tier) throw new Error("Ovo inválido");
+
+  // Debita BG primeiro
+  await debitGems(uid, tier.cost, `ovo_${tierId}`);
+
+  const petId = rollEgg(tier);
+  const petDef = PETS_DEF[petId];
+  const inventoryResult = await addPet(uid, petId);
+
+  return { petId, petDef, inventoryResult };
+}
+
+// Chamado quando inventário está cheio e jogador escolhe compensação
+// choice: "bc" | "cancel"
+export async function resolveFullInventory(uid, petId, choice) {
+  const petDef = PETS_DEF[petId];
+  if (!petDef) throw new Error("Pet inválido");
+  const comp = FULL_INVENTORY_COMP[petDef.rarity];
+
+  if (choice === "bc") {
+    await runTransaction(db, async (transaction) => {
+      const userRef = doc(db, "users", uid);
+      const snap = await transaction.get(userRef);
+      const bal = snap.data().brunobetBalance ?? 0;
+      transaction.update(userRef, { brunobetBalance: bal + comp.bc });
+    });
+    await addDoc(collection(db, "brunobetHistory"), {
+      uid,
+      gameName: "Ovo (inventário cheio)",
+      netChange: comp.bc,
+      label: `${petDef.name} convertido em BC`,
+      createdAt: Date.now(),
+    });
+    return { received: comp.bc, type: "bc" };
+  }
+  // choice === "cancel" — não faz nada, pet é descartado
+  return { received: 0, type: "cancel" };
 }
 
 // ============================================================
@@ -353,17 +926,13 @@ export async function transferToBrunoBank(uid, amount) {
   amount = Math.floor(amount);
   if (amount <= 0) throw new Error("Valor inválido");
 
-  // BUG CORRIGIDO: também usa transaction para evitar race condition
   await runTransaction(db, async (transaction) => {
     const userRef = doc(db, "users", uid);
     const snap = await transaction.get(userRef);
     if (!snap.exists()) throw new Error("Usuário não encontrado");
-
     const betBal = snap.data().brunobetBalance ?? 0;
     const bankBal = snap.data().brunobankBalance ?? 0;
-
     if (amount > betBal) throw new Error("Saldo insuficiente");
-
     transaction.update(userRef, {
       brunobetBalance: betBal - amount,
       brunobankBalance: bankBal + amount,
@@ -383,6 +952,10 @@ export async function transferToBrunoBank(uid, amount) {
 // FORMATTING
 // ============================================================
 export function formatBC(n) {
+  return Math.floor(Number(n)).toLocaleString("pt-BR");
+}
+
+export function formatBG(n) {
   return Math.floor(Number(n)).toLocaleString("pt-BR");
 }
 

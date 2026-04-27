@@ -1,7 +1,8 @@
-// js/dashboard.js
+// js/dashboard.js — BrunoBet 2.0
 import {
   guardPage,
   formatBC,
+  formatBG,
   formatDate,
   showToast,
   getHistory,
@@ -9,7 +10,8 @@ import {
   claimMission,
   getLevel,
   getXPProgress,
-  formatBC as fBC,
+  processStreak,
+  ensureWeeklySnapshot,
   db,
   doc,
   getDoc,
@@ -18,15 +20,36 @@ import {
 const { user } = await guardPage();
 const uid = user.uid;
 
-// ---- Fetch and display balance + XP ----
+// ── Processa streak e snapshot semanal no login ──
+try {
+  await ensureWeeklySnapshot(uid);
+  const streakResult = await processStreak(uid);
+  if (!streakResult.alreadyClaimed && streakResult.gemsEarned > 0) {
+    showToast(
+      `🔥 Streak dia ${streakResult.streakCount}! +${streakResult.gemsEarned} 💎 BrunoGems!`,
+      "gold",
+    );
+  } else if (!streakResult.alreadyClaimed && streakResult.streakCount > 1) {
+    showToast(`🔥 Streak: ${streakResult.streakCount} dias seguidos!`, "info");
+  }
+} catch (e) {
+  console.warn("[dashboard] streak/snapshot:", e);
+}
+
+// ── Refresh UI ──
 async function refreshUI() {
   const snap = await getDoc(doc(db, "users", uid));
   const data = snap.data() || {};
   const bal = data.brunobetBalance ?? 0;
+  const gems = data.brunoGemsBalance ?? 0;
   const xp = data.xp ?? 0;
+  const streak = data.streakCount ?? 1;
+  const equippedPet = data.equippedPet ?? null;
+  const pets = data.pets ?? [];
 
   document.getElementById("heroBal").textContent = `🪙 ${formatBC(bal)} BC`;
   document.getElementById("headerBal").textContent = `🪙 ${formatBC(bal)}`;
+  document.getElementById("headerGems").textContent = `💎 ${formatBG(gems)}`;
 
   // XP / Level
   const lvl = getLevel(xp);
@@ -36,9 +59,28 @@ async function refreshUI() {
   badge.className = `level-badge ${lvl.class}`;
   document.getElementById("xpBar").style.width = pct + "%";
   document.getElementById("xpVal").textContent = `${xp} XP`;
+
+  // BG display
+  document.getElementById("gemsVal").textContent = `💎 ${formatBG(gems)} BG`;
+
+  // Streak
+  const streakEl = document.getElementById("streakVal");
+  if (streakEl)
+    streakEl.textContent = `🔥 ${streak} dia${streak !== 1 ? "s" : ""}`;
+
+  // Pet equipado
+  const petEl = document.getElementById("equippedPetDisplay");
+  if (petEl) {
+    if (equippedPet) {
+      const pet = pets.find((p) => p.id === equippedPet);
+      petEl.textContent = pet ? `${pet.emoji} ${pet.name}` : "—";
+    } else {
+      petEl.textContent = "Nenhum pet equipado";
+    }
+  }
 }
 
-// ---- History + Stats ----
+// ── Histórico + Stats ──
 async function loadHistory() {
   const history = await getHistory(uid, 20);
   const container = document.getElementById("recentBets");
@@ -62,15 +104,14 @@ async function loadHistory() {
 
       const icons = {
         "Fortune Geovan": "🎰",
-        Crash: "📈",
         "Corrida de Cavalos": "🐎",
-        "Coin Flip": "🪙",
-        Dice: "🎲",
-        Roleta: "🎡",
         Mines: "💣",
-        Futebol: "⚽",
-        Saque: "💸",
+        Blackjack: "🃏",
+        "Double Wheel": "🎡",
+        Lootbox: "📦",
+        Ovo: "🥚",
         Missão: "🎯",
+        Saque: "💸",
       };
       const icon = icons[h.gameName] ?? "🎮";
       const amtClass = isWin ? "win" : isNeutral ? "" : "lose";
@@ -91,7 +132,6 @@ async function loadHistory() {
     })
     .join("");
 
-  // Stats
   const total = wins + losses;
   document.getElementById("statWins").textContent = wins;
   document.getElementById("statLosses").textContent = losses;
@@ -99,7 +139,7 @@ async function loadHistory() {
     total > 0 ? Math.round((wins / total) * 100) + "%" : "—";
 }
 
-// ---- Missions ----
+// ── Missões ──
 async function loadMissions() {
   const missions = await getMissions(uid);
   const container = document.getElementById("missionsContainer");
@@ -134,14 +174,18 @@ async function loadMissions() {
 }
 
 window.claimMissionUI = async (id) => {
-  const reward = await claimMission(uid, id);
-  if (reward) {
-    showToast(`🎯 Missão concluída! +${reward} BC`, "gold");
-    await refreshUI();
-    await loadMissions();
+  try {
+    const reward = await claimMission(uid, id);
+    if (reward) {
+      showToast(`🎯 Missão concluída! +${formatBC(reward)} BC`, "gold");
+      await refreshUI();
+      await loadMissions();
+    }
+  } catch (e) {
+    showToast("Erro ao resgatar missão.", "lose");
   }
 };
 
-// ---- Init ----
+// ── Init ──
 document.getElementById("loader").style.display = "none";
 await Promise.all([refreshUI(), loadHistory(), loadMissions()]);

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>BrunoBet — Meus Pets</title>
+  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/shared.css"/>
+  <style>
+    @keyframes mythicShift { 0%,100%{background-position:0% 50%;} 50%{background-position:100% 50%;} }
+    @keyframes floatUp { 0%{transform:translateY(100%) scale(0);opacity:.6;} 100%{transform:translateY(-120%) scale(1.5);opacity:0;} }
+    @keyframes epicPulse { 0%,100%{box-shadow:0 0 0 2px #ab47bc,0 0 14px rgba(171,71,188,.5);} 50%{box-shadow:0 0 0 3px #ce93d8,0 0 24px rgba(206,147,216,.8);} }
+    @keyframes mythicPulse { 0%,100%{box-shadow:0 0 0 2px #ffd740,0 0 16px rgba(255,215,64,.6);} 50%{box-shadow:0 0 0 4px #ffe57f,0 0 28px rgba(255,229,127,1);} }
+
+    #pageBg { position:fixed; inset:0; z-index:0; transition:background .6s; pointer-events:none; }
+    .page-header,.page-content,nav { position:relative; z-index:1; }
+
+    /* Rarity backgrounds */
+    .rarity-bg-Raro   { background:linear-gradient(135deg,#0d47a1 0%,#1565c0 40%,#0a2d6e 100%); }
+    .rarity-bg-Épico  { background:linear-gradient(135deg,#4a148c 0%,#6a1b9a 40%,#2d0059 100%); }
+    .rarity-bg-Mítico { background:linear-gradient(135deg,#bf360c 0%,#e64a19 30%,#ffd54f 70%,#bf360c 100%); background-size:200% 200%; animation:mythicShift 3s ease infinite; }
+
+    /* Ring glows */
+    .rarity-ring-Raro   { box-shadow:0 0 0 2px #1e88e5,0 4px 24px rgba(30,136,229,.4); }
+    .rarity-ring-Épico  { box-shadow:0 0 0 2px #ab47bc,0 4px 28px rgba(171,71,188,.5); }
+    .rarity-ring-Mítico { box-shadow:0 0 0 2px #ffd740,0 4px 32px rgba(255,215,64,.6); }
+
+    /* Rarity pills */
+    .rarity-pill-Raro   { background:rgba(30,136,229,.35);color:#90caf9;border:1px solid #1e88e5; }
+    .rarity-pill-Épico  { background:rgba(171,71,188,.35);color:#ce93d8;border:1px solid #ab47bc; }
+    .rarity-pill-Mítico { background:rgba(255,215,64,.25);color:#ffe57f;border:1px solid #ffd740; }
+
+    /* Equipped card */
+    .equipped-section { margin:0 16px 20px; }
+    .section-label { font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px; }
+    .equipped-card {
+      border-radius:18px;padding:24px 20px;position:relative;overflow:hidden;
+      display:flex;align-items:center;gap:16px;min-height:130px;
+    }
+    .equipped-card .particles { position:absolute;inset:0;pointer-events:none;overflow:hidden; }
+    .particle { position:absolute;border-radius:50%;opacity:.6;animation:floatUp var(--dur,3s) ease-in infinite; }
+    .equipped-pet-img { width:92px;height:92px;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,.6)); }
+    .equipped-pet-info { position:relative;z-index:1;flex:1; }
+    .equipped-pet-name { font-size:22px;font-weight:900;color:#fff; }
+    .equipped-pet-rarity { display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;margin-top:4px; }
+    .equipped-bonus { font-size:12px;color:rgba(255,255,255,.7);margin-top:6px; }
+    .equipped-xp-boost { font-size:11px;color:#ffd740;margin-top:4px;font-weight:700; }
+    .equipped-tag { position:absolute;top:10px;right:10px;z-index:2;background:var(--gold);color:#000;font-size:10px;font-weight:900;padding:3px 8px;border-radius:6px; }
+    .no-pet-card { border-radius:14px;border:2px dashed var(--border);padding:32px;text-align:center;color:var(--muted); }
+
+    /* Card model styles */
+    .card-model-minimal { border:1px solid rgba(255,255,255,0.15) !important; }
+    .card-model-ornate  { box-shadow:0 0 0 2px #c9a84c,0 0 12px rgba(201,168,76,0.5) !important; }
+    .card-model-tech    { border:1px solid #00e5ff !important;box-shadow:0 0 16px rgba(0,229,255,0.35),inset 0 0 8px rgba(0,229,255,0.08) !important; }
+    .card-deco-emblem::after { content:'⚜️';position:absolute;bottom:8px;right:8px;font-size:18px;z-index:3; }
+    .card-deco-border-epic  { animation:epicPulse 2s ease-in-out infinite !important; }
+    .card-deco-border-mythic{ animation:mythicPulse 1.5s ease-in-out infinite !important; }
+
+    /* Inventory */
+    .inventory-section { margin:0 16px 20px; }
+    .inv-grid { display:flex;gap:10px; }
+    .inv-slot {
+      flex:1;border-radius:14px;border:1px dashed var(--border);background:var(--surface);
+      padding:14px 8px;text-align:center;cursor:pointer;transition:.2s;position:relative;overflow:hidden;
+    }
+    .inv-slot.filled { border-style:solid;border-color:rgba(255,255,255,0.12); }
+    .inv-slot:hover.filled { transform:scale(1.03); }
+    .inv-slot .slot-img { width:60px;height:60px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4)); }
+    .inv-slot .slot-name { font-size:11px;font-weight:700;color:var(--text);margin-top:6px; }
+    .inv-slot .slot-rarity { font-size:10px;color:var(--muted);margin-top:2px; }
+    .inv-slot .slot-equipped-badge { position:absolute;top:6px;right:6px;background:var(--gold);color:#000;font-size:9px;font-weight:900;padding:2px 5px;border-radius:5px; }
+    .inv-slot .slot-actions { display:none;position:absolute;inset:0;background:rgba(0,0,0,.8);border-radius:14px;flex-direction:column;align-items:center;justify-content:center;gap:8px; }
+    .inv-slot:hover.filled .slot-actions { display:flex; }
+    .inv-slot .slot-actions button { width:80%;padding:7px 0;border-radius:8px;border:none;font-weight:700;font-size:12px;cursor:pointer; }
+    .btn-equip  { background:var(--gold);color:#000; }
+    .btn-delete { background:#c62828;color:#fff; }
+    .empty-slot-icon { font-size:28px;color:var(--muted); }
+    .empty-slot-text { font-size:11px;color:var(--muted);margin-top:4px; }
+
+    /* Accessories */
+    .acc-section { margin:0 16px 20px; }
+    .acc-tabs { display:flex;gap:8px;margin-bottom:10px; }
+    .acc-tab { flex:1;padding:8px 0;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;transition:.15s; }
+    .acc-tab.active { background:var(--gold);color:#000;border-color:var(--gold); }
+    .acc-grid { display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px; }
+    .acc-card { border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:12px 8px;text-align:center;cursor:pointer;transition:.2s;position:relative; }
+    .acc-card.locked { opacity:.4;cursor:not-allowed; }
+    .acc-card.equipped-acc { border-color:var(--gold);background:rgba(255,215,0,.06); }
+    .acc-card .acc-icon { font-size:28px;margin-bottom:4px; }
+    .acc-card .acc-name { font-size:11px;font-weight:700;color:var(--text); }
+    .acc-card .acc-rarity { font-size:10px;color:var(--muted);margin-top:2px; }
+    .acc-card .acc-badge { position:absolute;top:4px;right:4px;font-size:9px;font-weight:900;background:var(--gold);color:#000;padding:2px 5px;border-radius:5px; }
+
+    /* Modals */
+    #deleteModal,#accModal { display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.88);align-items:center;justify-content:center; }
+    #deleteModal.show,#accModal.show { display:flex; }
+    .delete-box,.acc-modal-box { background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:320px;width:90%;text-align:center; }
+    .delete-box h3,.acc-modal-box h3 { font-size:17px;color:var(--text);margin:0 0 8px; }
+    .delete-box p,.acc-modal-box p { font-size:13px;color:var(--muted);margin:0 0 14px; }
+    .delete-actions { display:flex;gap:10px; }
+    .delete-actions button { flex:1;padding:12px;border-radius:10px;border:none;font-weight:700;font-size:14px;cursor:pointer; }
+    .btn-confirm-del { background:#c62828;color:#fff; }
+    .btn-cancel-del  { background:var(--surface2,#2a2a2a);color:var(--muted);border:1px solid var(--border); }
+    .acc-modal-pets { display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto; }
+    .acc-pet-opt { display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);cursor:pointer;transition:.15s; }
+    .acc-pet-opt:hover { border-color:var(--gold); }
+    .acc-pet-opt img { width:40px;height:40px;object-fit:contain; }
+    .acc-pet-opt-name { font-weight:700;font-size:14px;color:var(--text); }
+    .acc-modal-cancel { margin-top:12px;width:100%;padding:10px;border-radius:10px;border:none;background:var(--surface2,#2a2a2a);color:var(--muted);font-weight:700;cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div id="pageBg"></div>
+  <div class="loading-overlay" id="loader">
+    <div class="loading-logo">BrunoBet</div>
+    <div class="spinner"></div>
+  </div>
+
+  <div class="page-header">
+    <div class="header-left"><div class="page-title">🐾 Meus Pets</div></div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <div class="balance-chip gems-chip" id="headerGems">💎 —</div>
+      <div class="balance-chip" id="headerBal">🪙 —</div>
+    </div>
+  </div>
+
+  <div class="page-content" style="padding-top:14px;">
+    <div class="equipped-section">
+      <div class="section-label">PET PRINCIPAL</div>
+      <div id="equippedCard"></div>
+    </div>
+    <div class="inventory-section">
+      <div class="section-label">INVENTÁRIO (MAX 3)</div>
+      <div class="inv-grid" id="invGrid"></div>
+    </div>
+    <div class="acc-section">
+      <div class="section-label">ACESSÓRIOS DE CARD</div>
+      <div class="acc-tabs">
+        <button class="acc-tab active" id="accTabModel" onclick="showAccTab('model')">🎨 Modelos</button>
+        <button class="acc-tab" id="accTabDeco" onclick="showAccTab('deco')">✨ Decorações</button>
+      </div>
+      <div class="acc-grid" id="accGrid"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
+    <a href="wallet.html"    class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
+    <a href="games.html"     class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>
+    <a href="lootbox.html"   class="nav-item"><span class="nav-icon">📦</span>Loot</a>
+    <a href="profile.html"   class="nav-item active"><span class="nav-icon">👤</span>Perfil</a>
+  </nav>
+
+  <div id="deleteModal">
+    <div class="delete-box">
+      <h3>🗑️ Excluir Pet</h3>
+      <p id="deleteMsg">Tem certeza? Esta ação não tem reembolso.</p>
+      <div class="delete-actions">
+        <button class="btn-confirm-del" id="btnConfirmDel">Excluir</button>
+        <button class="btn-cancel-del" onclick="document.getElementById('deleteModal').classList.remove('show')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="accModal">
+    <div class="acc-modal-box">
+      <h3 id="accModalTitle">Equipar Acessório</h3>
+      <p id="accModalDesc">Escolha em qual pet equipar:</p>
+      <div class="acc-modal-pets" id="accModalPets"></div>
+      <button class="acc-modal-cancel" onclick="document.getElementById('accModal').classList.remove('show')">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import {
+      guardPage, formatBC, formatBG,
+      db, doc, getDoc,
+      PETS_DEF, RARITY_BONUS, ACCESSORIES_DEF,
+      equipPet, removePet, equipAccessory, isXPBoostActive
+    } from "./js/main.js";
+
+    let uid;
+    let userData = {};
+    let currentAccTab = "model";
+
+    function toast(msg, err=false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.background = err ? "#c62828" : "#2e7d32";
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3500);
+    }
+
+    async function refresh() {
+      const snap = await getDoc(doc(db, "users", uid));
+      userData = snap.data() || {};
+      document.getElementById("headerBal").textContent  = `🪙 ${formatBC(userData.brunobetBalance ?? 0)}`;
+      document.getElementById("headerGems").textContent = `💎 ${formatBG(userData.brunoGemsBalance ?? 0)}`;
+      renderEquipped();
+      renderInventory();
+      renderAccessories();
+    }
+
+    function applyPageTheme(rarity) {
+      const bg = document.getElementById("pageBg");
+      bg.style.animation = "";
+      if (rarity === "Raro")
+        bg.style.background = "linear-gradient(160deg,#0a1e4a 0%,#0d2060 60%,#071535 100%)";
+      else if (rarity === "Épico")
+        bg.style.background = "linear-gradient(160deg,#1a0030 0%,#2d0059 60%,#0d001f 100%)";
+      else if (rarity === "Mítico") {
+        bg.style.background = "linear-gradient(135deg,#3d0000 0%,#7a1800 40%,#ffd54f 100%)";
+        bg.style.backgroundSize = "200% 200%";
+        bg.style.animation = "mythicShift 3s ease infinite";
+      } else {
+        bg.style.background = "";
+      }
+    }
+
+    function renderEquipped() {
+      const equippedId = userData.equippedPet ?? null;
+      const pets = userData.pets ?? [];
+      const container = document.getElementById("equippedCard");
+      if (!equippedId) {
+        applyPageTheme(null);
+        container.innerHTML = `<div class="no-pet-card"><div style="font-size:48px">🥚</div><div style="margin-top:8px;font-size:14px">Nenhum pet equipado</div><div style="font-size:12px;margin-top:4px">Abra ovos na lootbox para ganhar pets!</div></div>`;
+        return;
+      }
+      const petData = pets.find(p => p.id === equippedId);
+      const petDef  = PETS_DEF[equippedId] || {};
+      const rarity  = petData?.rarity || petDef.rarity || "Raro";
+      const bonus   = RARITY_BONUS[rarity] || {};
+      const xpActive = isXPBoostActive(userData);
+      applyPageTheme(rarity);
+      const modelCss = ACCESSORIES_DEF[petData?.equippedModel]?.css || "";
+      const decoCss  = ACCESSORIES_DEF[petData?.equippedDeco]?.css  || "";
+      let particlesHTML = "";
+      if (rarity === "Mítico") {
+        const colors = ["#ffd740","#ff6d00","#ffab40","#fff8e1"];
+        particlesHTML = `<div class="particles">${Array.from({length:12},(_,i)=>`<div class="particle" style="left:${Math.random()*85+5}%;width:${Math.random()*5+3}px;height:${Math.random()*5+3}px;background:${colors[i%colors.length]};--dur:${(Math.random()*2+2).toFixed(1)}s;animation-delay:${(Math.random()*2).toFixed(1)}s"></div>`).join("")}</div>`;
+      }
+      container.innerHTML = `
+        <div class="equipped-card rarity-bg-${rarity} rarity-ring-${rarity} ${modelCss} ${decoCss}">
+          ${particlesHTML}
+          <div class="equipped-tag">PRINCIPAL</div>
+          <img class="equipped-pet-img" src="${petDef.img||""}" alt="${petDef.name||""}" onerror="this.style.display='none'">
+          <div class="equipped-pet-info">
+            <div class="equipped-pet-name">${petData?.emoji||petDef.emoji||"🐾"} ${petData?.name||petDef.name||equippedId}</div>
+            <span class="equipped-pet-rarity rarity-pill-${rarity}">${rarity}</span>
+            <div class="equipped-bonus">${bonus.label||""}</div>
+            <div class="equipped-xp-boost" style="color:${xpActive?"#ffd740":"rgba(255,215,64,.4)"}">⚡ ${xpActive?"XP 2x ativo!":"XP 2x ao fazer login"}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderInventory() {
+      const pets = userData.pets ?? [];
+      const equippedId = userData.equippedPet ?? null;
+      const grid = document.getElementById("invGrid");
+      const slots = [pets[0]||null, pets[1]||null, pets[2]||null];
+      grid.innerHTML = slots.map(pet => {
+        if (!pet) return `<div class="inv-slot"><div class="empty-slot-icon">+</div><div class="empty-slot-text">Vazio</div></div>`;
+        const petDef = PETS_DEF[pet.id] || {};
+        const isEquipped = pet.id === equippedId;
+        const modelCss = ACCESSORIES_DEF[pet.equippedModel]?.css || "";
+        const decoCss  = ACCESSORIES_DEF[pet.equippedDeco]?.css  || "";
+        return `<div class="inv-slot filled rarity-bg-${pet.rarity} ${modelCss} ${decoCss}">
+          ${isEquipped?`<div class="slot-equipped-badge">✓</div>`:""}
+          <img class="slot-img" src="${petDef.img||""}" alt="${pet.name}" onerror="this.style.display='none'">
+          <div class="slot-name">${pet.name}</div>
+          <div class="slot-rarity">${pet.rarity}</div>
+          <div class="slot-actions">
+            ${!isEquipped?`<button class="btn-equip" onclick="doEquip('${pet.id}')">⚡ Equipar</button>`:""}
+            <button class="btn-delete" onclick="askDelete('${pet.id}','${pet.name}')">🗑️ Excluir</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderAccessories() {
+      const ownedAccs = userData.accessories ?? [];
+      const pets = userData.pets ?? [];
+      const grid = document.getElementById("accGrid");
+      const icons = { model_minimal:"🔲",model_ornate:"🏅",model_tech:"🔷",deco_emblem:"⚜️",deco_border_epic:"💜",deco_border_mythic:"✨" };
+      const allAccs = Object.values(ACCESSORIES_DEF).filter(a => a.type === currentAccTab);
+      grid.innerHTML = allAccs.map(acc => {
+        const owned = ownedAccs.includes(acc.id);
+        const field = acc.type === "model" ? "equippedModel" : "equippedDeco";
+        const equippedOn = pets.filter(p => p[field] === acc.id).map(p => p.name);
+        const isOn = equippedOn.length > 0;
+        return `<div class="acc-card ${!owned?"locked":""} ${isOn?"equipped-acc":""}" onclick="${owned?`selectAcc('${acc.id}')`:""}" >
+          ${isOn?`<div class="acc-badge">✓</div>`:""}
+          <div class="acc-icon">${icons[acc.id]||"🎨"}</div>
+          <div class="acc-name">${acc.name}</div>
+          <div class="acc-rarity">${owned?acc.rarity:"🔒 Bloqueado"}</div>
+          ${isOn?`<div style="font-size:9px;color:var(--muted);margin-top:2px">${equippedOn.join(", ")}</div>`:""}
+        </div>`;
+      }).join("");
+    }
+
+    window.showAccTab = (tab) => {
+      currentAccTab = tab;
+      document.getElementById("accTabModel").classList.toggle("active", tab==="model");
+      document.getElementById("accTabDeco").classList.toggle("active",  tab==="deco");
+      renderAccessories();
+    };
+
+    window.selectAcc = (accId) => {
+      const acc = ACCESSORIES_DEF[accId];
+      const pets = userData.pets ?? [];
+      if (!pets.length) { toast("Você não tem pets!", true); return; }
+      const field = acc.type === "model" ? "equippedModel" : "equippedDeco";
+      document.getElementById("accModalTitle").textContent = `Equipar: ${acc.name}`;
+      document.getElementById("accModalDesc").textContent  = `Tipo: ${acc.type==="model"?"Modelo de Card":"Decoração"} — Escolha o pet:`;
+      document.getElementById("accModalPets").innerHTML = pets.map(pet => {
+        const petDef = PETS_DEF[pet.id] || {};
+        const isOn = pet[field] === accId;
+        return `<div class="acc-pet-opt" onclick="doEquipAcc('${accId}','${pet.id}')">
+          <img src="${petDef.img||""}" alt="${pet.name}" onerror="this.style.display='none'">
+          <div class="acc-pet-opt-name">${pet.emoji||""} ${pet.name}${isOn?" ✓":""}</div>
+        </div>`;
+      }).join("");
+      document.getElementById("accModal").classList.add("show");
+    };
+
+    window.doEquipAcc = async (accId, petId) => {
+      document.getElementById("accModal").classList.remove("show");
+      const acc = ACCESSORIES_DEF[accId];
+      try {
+        await equipAccessory(uid, petId, acc.type, accId);
+        toast(`${acc.name} equipado!`);
+        await refresh();
+      } catch(e) { toast(e.message, true); }
+    };
+
+    window.doEquip = async (petId) => {
+      try {
+        await equipPet(uid, petId);
+        toast(`${PETS_DEF[petId]?.name || petId} equipado!`);
+        await refresh();
+      } catch(e) { toast(e.message, true); }
+    };
+
+    window.askDelete = (petId, petName) => {
+      document.getElementById("deleteMsg").textContent = `Excluir ${petName}? Sem reembolso.`;
+      document.getElementById("deleteModal").classList.add("show");
+      document.getElementById("btnConfirmDel").onclick = async () => {
+        document.getElementById("deleteModal").classList.remove("show");
+        try {
+          await removePet(uid, petId);
+          toast(`${petName} excluído.`);
+          await refresh();
+        } catch(e) { toast(e.message, true); }
+      };
+    };
+
+    (async () => {
+      const g = await guardPage();
+      uid = g.user.uid;
+      await refresh();
+      document.getElementById("loader").classList.add("hidden");
+    })();
+  </script>
+  <script type="module" src="js/bloqueio-firebase.js"></script>
+</body>
+</html>

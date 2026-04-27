@@ -27,12 +27,16 @@
     </div>
 
     <!-- ===== BANCA GLOBAL DOS GAMES ===== -->
-    <div style="margin:12px 16px 0;background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:16px">
-        <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px">🏦 Banca dos Jogos</div>
+    <div
+        style="margin:12px 16px 0;background:var(--card);border:1px solid var(--border2);border-radius:20px;padding:16px">
+        <div
+            style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px">
+            🏦 Banca dos Jogos</div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
             <input type="number" id="globalBankInput" class="input" value="500" min="1" placeholder="Valor (BC)"
                 style="flex:1;min-width:100px;max-width:160px" />
-            <button class="btn btn-gold" id="globalBankBtn" onclick="confirmGlobalBankroll()" style="white-space:nowrap">✅ Alocar Banca</button>
+            <button class="btn btn-gold" id="globalBankBtn" onclick="confirmGlobalBankroll()"
+                style="white-space:nowrap">✅ Alocar Banca</button>
         </div>
         <div class="bankroll-display" id="globalBankDisplay" style="margin-top:10px">
             <span style="color:var(--text-muted)">💰 Banca: — <span style="opacity:.6">(defina acima)</span></span>
@@ -207,12 +211,15 @@
                 <span class="bet-preset" onclick="halfBet('mines')">½</span>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px">
-                <button class="btn btn-gold" style="flex:1" id="minesStartBtn" onclick="startMines()">💣 INICIAR</button>
-                <button class="btn btn-green" style="flex:1" id="minesCashBtn" onclick="cashoutMines()" disabled>💰 SACAR</button>
+                <button class="btn btn-gold" style="flex:1" id="minesStartBtn" onclick="startMines()">💣
+                    INICIAR</button>
+                <button class="btn btn-green" style="flex:1" id="minesCashBtn" onclick="cashoutMines()" disabled>💰
+                    SACAR</button>
             </div>
             <!-- Botão jogar novamente (só aparece após perder) -->
             <button class="btn btn-outline btn-full" id="minesPlayAgainBtn" onclick="resetMines()"
-                style="display:none;margin-top:10px;border-color:var(--gold);color:var(--gold)">🔄 Jogar Novamente</button>
+                style="display:none;margin-top:10px;border-color:var(--gold);color:var(--gold)">🔄 Jogar
+                Novamente</button>
         </div>
     </div>
 
@@ -220,7 +227,7 @@
         <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
         <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
         <a href="games.html" class="nav-item active"><span class="nav-icon">🎮</span>Jogos</a>
-        <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
+        <a href="pets.html" class="nav-item"><span class="nav-icon">🐾</span>Pets</a>
         <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
     </nav>
 
@@ -235,9 +242,12 @@
             </div>
             <div class="how-to-box" id="doubleHow" style="display:none">
                 <div class="how-to-title">🎯 Como funciona o Double</div>
-                <div class="how-to-item">🔴 <strong>Vermelho</strong> — 7 em 15 chances. Paga <strong>2x</strong> a aposta.</div>
-                <div class="how-to-item">⚫ <strong>Preto</strong> — 7 em 15 chances. Paga <strong>2x</strong> a aposta.</div>
-                <div class="how-to-item">🟢 <strong>Verde</strong> — 1 em 15 chances. Paga <strong>14x</strong> a aposta!</div>
+                <div class="how-to-item">🔴 <strong>Vermelho</strong> — 7 em 15 chances. Paga <strong>2x</strong> a
+                    aposta.</div>
+                <div class="how-to-item">⚫ <strong>Preto</strong> — 7 em 15 chances. Paga <strong>2x</strong> a aposta.
+                </div>
+                <div class="how-to-item">🟢 <strong>Verde</strong> — 1 em 15 chances. Paga <strong>14x</strong> a
+                    aposta!</div>
                 <div class="how-to-sep"></div>
                 <div class="how-to-item">1. Escolha a cor, defina o valor da aposta e clique em GIRAR.</div>
                 <div class="how-to-item">2. Ganhos e perdas saem da banca global.</div>
@@ -284,18 +294,24 @@
             </div>
             <div class="how-to-box" id="bjHow" style="display:none">
                 <div class="how-to-title">🃏 Como funciona o Blackjack</div>
-                <div class="how-to-item">🎯 <strong>Objetivo:</strong> chegar mais perto de 21 que o dealer sem passar.</div>
-                <div class="how-to-item">🃏 <strong>Cartas:</strong> A = 1 ou 11 · J/Q/K = 10 · demais = valor da carta.</div>
+                <div class="how-to-item">🎯 <strong>Objetivo:</strong> chegar mais perto de 21 que o dealer sem passar.
+                </div>
+                <div class="how-to-item">🃏 <strong>Cartas:</strong> A = 1 ou 11 · J/Q/K = 10 · demais = valor da carta.
+                </div>
                 <div class="how-to-sep"></div>
                 <div class="how-to-item">➕ <strong>HIT</strong> — pede mais uma carta.</div>
                 <div class="how-to-item">✋ <strong>STAND</strong> — fica com as cartas atuais. O dealer joga.</div>
                 <div class="how-to-sep"></div>
-                <div class="how-to-item">🏆 <strong>Vitória normal</strong> — paga <strong>2x</strong> (lucro = aposta).</div>
-                <div class="how-to-item">🃏 <strong>Blackjack</strong> (A + 10/J/Q/K na 1ª mão) — paga <strong>2.5x</strong>!</div>
+                <div class="how-to-item">🏆 <strong>Vitória normal</strong> — paga <strong>2x</strong> (lucro = aposta).
+                </div>
+                <div class="how-to-item">🃏 <strong>Blackjack</strong> (A + 10/J/Q/K na 1ª mão) — paga
+                    <strong>2.5x</strong>!
+                </div>
                 <div class="how-to-item">🤝 <strong>Empate</strong> — aposta devolvida.</div>
                 <div class="how-to-item">💥 <strong>Bust</strong> — passou de 21, perde a aposta.</div>
                 <div class="how-to-sep"></div>
-                <div class="how-to-item">🤖 O <strong>dealer</strong> para em 17+. Em soft 17 pode arriscar mais uma carta.</div>
+                <div class="how-to-item">🤖 O <strong>dealer</strong> para em 17+. Em soft 17 pode arriscar mais uma
+                    carta.</div>
             </div>
             <div class="bj-table">
                 <div class="bj-side">

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>BrunoBet — Perfil</title>
+  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/shared.css"/>
+  <style>
+    /* Rarity backgrounds */
+    .rarity-bg-Raro  { background:linear-gradient(160deg,#0d47a1,#1565c0 50%,#0a2d6e); }
+    .rarity-bg-Épico { background:linear-gradient(160deg,#4a148c,#6a1b9a 50%,#2d0059); }
+    .rarity-bg-Mítico{
+      background:linear-gradient(160deg,#bf360c,#e64a19 30%,#ffd54f 70%,#bf360c);
+      background-size:200% 200%; animation:mythicShift 3s ease infinite;
+    }
+    @keyframes mythicShift{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
+
+    .profile-hero {
+      margin:16px; border-radius:18px; padding:28px 20px;
+      display:flex; flex-direction:column; align-items:center; gap:12px;
+      position:relative; overflow:hidden;
+    }
+    .profile-hero .particles { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+    .particle { position:absolute; border-radius:50%; opacity:.6; animation:floatUp var(--dur,3s) ease-in infinite; }
+    @keyframes floatUp{0%{transform:translateY(100%) scale(0);opacity:.6;}100%{transform:translateY(-120%) scale(1.5);opacity:0;}}
+
+    .profile-avatar {
+      width:72px; height:72px; border-radius:50%; background:rgba(0,0,0,.3);
+      border:3px solid rgba(255,255,255,.3); display:flex; align-items:center;
+      justify-content:center; font-size:28px; font-weight:900; color:#fff;
+      position:relative; z-index:1;
+    }
+    .profile-username { font-size:22px; font-weight:900; color:#fff; position:relative; z-index:1; }
+    .profile-level { font-size:13px; color:rgba(255,255,255,.7); position:relative; z-index:1; }
+
+    .profile-pet-img {
+      width:100px; height:100px; object-fit:contain;
+      filter:drop-shadow(0 4px 16px rgba(0,0,0,.6));
+      position:relative; z-index:1;
+    }
+    .profile-pet-name { font-size:16px; font-weight:700; color:#fff; position:relative; z-index:1; }
+    .profile-rarity-pill {
+      font-size:12px; font-weight:700; padding:3px 12px; border-radius:20px;
+      position:relative; z-index:1;
+    }
+    .rarity-pill-Raro   { background:rgba(30,136,229,.4); color:#90caf9; border:1px solid #1e88e5; }
+    .rarity-pill-Épico  { background:rgba(171,71,188,.4); color:#ce93d8; border:1px solid #ab47bc; }
+    .rarity-pill-Mítico { background:rgba(255,215,64,.3); color:#ffe57f; border:1px solid #ffd740; }
+
+    .no-pet-hero { text-align:center; color:rgba(255,255,255,.6); }
+    .no-pet-hero .big { font-size:48px; margin-bottom:6px; }
+
+    /* Stats grid */
+    .stats-grid {
+      display:grid; grid-template-columns:1fr 1fr; gap:10px;
+      margin:0 16px 20px;
+    }
+    .stat-card {
+      background:var(--surface); border:1px solid var(--border); border-radius:12px;
+      padding:14px 16px;
+    }
+    .stat-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+    .stat-value { font-size:20px; font-weight:900; color:var(--text); margin-top:4px; }
+    .stat-value.gold { color:var(--gold); }
+    .stat-value.green { color:var(--green); }
+    .stat-value.streak { color:#ff9800; }
+  </style>
+</head>
+<body>
+  <div class="loading-overlay" id="loader">
+    <div class="loading-logo">BrunoBet</div>
+    <div class="spinner"></div>
+  </div>
+
+  <div class="page-header">
+    <div class="header-left">
+      <a href="rank.html" style="color:var(--muted);text-decoration:none;font-size:20px;margin-right:8px;">←</a>
+      <div class="page-title">👤 Perfil</div>
+    </div>
+  </div>
+
+  <div class="page-content" style="padding-top:12px;" id="content">
+    <div style="text-align:center;padding:40px;color:var(--muted);">Carregando...</div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
+    <a href="wallet.html"    class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
+    <a href="games.html"     class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>
+    <a href="lootbox.html"   class="nav-item"><span class="nav-icon">📦</span>Loot</a>
+    <a href="profile.html"   class="nav-item active"><span class="nav-icon">👤</span>Perfil</a>
+  </nav>
+
+  <script type="module">
+    import {
+      guardPage, formatBC, formatBG, getLevel,
+      db, doc, getDoc, getWeeklyLeaderboard,
+      PETS_DEF, RARITY_BONUS
+    } from "./js/main.js";
+
+    function makeParticles(rarity, container) {
+      if (rarity === "Raro") return;
+      const colors = rarity === "Mítico"
+        ? ["#ffd740","#ff6d00","#ffab40","#fff"]
+        : ["#ce93d8","#ab47bc","#9c27b0","#fff"];
+      for (let i = 0; i < (rarity === "Mítico" ? 18 : 10); i++) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        const size = 4 + Math.random() * 6;
+        p.style.cssText = `width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}%;--dur:${2+Math.random()*3}s;animation-delay:${Math.random()*3}s;`;
+        container.appendChild(p);
+      }
+    }
+
+    (async () => {
+      await guardPage();
+      const params = new URLSearchParams(location.search);
+      const targetUid = params.get("uid");
+      if (!targetUid) { location.href = "rank.html"; return; }
+
+      const snap = await getDoc(doc(db, "users", targetUid));
+      if (!snap.exists()) {
+        document.getElementById("content").innerHTML = `<div style="text-align:center;padding:40px;color:var(--muted);">Usuário não encontrado.</div>`;
+        document.getElementById("loader").classList.add("hidden");
+        return;
+      }
+      const d = snap.data();
+      const equippedId = d.equippedPet ?? null;
+      const pd = equippedId ? PETS_DEF[equippedId] : null;
+      const rar = pd?.rarity ?? null;
+      const lvl = getLevel(d.xp ?? 0);
+
+      // Weekly rank position
+      const board = await getWeeklyLeaderboard(200);
+      const rankPos = board.findIndex(u => u.uid === targetUid);
+      const rankText = rankPos >= 0 ? `#${rankPos + 1}` : "—";
+      const weeklyProfit = rankPos >= 0 ? board[rankPos].weeklyProfit : 0;
+
+      // Hero
+      const heroBg = rar ? `rarity-bg-${rar}` : "rarity-bg-Raro";
+      let heroInner = "";
+      if (pd) {
+        heroInner = `
+          <img class="profile-pet-img" src="${pd.img}" alt="${pd.name}" onerror="this.style.display='none'">
+          <div class="profile-pet-name">${pd.emoji} ${pd.name}</div>
+          <div class="profile-rarity-pill rarity-pill-${rar}">${rar}</div>`;
+      } else {
+        heroInner = `<div class="no-pet-hero"><div class="big">🐾</div><div>Sem pet equipado</div></div>`;
+      }
+
+      document.getElementById("content").innerHTML = `
+        <div class="profile-hero ${heroBg}">
+          <div class="particles" id="heroParticles"></div>
+          <div class="profile-avatar">${(d.username || "?").charAt(0).toUpperCase()}</div>
+          <div class="profile-username">${d.username || "Jogador"}</div>
+          <div class="profile-level">${lvl.icon} ${lvl.name} — Nível ${lvl.level}</div>
+          ${heroInner}
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Ranking</div>
+            <div class="stat-value gold">${rankText}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Streak</div>
+            <div class="stat-value streak">🔥 ${d.streak ?? 0} dias</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Lucro semanal</div>
+            <div class="stat-value ${weeklyProfit >= 0 ? 'green' : ''}">${weeklyProfit >= 0 ? '+' : ''}${formatBC(weeklyProfit)} BC</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">BrunoGems</div>
+            <div class="stat-value gold">💎 ${formatBG(d.brunoGemsBalance ?? 0)}</div>
+          </div>
+        </div>`;
+
+      if (rar) makeParticles(rar, document.getElementById("heroParticles"));
+      document.getElementById("loader").classList.add("hidden");
+    })();
+  </script>
+  <script type="module" src="js/bloqueio-firebase.js"></script>
+</body>
+</html>

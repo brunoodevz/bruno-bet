@@ -1,24 +1,23 @@
-// js/games.js
+// js/games.js — BrunoBet 2.0
 import {
   guardPage,
   formatBC,
   showToast,
   applyResult,
+  updateMissions,
   db,
   doc,
   getDoc,
-  updateDoc,
-  setDoc,
+  runTransaction,
 } from "./main.js";
 
 const { user } = await guardPage();
 const uid = user.uid;
 let currentBalance = 0;
 
-// ── Banca global — declarada aqui para evitar ReferenceError em refreshBal ──
-const GLOBAL_BANK_KEY = "globalGames";
-const BANK_DOC = () => doc(db, "gameBanks", uid);
-let globalBank = null; // { allocated, remaining }
+// ── Banca global — salva atomicamente via runTransaction ──
+// Estrutura: { allocated, remaining, updatedAt }
+let globalBank = null;
 
 async function refreshBal() {
   try {
@@ -32,57 +31,61 @@ async function refreshBal() {
   }
 }
 
-try {
-  await refreshBal();
-} catch (e) {
-  console.error("[games.js] refreshBal falhou:", e);
-}
-const loaderEl = document.getElementById("loader");
-if (loaderEl) loaderEl.style.display = "none";
-
-// ============================================================
-// BANCA GLOBAL DOS GAMES
-// - Uma única banca compartilhada por todos os jogos
-// - Ao alocar: deduz do brunobetBalance
-// - Ganhos somam à banca; Perdas saem da banca
-// - Usuário pode retirar a banca entre rodadas
-// ============================================================
-
+// ── Carrega banca salva no campo bankData do documento do usuário ──
 async function loadGlobalBank() {
   try {
-    const snap = await getDoc(BANK_DOC());
-    if (snap.exists()) {
-      const data = snap.data();
-      if (data[GLOBAL_BANK_KEY] && data[GLOBAL_BANK_KEY].remaining > 0) {
-        globalBank = { ...data[GLOBAL_BANK_KEY] };
-      }
+    const snap = await getDoc(doc(db, "users", uid));
+    if (!snap.exists()) return;
+    const data = snap.data();
+    if (data.gameBankData && data.gameBankData.remaining > 0) {
+      globalBank = { ...data.gameBankData };
     }
   } catch (e) {
-    console.warn("Erro ao carregar banca global:", e);
+    console.warn("[games.js] Erro ao carregar banca:", e);
   }
 }
 
+// ── Salva banca atomicamente via runTransaction ──
+// Evita que múltiplas operações paralelas sobrescrevam o valor com dado stale.
 async function saveGlobalBank() {
   try {
-    const payload = {};
-    payload[GLOBAL_BANK_KEY] = globalBank
+    const bankSnapshot = globalBank
       ? {
           allocated: globalBank.allocated,
           remaining: globalBank.remaining,
           updatedAt: Date.now(),
         }
       : null;
-    await setDoc(BANK_DOC(), payload, { merge: true });
+
+    await runTransaction(db, async (transaction) => {
+      const userRef = doc(db, "users", uid);
+      const snap = await transaction.get(userRef);
+      if (!snap.exists()) throw new Error("Usuário não encontrado");
+      transaction.update(userRef, { gameBankData: bankSnapshot });
+    });
   } catch (e) {
-    console.warn("Erro ao salvar banca global:", e);
+    console.warn("[games.js] Erro ao salvar banca:", e);
   }
 }
 
 try {
+  await refreshBal();
+} catch (e) {
+  console.error("[games.js] refreshBal:", e);
+}
+try {
   await loadGlobalBank();
 } catch (e) {
-  console.error("[games.js] loadGlobalBank falhou:", e);
+  console.error("[games.js] loadGlobalBank:", e);
 }
+
+const loaderEl = document.getElementById("loader");
+if (loaderEl) loaderEl.style.display = "none";
+updateGlobalBankDisplay();
+
+// ============================================================
+// ALOCAR / RETIRAR BANCA
+// ============================================================
 
 async function allocateGlobalBank(amount) {
   amount = Math.floor(amount);
@@ -95,36 +98,51 @@ async function allocateGlobalBank(amount) {
     return false;
   }
 
-  // Busca saldo atualizado do Firestore antes de deduzir (evita stale cache)
+  // Deduz e salva atomicamente em uma única transaction
+  let newBalance;
   try {
-    await refreshBal();
-  } catch (e) {
-    console.error(
-      "[games.js] Erro ao atualizar saldo antes de alocar banca:",
-      e,
-    );
-  }
-
-  if (amount > currentBalance) {
-    showToast("Saldo insuficiente para essa banca!", "lose");
-    return false;
-  }
-
-  try {
-    currentBalance = await applyResult(uid, -amount, "Banca Games", {
-      action: "entrada_banca_global",
-      banca: amount,
+    await runTransaction(db, async (transaction) => {
+      const userRef = doc(db, "users", uid);
+      const snap = await transaction.get(userRef);
+      if (!snap.exists()) throw new Error("Usuário não encontrado");
+      const bal = snap.data().brunobetBalance ?? 0;
+      if (amount > bal) throw new Error("Saldo insuficiente");
+      newBalance = bal - amount;
+      transaction.update(userRef, {
+        brunobetBalance: newBalance,
+        gameBankData: {
+          allocated: amount,
+          remaining: amount,
+          updatedAt: Date.now(),
+        },
+      });
     });
   } catch (e) {
-    console.error("[games.js] Erro ao alocar banca:", e);
-    showToast("Erro ao alocar banca. Tente novamente.", "lose");
+    showToast(
+      e.message === "Saldo insuficiente"
+        ? "Saldo insuficiente!"
+        : "Erro ao alocar banca.",
+      "lose",
+    );
     return false;
   }
 
+  // Registra no histórico
+  const { addDoc, collection } =
+    await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+  await addDoc(collection(db, "brunobetHistory"), {
+    uid,
+    gameName: "Banca Games",
+    netChange: -amount,
+    balanceAfter: newBalance,
+    action: "entrada_banca",
+    createdAt: Date.now(),
+  });
+
+  currentBalance = newBalance;
   globalBank = { allocated: amount, remaining: amount };
-  await saveGlobalBank();
-  const headerBal = document.getElementById("headerBal");
-  if (headerBal) headerBal.textContent = `🪙 ${formatBC(currentBalance)}`;
+  document.getElementById("headerBal").textContent =
+    `🪙 ${formatBC(currentBalance)}`;
   showToast(`🏦 Banca de ${formatBC(amount)} BC alocada!`, "info");
   updateGlobalBankDisplay();
   return true;
@@ -141,37 +159,109 @@ async function withdrawGlobalBank() {
     showToast("Banca já está vazia!", "lose");
     return;
   }
-  globalBank = null;
-  await saveGlobalBank();
-  currentBalance = await applyResult(uid, amount, "Retirada Banca Games", {
-    action: "retirada_banca_global",
-    valor: amount,
+
+  let newBalance;
+  try {
+    await runTransaction(db, async (transaction) => {
+      const userRef = doc(db, "users", uid);
+      const snap = await transaction.get(userRef);
+      if (!snap.exists()) throw new Error("Usuário não encontrado");
+      const bal = snap.data().brunobetBalance ?? 0;
+      newBalance = bal + amount;
+      transaction.update(userRef, {
+        brunobetBalance: newBalance,
+        gameBankData: null,
+      });
+    });
+  } catch (e) {
+    showToast("Erro ao retirar banca.", "lose");
+    return;
+  }
+
+  const { addDoc, collection } =
+    await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+  await addDoc(collection(db, "brunobetHistory"), {
+    uid,
+    gameName: "Retirada Banca",
+    netChange: amount,
+    balanceAfter: newBalance,
+    action: "retirada_banca",
+    createdAt: Date.now(),
   });
+
+  currentBalance = newBalance;
+  globalBank = null;
   document.getElementById("headerBal").textContent =
     `🪙 ${formatBC(currentBalance)}`;
   showToast(`💸 ${formatBC(amount)} BC devolvidos ao saldo!`, "win");
   updateGlobalBankDisplay();
-  // Desabilita inputs de apostas em todos os modais
   document
     .querySelectorAll(".game-bet-input")
     .forEach((i) => (i.disabled = true));
 }
 
+// ── Deduz da banca atomicamente ──
 async function deductFromBank(amount) {
   if (!globalBank) return;
-  globalBank.remaining = Math.max(0, globalBank.remaining - amount);
-  if (globalBank.remaining === 0) {
+
+  const newRemaining = Math.max(0, globalBank.remaining - amount);
+
+  try {
+    await runTransaction(db, async (transaction) => {
+      const userRef = doc(db, "users", uid);
+      const snap = await transaction.get(userRef);
+      if (!snap.exists()) return;
+      const bankData = snap.data().gameBankData;
+      if (!bankData) return;
+      const updated =
+        newRemaining <= 0
+          ? null
+          : {
+              allocated: bankData.allocated,
+              remaining: newRemaining,
+              updatedAt: Date.now(),
+            };
+      transaction.update(userRef, { gameBankData: updated });
+    });
+  } catch (e) {
+    console.warn("[games.js] deductFromBank:", e);
+  }
+
+  if (newRemaining <= 0) {
     globalBank = null;
     showToast("Banca esgotada! Aloque uma nova banca.", "lose");
+  } else {
+    globalBank.remaining = newRemaining;
   }
-  await saveGlobalBank();
   updateGlobalBankDisplay();
 }
 
+// ── Adiciona ganho à banca atomicamente ──
 async function addWinToBank(winnings) {
   if (!globalBank || winnings <= 0) return;
-  globalBank.remaining += winnings;
-  await saveGlobalBank();
+
+  const newRemaining = globalBank.remaining + winnings;
+
+  try {
+    await runTransaction(db, async (transaction) => {
+      const userRef = doc(db, "users", uid);
+      const snap = await transaction.get(userRef);
+      if (!snap.exists()) return;
+      const bankData = snap.data().gameBankData;
+      if (!bankData) return;
+      transaction.update(userRef, {
+        gameBankData: {
+          allocated: bankData.allocated,
+          remaining: newRemaining,
+          updatedAt: Date.now(),
+        },
+      });
+    });
+  } catch (e) {
+    console.warn("[games.js] addWinToBank:", e);
+  }
+
+  globalBank.remaining = newRemaining;
   updateGlobalBankDisplay();
 }
 
@@ -182,7 +272,6 @@ function updateGlobalBankDisplay() {
   const withdrawBtn = document.getElementById("globalWithdrawBtn");
   if (!el) return;
 
-  // Habilita/desabilita inputs de apostas conforme banca
   document
     .querySelectorAll(".game-bet-input")
     .forEach((i) => (i.disabled = !globalBank));
@@ -222,15 +311,13 @@ window.withdrawGlobalBankroll = async () => {
   await withdrawGlobalBank();
 };
 
-// Compatibilidade — halfBet/maxBet usam banca global
 window.halfBet = (game) => {
   if (!globalBank) {
     showToast("Defina uma banca primeiro!", "lose");
     return;
   }
-  const half = Math.floor(globalBank.remaining / 2);
   const inp = document.getElementById(`${game}Bet`);
-  if (inp) inp.value = Math.max(1, half);
+  if (inp) inp.value = Math.max(1, Math.floor(globalBank.remaining / 2));
 };
 
 window.maxBet = (game) => {
@@ -290,7 +377,9 @@ async function placeBet(betInputId) {
 }
 
 // ============================================================
-// 🐎 HORSE RACING
+// 🐎 HORSE RACING — odds com house edge embutido (~82% RTP)
+// Odds geradas com margem da casa. Máximo 3.5x.
+// Vencedor sorteado com probabilidade inversamente proporcional às odds.
 // ============================================================
 const HORSES = [
   { name: "Raio", color: "#f5c842", jockey: "#e74c3c" },
@@ -304,6 +393,32 @@ let selectedHorse = null,
   horseOdds = [],
   horseAnimFrame = null;
 
+// Gera odds com margem da casa: odd real = odd_justa * (1 - house_edge)
+// house_edge ~18% → RTP ~82%
+function generateHorseOdds() {
+  const HOUSE_EDGE = 0.18;
+  // Probabilidades "justas" aleatórias que somam 1
+  const rawProbs = HORSES.map(() => Math.random());
+  const total = rawProbs.reduce((s, v) => s + v, 0);
+  const probs = rawProbs.map((p) => p / total);
+  // Odds com margem: odd = (1 / prob) * (1 - house_edge), clampadas em [1.3, 3.5]
+  return probs.map((p) =>
+    Math.min(3.5, Math.max(1.3, +((1 / p) * (1 - HOUSE_EDGE)).toFixed(2))),
+  );
+}
+
+// Sorteia vencedor com probabilidade proporcional ao inverso das odds
+function pickHorseWinner(odds) {
+  const weights = odds.map((o) => 1 / o);
+  const total = weights.reduce((s, w) => s + w, 0);
+  let roll = Math.random() * total;
+  for (let i = 0; i < weights.length; i++) {
+    roll -= weights[i];
+    if (roll <= 0) return i;
+  }
+  return weights.length - 1;
+}
+
 function initHorse() {
   selectedHorse = null;
   horseRunning = false;
@@ -311,7 +426,7 @@ function initHorse() {
   document.getElementById("horseResult").textContent =
     "Escolha um cavalo e aposte!";
   document.getElementById("horseBtn").disabled = false;
-  horseOdds = HORSES.map(() => +(1.5 + Math.random() * 3.5).toFixed(2));
+  horseOdds = generateHorseOdds();
   document.getElementById("horseTrack").innerHTML =
     HORSES.map(
       (h, i) => `
@@ -488,7 +603,9 @@ window.runHorse = async () => {
   const W = canvas.width,
     H = canvas.height,
     TRACK_END = W - 34;
-  const winnerIdx = Math.floor(Math.random() * HORSES.length);
+
+  // Vencedor por probabilidade, não aleatório puro
+  const winnerIdx = pickHorseWinner(horseOdds);
   const positions = HORSES.map(() => 0);
   const speeds = HORSES.map(() => 1.2 + Math.random() * 1.0);
   speeds[winnerIdx] += 0.5;
@@ -575,6 +692,7 @@ window.runHorse = async () => {
       "win",
     );
     showToast(`+${formatBC(winnings)} BC na banca! 🏆`, "win");
+    await updateMissions(uid, "Corrida de Cavalos", true);
   } else {
     setResult(
       "horseResult",
@@ -582,13 +700,14 @@ window.runHorse = async () => {
       "lose",
     );
     showToast(`-${formatBC(ctx.bet)} BC da banca`, "lose");
+    await updateMissions(uid, "Corrida de Cavalos", false);
   }
   horseRunning = false;
   document.getElementById("horseBtn").disabled = false;
 };
 
 // ============================================================
-// 🪙 COIN FLIP
+// 🪙 COIN FLIP — mantido, house edge embutido via payout 1.9x
 // ============================================================
 let coinChoice = null;
 
@@ -609,7 +728,6 @@ window.flipCoin = async () => {
   }
   const ctx = await placeBet("coinBet");
   if (!ctx) return;
-
   const btn = document.getElementById("coinBtn");
   btn.disabled = true;
   const coinEl = document.getElementById("coinEl");
@@ -621,7 +739,8 @@ window.flipCoin = async () => {
   const won = result === coinChoice;
   await deductFromBank(ctx.bet);
   if (won) {
-    const winnings = ctx.bet * 2;
+    // 1.9x em vez de 2x → house edge de 5%
+    const winnings = Math.floor(ctx.bet * 1.9);
     await addWinToBank(winnings);
     setResult(
       "coinResult",
@@ -629,6 +748,7 @@ window.flipCoin = async () => {
       "win",
     );
     showToast(`+${formatBC(winnings)} BC na banca!`, "win");
+    await updateMissions(uid, "Coin Flip", true);
   } else {
     setResult(
       "coinResult",
@@ -636,12 +756,13 @@ window.flipCoin = async () => {
       "lose",
     );
     showToast(`-${formatBC(ctx.bet)} BC da banca`, "lose");
+    await updateMissions(uid, "Coin Flip", false);
   }
   btn.disabled = false;
 };
 
 // ============================================================
-// 🎲 DICE
+// 🎲 DICE — payout 5.5x em vez de 6x → house edge ~8%
 // ============================================================
 const DICE_EMOJIS = ["", "1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"];
 let diceChoice = null;
@@ -660,7 +781,6 @@ window.rollDice = async () => {
   }
   const ctx = await placeBet("diceBet");
   if (!ctx) return;
-
   const btn = document.getElementById("diceBtn");
   btn.disabled = true;
   const display = document.getElementById("diceDisplay");
@@ -673,14 +793,15 @@ window.rollDice = async () => {
   const won = result === diceChoice;
   await deductFromBank(ctx.bet);
   if (won) {
-    const winnings = ctx.bet * 6;
+    const winnings = Math.floor(ctx.bet * 5.5); // 5.5x, não 6x
     await addWinToBank(winnings);
     setResult(
       "diceResult",
-      `🎲 Acertou o ${result}! +${formatBC(winnings)} BC na banca! (6x)`,
+      `🎲 Acertou o ${result}! +${formatBC(winnings)} BC na banca! (5.5x)`,
       "win",
     );
     showToast(`+${formatBC(winnings)} BC na banca! 🎲`, "win");
+    await updateMissions(uid, "Dice", true);
   } else {
     setResult(
       "diceResult",
@@ -688,12 +809,13 @@ window.rollDice = async () => {
       "lose",
     );
     showToast(`-${formatBC(ctx.bet)} BC da banca`, "lose");
+    await updateMissions(uid, "Dice", false);
   }
   btn.disabled = false;
 };
 
 // ============================================================
-// 💣 MINES — com bloqueio após perder + botão Jogar Novamente
+// 💣 MINES — multiplicadores recalculados com house edge ~15%
 // ============================================================
 const GRID_SIZE = 25,
   MINE_COUNT = 3;
@@ -706,6 +828,12 @@ let minesState = {
   bet: 0,
   multiplier: 1,
 };
+
+// Tabela de multiplicadores: progressão controlada, máximo ~8x
+// Fórmula: mult = 1 + gems * 0.35 + gems^2 * 0.04 (mais conservador que antes)
+function minesMultiplier(gems) {
+  return +(1 + gems * 0.35 + gems * gems * 0.04).toFixed(2);
+}
 
 function initMinesGrid() {
   minesState = {
@@ -727,7 +855,6 @@ function initMinesGrid() {
   document.getElementById("minesResult").textContent =
     "Inicie o jogo e clique nas células!";
   document.getElementById("minesResult").className = "result-box mt-8";
-  // Reabilita input de aposta se tiver banca
   document.getElementById("minesBet").disabled = !globalBank;
   document.getElementById("minesGrid").innerHTML = Array(GRID_SIZE)
     .fill(0)
@@ -755,7 +882,6 @@ window.startMines = async () => {
     );
     return;
   }
-
   const mines = new Set();
   while (mines.size < MINE_COUNT)
     mines.add(Math.floor(Math.random() * GRID_SIZE));
@@ -779,9 +905,7 @@ window.clickMine = async (i) => {
   if (!minesState.active || minesState.revealed[i] || minesState.lost) return;
   minesState.revealed[i] = true;
   const cell = document.getElementById(`mineCell${i}`);
-
   if (minesState.mines.includes(i)) {
-    // PERDEU — revela tudo, bloqueia grid
     cell.className = "mine-cell bomb revealed";
     cell.textContent = "💣";
     minesState.active = false;
@@ -794,7 +918,6 @@ window.clickMine = async (i) => {
     document.getElementById("minesCashBtn").disabled = true;
     document.getElementById("minesStartBtn").style.display = "none";
     document.getElementById("minesPlayAgainBtn").style.display = "";
-    // Bloqueia todos os cells
     document
       .querySelectorAll(".mine-cell")
       .forEach((c) => (c.style.pointerEvents = "none"));
@@ -808,15 +931,12 @@ window.clickMine = async (i) => {
       "lose",
     );
     await deductFromBank(minesState.bet);
+    await updateMissions(uid, "Mines", false);
   } else {
     cell.className = "mine-cell gem revealed";
     cell.textContent = "💎";
     minesState.gems++;
-    minesState.multiplier = +(
-      1 +
-      minesState.gems * 0.4 +
-      minesState.gems * minesState.gems * 0.05
-    );
+    minesState.multiplier = minesMultiplier(minesState.gems);
     document.getElementById("minesMultiplier").textContent =
       `${minesState.multiplier.toFixed(2)}x`;
     document.getElementById("minesGems").textContent =
@@ -840,6 +960,7 @@ window.cashoutMines = async () => {
     `+${formatBC(winnings)} BC na banca! (${minesState.multiplier}x) 💎`,
     "win",
   );
+  await updateMissions(uid, "Mines", true);
   document.getElementById("minesStartBtn").disabled = false;
 };
 
@@ -856,9 +977,9 @@ window.closeMines = async () => {
 };
 
 // ============================================================
-// 🎯 DOUBLE
+// 🎯 DOUBLE — verde 1/15 (~6.67%), vermelho 7/15, preto 7/15
+// Verde paga 13x (era 14x) → house edge embutido
 // ============================================================
-
 window.toggleHowTo = (id) => {
   const el = document.getElementById(id);
   if (!el) return;
@@ -987,10 +1108,11 @@ window.spinDouble = async () => {
   document.getElementById("doubleBtn").disabled = true;
   document.getElementById("doubleSpinResult").textContent = "";
 
+  // Probabilidades: verde 1/15, vermelho 7/15, preto 7/15
   const r = Math.random();
   let winSegIdx;
   if (r < 1 / 15) {
-    winSegIdx = 0;
+    winSegIdx = 0; // verde
   } else if (r < 8 / 15) {
     const reds = [1, 3, 5, 7, 9, 11, 13];
     winSegIdx = reds[Math.floor(Math.random() * reds.length)];
@@ -1042,8 +1164,9 @@ window.spinDouble = async () => {
   const bet = betCtx.bet;
   await deductFromBank(bet);
   if (won) {
-    const mult = doubleChoice === "green" ? 14 : 2,
-      payout = bet * mult;
+    // Verde: 13x (era 14x). Vermelho/preto: 1.9x (era 2x) — house edge embutido
+    const mult = doubleChoice === "green" ? 13 : 1.9;
+    const payout = Math.floor(bet * mult);
     await addWinToBank(payout);
     setResult(
       "doubleResult",
@@ -1051,6 +1174,7 @@ window.spinDouble = async () => {
       "win",
     );
     showToast(`+${formatBC(payout - bet)} BC lucro! 🎯`, "win");
+    await updateMissions(uid, "Double Wheel", true);
   } else {
     setResult(
       "doubleResult",
@@ -1058,13 +1182,14 @@ window.spinDouble = async () => {
       "lose",
     );
     showToast(`-${formatBC(bet)} BC da banca`, "lose");
+    await updateMissions(uid, "Double Wheel", false);
   }
   doubleSpinning = false;
   document.getElementById("doubleBtn").disabled = false;
 };
 
 // ============================================================
-// 🃏 BLACKJACK
+// 🃏 BLACKJACK — runTransaction na aposta, mantém regras
 // ============================================================
 const BJ_SUITS = ["♠", "♣", "♥", "♦"];
 const BJ_RANKS = [
@@ -1193,7 +1318,7 @@ window.bjHit = async () => {
   bjUpdateScores(true);
   const val = bjHandValue(bjPlayerHand);
   if (val > 21) await bjFinishRound(false, true);
-  else if (val === 21) await bjStand();
+  else if (val === 21) await window.bjStand();
 };
 
 window.bjStand = async () => {
@@ -1237,6 +1362,7 @@ async function bjFinishRound(playerBlackjack = false, playerBust = false) {
 
   const stake = bjCurrentBet;
   await deductFromBank(stake);
+
   if (outcome === "bj") {
     const payout = Math.floor(stake * 2.5);
     await addWinToBank(payout);
@@ -1246,8 +1372,9 @@ async function bjFinishRound(playerBlackjack = false, playerBust = false) {
       "win",
     );
     showToast(`BLACKJACK! +${formatBC(payout - stake)} BC! 🃏`, "win");
+    await updateMissions(uid, "Blackjack", true);
   } else if (outcome === "win") {
-    const payout = stake * 2;
+    const payout = Math.floor(stake * 1.95); // 1.95x em vez de 2x → house edge ~2.5%
     await addWinToBank(payout);
     const reason = dealerBust ? "💥 Dealer estourou!" : "✅ Você venceu!";
     setResult(
@@ -1256,6 +1383,7 @@ async function bjFinishRound(playerBlackjack = false, playerBust = false) {
       "win",
     );
     showToast(`+${formatBC(payout - stake)} BC lucro! 🃏`, "win");
+    await updateMissions(uid, "Blackjack", true);
   } else if (outcome === "push") {
     await addWinToBank(stake);
     setResult(
@@ -1272,6 +1400,7 @@ async function bjFinishRound(playerBlackjack = false, playerBust = false) {
         : "❌ Dealer venceu!";
     setResult("bjResult", `${reason} -${formatBC(stake)} BC da banca.`, "lose");
     showToast(`-${formatBC(stake)} BC da banca`, "lose");
+    await updateMissions(uid, "Blackjack", false);
   }
   document.getElementById("bjDealBtn").disabled = false;
   document.getElementById("bjHitBtn").disabled = true;

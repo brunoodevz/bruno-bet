@@ -286,7 +286,7 @@
             </div>
         </div>
         <hr class="maint-divider">
-        <div class="maint-footer"><span>Bruno Business Xperience · BrunoBet</span></div>
+        <div class="maint-footer"><span>Bruno Blockchain Xperience · BrunoBet</span></div>
     </div>
     <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -309,7 +309,6 @@
             const d = snap.data();
 
             if (d.brunobet === false) { window.location.replace("/index.html"); return; }
-
             const msg = d.maintenanceMessage || "";
             const msgEl = document.getElementById("maint-custom");
             if (msgEl) { msgEl.textContent = msg ? "💬 " + msg : ""; msgEl.style.display = msg ? "block" : "none"; }

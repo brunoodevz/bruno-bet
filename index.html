@@ -40,9 +40,7 @@
                     <label>Senha</label>
                     <div class="senha-container">
                         <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" />
-                        <button type="button" class="toggle-password" onclick="toggleSenha()">
-                            👁
-                        </button>
+                        <button type="button" class="toggle-password" onclick="toggleSenha()">👁</button>
                     </div>
                 </div>
                 <button class="btn-primary" id="loginBtn">
@@ -61,15 +59,10 @@
                     <label>Senha</label>
                     <div class="senha-container">
                         <input type="password" id="regPass" placeholder="min. 6 caracteres" />
-                        <button type="button" class="toggle-password" onclick="toggleSenha('regPass')">
-                            👁
-                        </button>
+                        <button type="button" class="toggle-password" onclick="toggleSenha('regPass')">👁</button>
                     </div>
                 </div>
-                <div class="input-wrap">
-                    <label>Código de Indicação <span style="color:var(--muted)">(opcional)</span></label>
-                    <input type="text" id="regCode" placeholder="EX: BRU-XXXXX" style="text-transform:uppercase" />
-                </div>
+                <!-- Código de indicação REMOVIDO — evitar abuso de bônus infinitos -->
                 <button class="btn-primary" id="registerBtn">
                     <span class="btn-text">CRIAR CONTA</span>
                     <span class="btn-spinner hidden"></span>
@@ -81,42 +74,24 @@
     </div>
 
     <footer class="footer">
-
         <div class="footer-top">
-
             <div class="bbx-badge">
                 <a href="https://bbx-experience.vercel.app" target="_blank" rel="noopener noreferrer"
                     style="text-decoration: none; color: antiquewhite;">BBX</a>
             </div>
-
-            <div class="bbx-name">
-                Bruno Blockchain Experience
-            </div>
-
+            <div class="bbx-name">Bruno Blockchain Experience</div>
         </div>
-
         <div class="footer-ecosystem">
-
-            <a href="https://brunobank.vercel.app" class="ecosystem-link brunobank">
-                BrunoBank
-            </a>
-
+            <a href="https://brunobank.vercel.app" class="ecosystem-link brunobank">BrunoBank</a>
             <span class="divider"></span>
-
-            <a href="index.html" class="ecosystem-link brunobet">
-                BrunoBet
-            </a>
-
+            <a href="index.html" class="ecosystem-link brunobet">BrunoBet</a>
         </div>
-
         <div class="disclaimer">
             🪙 Plataforma fictícia com <strong>BrunoCoins</strong>. Sem dinheiro real.
         </div>
-
         <div class="footer-bottom">
             © <span id="year"></span> Bruno • Todos os direitos reservados
         </div>
-
     </footer>
 
     <script>
@@ -127,9 +102,7 @@
             if (!input) return;
             input.type = input.type === "password" ? "text" : "password";
         }
-    </script>
 
-    <script>
         function switchTab(tab) {
             document.getElementById("panelLogin").classList.toggle("active", tab === "login");
             document.getElementById("panelReg").classList.toggle("active", tab === "register");
@@ -139,20 +112,20 @@
             document.getElementById("msg").className = "msg-box";
         }
 
-        // Floating particles
+        // Partículas flutuantes
         const container = document.getElementById("particles");
         for (let i = 0; i < 30; i++) {
             const p = document.createElement("div");
             p.className = "particle";
             p.style.cssText = `
-        left:${Math.random() * 100}%;
-        top:${Math.random() * 100}%;
-        width:${2 + Math.random() * 3}px;
-        height:${2 + Math.random() * 3}px;
-        animation-delay:${Math.random() * 6}s;
-        animation-duration:${5 + Math.random() * 8}s;
-        opacity:${0.2 + Math.random() * 0.5};
-      `;
+                left:${Math.random() * 100}%;
+                top:${Math.random() * 100}%;
+                width:${2 + Math.random() * 3}px;
+                height:${2 + Math.random() * 3}px;
+                animation-delay:${Math.random() * 6}s;
+                animation-duration:${5 + Math.random() * 8}s;
+                opacity:${0.2 + Math.random() * 0.5};
+            `;
             container.appendChild(p);
         }
     </script>
@@ -162,15 +135,10 @@
         import {
             signInWithEmailAndPassword,
             createUserWithEmailAndPassword,
-            onAuthStateChanged,
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
         import {
-            doc, getDoc, setDoc, getDocs, updateDoc,
-            collection, query, where, addDoc,
+            doc, getDoc, setDoc, getDocs, collection, query, where,
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-        // Do NOT auto-redirect — user must always log in manually.
-        // Clear any stale session on page load.
 
         function toEmail(u) { return u.toLowerCase().trim() + "@brunobank.fake"; }
 
@@ -187,7 +155,7 @@
             btn.disabled = loading;
         }
 
-        // LOGIN
+        // ── LOGIN ──
         document.getElementById("loginBtn").addEventListener("click", async () => {
             const u = document.getElementById("loginUser").value.trim().toLowerCase();
             const p = document.getElementById("loginPass").value;
@@ -207,11 +175,10 @@
             if (e.key === "Enter") document.getElementById("loginBtn").click();
         });
 
-        // REGISTER
+        // ── REGISTER ──
         document.getElementById("registerBtn").addEventListener("click", async () => {
             const u = document.getElementById("regUser").value.trim().toLowerCase();
             const p = document.getElementById("regPass").value;
-            const code = document.getElementById("regCode").value.trim().toUpperCase().replace(/[-\s]/g, "");
 
             if (!u || u.length < 3) { setMsg("Username deve ter pelo menos 3 caracteres.", "error"); return; }
             if (!/^[a-z0-9_]+$/.test(u)) { setMsg("Username inválido. Use letras, números ou _.", "error"); return; }
@@ -219,46 +186,54 @@
 
             setLoading("registerBtn", true);
 
-            let referrerUid = null, referrerData = null;
-            if (code) {
-                const q = query(collection(db, "users"), where("referralCode", "==", code));
-                const snap = await getDocs(q);
-                if (snap.empty) { setMsg("Código de indicação inválido.", "error"); setLoading("registerBtn", false); return; }
-                referrerUid = snap.docs[0].id;
-                referrerData = snap.docs[0].data();
+            // Verifica se username já existe
+            try {
+                const q = query(collection(db, "users"), where("username", "==", u));
+                const existing = await getDocs(q);
+                if (!existing.empty) {
+                    setMsg("Username já está em uso.", "error");
+                    setLoading("registerBtn", false);
+                    return;
+                }
+            } catch {
+                // continua mesmo se verificação falhar
             }
 
             try {
                 const cred = await createUserWithEmailAndPassword(auth, toEmail(u), p);
-                const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-                let cod = u.slice(0, 3).toUpperCase();
-                for (let i = 0; i < 5; i++) cod += chars[Math.floor(Math.random() * chars.length)];
 
-                const BONUS_NEW = 500, BONUS_REF = 500;
+                // ── Schema 2.0 — campos completos desde o cadastro ──
+                const today = new Date();
+                const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
 
                 await setDoc(doc(db, "users", cred.user.uid), {
                     username: u,
-                    referralCode: cod,
+
+                    // Economia
                     brunobankBalance: 0,
-                    brunobetBalance: BONUS_NEW, // Welcome bonus in BrunoBet
+                    brunobetBalance: 1000,   // bônus de boas-vindas 2.0 (reduzido)
+                    brunoGemsBalance: 0,      // BrunoGems — começa zerado
+
+                    // XP (mantido para compatibilidade)
                     xp: 0,
+
+                    // Streak
+                    streakCount: 1,
+                    lastLoginDate: todayStr,
+
+                    // Ranking semanal
+                    weeklyStartBalance: 1000,
+                    weeklySnapshotKey: "",    // será preenchido no primeiro guardPage
+
+                    // Pets
+                    pets: [],
+                    equippedPet: null,
+
                     createdAt: Date.now(),
-                    ...(referrerUid ? { referredBy: code } : {}),
                 });
 
-                if (referrerUid && referrerData) {
-                    await updateDoc(doc(db, "users", referrerUid), {
-                        brunobetBalance: (referrerData.brunobetBalance || 0) + BONUS_REF,
-                    });
-                }
-
                 sessionStorage.setItem("bb_tab_auth", "1");
-                setMsg(
-                    referrerUid
-                        ? `Conta criada! Você ganhou ${BONUS_NEW} BC de boas-vindas! 🎉`
-                        : `Conta criada! Bônus de ${BONUS_NEW} BC adicionado! 🎉`,
-                    "success"
-                );
+                setMsg("Conta criada! Bônus de 1000 BC adicionado! 🎉", "success");
                 setTimeout(() => window.location.href = "dashboard.html", 1500);
             } catch (err) {
                 if (err.code === "auth/email-already-in-use") setMsg("Username já está em uso.", "error");

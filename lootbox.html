@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>BrunoBet — Lootbox</title>
+  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/shared.css"/>
+  <style>
+    .tab-row { display:flex; gap:8px; margin:0 16px 16px; }
+    .tab-btn {
+      flex:1; padding:10px 0; border-radius:10px; border:1px solid var(--border);
+      background:var(--surface); color:var(--muted); font-weight:700; font-size:13px;
+      cursor:pointer; transition:.15s;
+    }
+    .tab-btn.active { background:var(--gold); color:#000; border-color:var(--gold); }
+
+    .section-title {
+      font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;
+      letter-spacing:1px; padding:0 16px 8px;
+    }
+
+    /* ── BC Lootboxes ── */
+    .loot-grid { display:flex; flex-direction:column; gap:12px; padding:0 16px 16px; }
+    .loot-card {
+      background:var(--surface); border:1px solid var(--border); border-radius:14px;
+      padding:16px; display:flex; align-items:center; gap:14px;
+    }
+    .loot-icon { font-size:36px; width:50px; text-align:center; flex-shrink:0; }
+    .loot-info { flex:1; }
+    .loot-name { font-size:16px; font-weight:700; color:var(--text); }
+    .loot-desc { font-size:12px; color:var(--muted); margin-top:2px; }
+    .loot-cost { font-size:14px; font-weight:700; color:var(--gold); margin-top:4px; }
+    .loot-btn {
+      padding:10px 18px; border-radius:10px; border:none; font-weight:700; font-size:13px;
+      cursor:pointer; transition:.15s; background:var(--gold); color:#000;
+    }
+    .loot-btn:active { opacity:.75; transform:scale(.97); }
+
+    /* ── Egg cards ── */
+    .egg-grid { display:flex; flex-direction:column; gap:12px; padding:0 16px 16px; }
+    .egg-card {
+      background:var(--surface); border-radius:14px; padding:16px;
+      display:flex; align-items:center; gap:14px;
+      border:1px solid rgba(255,255,255,0.08);
+      position:relative; overflow:hidden;
+    }
+    .egg-card::before {
+      content:''; position:absolute; inset:0; opacity:.06;
+      background:var(--egg-color);
+    }
+    .egg-icon { font-size:38px; width:50px; text-align:center; flex-shrink:0; position:relative; }
+    .egg-info { flex:1; }
+    .egg-name { font-size:16px; font-weight:700; color:var(--text); }
+    .egg-desc { font-size:12px; color:var(--muted); margin-top:2px; }
+    .egg-cost { font-size:13px; font-weight:700; margin-top:4px; }
+    .egg-btn {
+      padding:10px 16px; border-radius:10px; border:none; font-weight:700; font-size:13px;
+      cursor:pointer; transition:.15s; color:#000;
+    }
+    .egg-btn:active { opacity:.75; transform:scale(.97); }
+
+    /* ── Animation overlay ── */
+    #animOverlay {
+      display:none; position:fixed; inset:0; z-index:999;
+      background:rgba(0,0,0,.92); flex-direction:column;
+      align-items:center; justify-content:center; gap:20px;
+    }
+    #animOverlay.show { display:flex; }
+    .anim-egg {
+      font-size:90px; animation:eggShake 0.5s ease-in-out infinite;
+      filter:drop-shadow(0 0 20px var(--anim-glow, #fff));
+    }
+    @keyframes eggShake {
+      0%,100%{transform:rotate(-8deg) scale(1);}
+      50%{transform:rotate(8deg) scale(1.08);}
+    }
+    .anim-reveal {
+      display:none; flex-direction:column; align-items:center; gap:12px;
+      animation:fadeInUp .4s ease;
+    }
+    .anim-reveal.show { display:flex; }
+    @keyframes fadeInUp {
+      from{opacity:0;transform:translateY(30px);}
+      to{opacity:1;transform:translateY(0);}
+    }
+    .anim-pet-img {
+      width:120px; height:120px; object-fit:contain;
+      border-radius:16px; padding:8px;
+    }
+    .anim-pet-name { font-size:22px; font-weight:900; color:var(--text); }
+    .anim-rarity {
+      font-size:14px; font-weight:700; padding:4px 14px; border-radius:20px;
+    }
+    .anim-rarity.Raro   { background:#1565c0; color:#90caf9; }
+    .anim-rarity.Épico  { background:#4a148c; color:#ce93d8; }
+    .anim-rarity.Mítico { background:#e65100; color:#ffcc80; }
+
+    .anim-btn {
+      padding:12px 32px; border-radius:12px; border:none; font-weight:700;
+      font-size:15px; cursor:pointer; background:var(--gold); color:#000;
+      margin-top:4px;
+    }
+
+    /* ── Full inventory modal ── */
+    #fullModal {
+      display:none; position:fixed; inset:0; z-index:1000;
+      background:rgba(0,0,0,.88); align-items:center; justify-content:center;
+    }
+    #fullModal.show { display:flex; }
+    .full-box {
+      background:var(--surface); border:1px solid var(--border); border-radius:16px;
+      padding:24px; max-width:320px; width:90%; text-align:center;
+    }
+    .full-box h3 { font-size:18px; color:var(--text); margin:0 0 8px; }
+    .full-box p  { font-size:13px; color:var(--muted); margin:0 0 16px; }
+    .full-actions { display:flex; gap:10px; }
+    .full-actions button {
+      flex:1; padding:12px; border-radius:10px; border:none; font-weight:700;
+      font-size:14px; cursor:pointer;
+    }
+    .btn-bc  { background:var(--gold); color:#000; }
+    .btn-cancel { background:var(--surface2); color:var(--muted); border:1px solid var(--border); }
+
+    /* ── BC loot reward modal ── */
+    #rewardModal {
+      display:none; position:fixed; inset:0; z-index:1000;
+      background:rgba(0,0,0,.88); align-items:center; justify-content:center;
+    }
+    #rewardModal.show { display:flex; }
+    .reward-box {
+      background:var(--surface); border:1px solid var(--gold); border-radius:16px;
+      padding:28px 24px; max-width:300px; width:90%; text-align:center;
+    }
+    .reward-box .r-icon { font-size:52px; margin-bottom:8px; }
+    .reward-box .r-label { font-size:14px; color:var(--muted); }
+    .reward-box .r-amount { font-size:28px; font-weight:900; color:var(--gold); margin:4px 0 16px; }
+    .reward-box button {
+      padding:12px 32px; border-radius:10px; border:none; background:var(--gold);
+      color:#000; font-weight:700; font-size:14px; cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="loading-overlay" id="loader">
+    <div class="loading-logo">BrunoBet</div>
+    <div class="spinner"></div>
+  </div>
+
+  <div class="page-header">
+    <div class="header-left">
+      <div class="page-title">📦 Lootbox</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <div class="balance-chip gems-chip" id="headerGems">💎 —</div>
+      <div class="balance-chip" id="headerBal">🪙 —</div>
+    </div>
+  </div>
+
+  <div class="page-content" style="padding-top:12px;">
+
+    <!-- Tabs -->
+    <div class="tab-row">
+      <button class="tab-btn active" id="tabBC" onclick="showTab('bc')">🪙 Lootboxes BC</button>
+      <button class="tab-btn" id="tabEgg" onclick="showTab('egg')">🥚 Ovos BG</button>
+    </div>
+
+    <!-- BC Lootboxes -->
+    <div id="panelBC">
+      <div class="section-title">Abrir com BrunoCoin</div>
+      <div class="loot-grid" id="lootGrid"></div>
+    </div>
+
+    <!-- Egg section -->
+    <div id="panelEgg" style="display:none">
+      <div class="section-title">Abrir com BrunoGems — Ganhe Pets!</div>
+      <div class="egg-grid" id="eggGrid"></div>
+    </div>
+
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
+    <a href="wallet.html"    class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
+    <a href="games.html"     class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>
+    <a href="lootbox.html"   class="nav-item active"><span class="nav-icon">📦</span>Loot</a>
+    <a href="profile.html"   class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
+  </nav>
+
+  <!-- Egg animation overlay -->
+  <div id="animOverlay">
+    <div class="anim-egg" id="animEggIcon">🥚</div>
+    <div style="color:var(--muted);font-size:14px;" id="animMsg">Abrindo ovo...</div>
+    <div class="anim-reveal" id="animReveal">
+      <img class="anim-pet-img" id="animPetImg" src="" alt="">
+      <div class="anim-pet-name" id="animPetName"></div>
+      <div class="anim-rarity" id="animRarity"></div>
+      <button class="anim-btn" onclick="closeAnim()">Incrível! 🎉</button>
+    </div>
+  </div>
+
+  <!-- Full inventory modal -->
+  <div id="fullModal">
+    <div class="full-box">
+      <h3>🎒 Inventário Cheio!</h3>
+      <p id="fullMsg">Você não tem espaço. O que deseja fazer?</p>
+      <div class="full-actions">
+        <button class="btn-bc"     id="btnFullBC">Receber BC</button>
+        <button class="btn-cancel" id="btnFullCancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BC reward modal -->
+  <div id="rewardModal">
+    <div class="reward-box">
+      <div id="rewardTitle" style="font-size:18px;font-weight:900;color:var(--text);margin-bottom:12px;">Recompensa!</div>
+      <div id="rewardBody"></div>
+      <button onclick="closeReward()" style="margin-top:16px;">Ótimo! 🎉</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import {
+      guardPage, formatBC, formatBG,
+      db, doc, getDoc,
+      LOOTBOX_TIERS, openLootbox,
+      EGG_TIERS, openEgg, resolveFullInventory, FULL_INVENTORY_COMP, PETS_DEF,
+      ACCESSORIES_DEF
+    } from "./js/main.js";
+
+    let uid, user;
+    let pendingFullPetId = null;
+    let currentBtns = [];
+
+    // ── tab switch ──────────────────────────────────────────────
+    window.showTab = (tab) => {
+      document.getElementById("panelBC").style.display  = tab === "bc"  ? "" : "none";
+      document.getElementById("panelEgg").style.display = tab === "egg" ? "" : "none";
+      document.getElementById("tabBC").classList.toggle("active",  tab === "bc");
+      document.getElementById("tabEgg").classList.toggle("active", tab === "egg");
+    };
+
+    // ── toast ────────────────────────────────────────────────────
+    function toast(msg, err=false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.background = err ? "var(--red)" : "var(--green)";
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3500);
+    }
+
+    // ── disable/enable all buttons ────────────────────────────────
+    function setButtons(disabled) {
+      document.querySelectorAll(".loot-btn,.egg-btn").forEach(b => b.disabled = disabled);
+    }
+
+    // ── update header ────────────────────────────────────────────
+    async function refreshHeader() {
+      const snap = await getDoc(doc(db, "users", uid));
+      const d = snap.data() || {};
+      document.getElementById("headerBal").textContent  = `🪙 ${formatBC(d.brunobetBalance ?? 0)}`;
+      document.getElementById("headerGems").textContent = `💎 ${formatBG(d.brunoGemsBalance ?? 0)}`;
+    }
+
+    // ── BC Lootboxes ─────────────────────────────────────────────
+    function buildLootboxes() {
+      const icons = { basic:"📦", premium:"💎📦", elite:"👑📦" };
+      document.getElementById("lootGrid").innerHTML = LOOTBOX_TIERS.map(t => `
+        <div class="loot-card">
+          <div class="loot-icon">${icons[t.id] || "📦"}</div>
+          <div class="loot-info">
+            <div class="loot-name">${t.label}</div>
+            <div class="loot-desc">BC ou acessório de card exclusivo!</div>
+            <div class="loot-cost">🪙 ${formatBC(t.cost)} BC</div>
+          </div>
+          <button class="loot-btn" onclick="buyLootbox('${t.id}')">Abrir</button>
+        </div>
+      `).join("");
+    }
+
+    window.buyLootbox = async (tierId) => {
+      setButtons(true);
+      try {
+        const res = await openLootbox(uid, tierId);
+        await refreshHeader();
+        if (res.type === "acc") {
+          // Accessory drop!
+          const acc = res.accDef;
+          showRewardModal(
+            "🎨 Acessório Desbloqueado!",
+            `<div style="font-size:36px;margin-bottom:8px;">🎨</div>
+             <div style="font-size:20px;font-weight:900;color:var(--gold)">${acc.name}</div>
+             <div style="font-size:12px;color:var(--muted);margin-top:4px">${acc.desc}</div>
+             <div style="font-size:12px;color:var(--muted);margin-top:2px">Tipo: ${acc.type === "model" ? "Modelo de Card" : "Decoração"} • ${acc.rarity}</div>`
+          );
+        } else {
+          showRewardModal(
+            "🪙 Recompensa!",
+            `<div style="font-size:48px;margin-bottom:4px;">🪙</div>
+             <div style="font-size:13px;color:var(--muted)">Você ganhou</div>
+             <div style="font-size:32px;font-weight:900;color:var(--gold)">${formatBC(res.reward)} BC</div>`
+          );
+        }
+      } catch(e) {
+        toast(e.message || "Erro ao abrir lootbox", true);
+      } finally {
+        setButtons(false);
+      }
+    };
+
+    function showRewardModal(title, bodyHTML) {
+      document.getElementById("rewardTitle").textContent = title;
+      document.getElementById("rewardBody").innerHTML = bodyHTML;
+      document.getElementById("rewardModal").classList.add("show");
+    }
+
+    window.closeReward = () => {
+      document.getElementById("rewardModal").classList.remove("show");
+    };
+
+    // ── Eggs ──────────────────────────────────────────────────────
+    function buildEggs() {
+      document.getElementById("eggGrid").innerHTML = EGG_TIERS.map(t => `
+        <div class="egg-card" style="--egg-color:${t.color}">
+          <div class="egg-icon">🥚</div>
+          <div class="egg-info">
+            <div class="egg-name">${t.label}</div>
+            <div class="egg-desc">${t.desc}</div>
+            <div class="egg-cost" style="color:${t.color}">💎 ${t.cost} BG</div>
+          </div>
+          <button class="egg-btn" style="background:${t.color}" onclick="buyEgg('${t.id}')">Abrir</button>
+        </div>
+      `).join("");
+    }
+
+    window.buyEgg = async (tierId) => {
+      const tier = EGG_TIERS.find(t => t.id === tierId);
+      setButtons(true);
+
+      // Show animation overlay
+      const overlay = document.getElementById("animOverlay");
+      overlay.style.setProperty("--anim-glow", tier.color);
+      document.getElementById("animEggIcon").style.display = "";
+      document.getElementById("animMsg").style.display = "";
+      document.getElementById("animMsg").textContent = "Abrindo ovo...";
+      document.getElementById("animReveal").classList.remove("show");
+      overlay.classList.add("show");
+
+      try {
+        const res = await openEgg(uid, tierId);
+        await refreshHeader();
+
+        // Shake for 1.5s
+        await new Promise(r => setTimeout(r, 1500));
+
+        const pd = res.petDef;
+        document.getElementById("animPetImg").src = pd.img;
+        document.getElementById("animPetImg").alt = pd.name;
+        document.getElementById("animPetName").textContent = `${pd.emoji} ${pd.name}`;
+        const rarEl = document.getElementById("animRarity");
+        rarEl.textContent = pd.rarity;
+        rarEl.className = `anim-rarity ${pd.rarity}`;
+        document.getElementById("animEggIcon").style.display = "none";
+        document.getElementById("animMsg").style.display = "none";
+        document.getElementById("animReveal").classList.add("show");
+
+        if (res.inventoryResult.full) {
+          pendingFullPetId = res.petId;
+        }
+      } catch(e) {
+        overlay.classList.remove("show");
+        toast(e.message || "Erro ao abrir ovo", true);
+        setButtons(false);
+      }
+    };
+
+    window.closeAnim = () => {
+      const overlay = document.getElementById("animOverlay");
+      overlay.classList.remove("show");
+      setButtons(false);
+      if (pendingFullPetId) {
+        showFullModal(pendingFullPetId);
+        pendingFullPetId = null;
+      }
+    };
+
+    function showFullModal(petId) {
+      const pd = PETS_DEF[petId];
+      const comp = FULL_INVENTORY_COMP[pd.rarity];
+      document.getElementById("fullMsg").textContent =
+        `Inventário cheio! ${pd.emoji} ${pd.name} não cabe. Receber ${formatBC(comp.bc)} BC ou cancelar?`;
+      const modal = document.getElementById("fullModal");
+      modal.classList.add("show");
+
+      document.getElementById("btnFullBC").onclick = async () => {
+        modal.classList.remove("show");
+        try {
+          await resolveFullInventory(uid, petId, "bc");
+          await refreshHeader();
+          toast(`Recebeu ${formatBC(comp.bc)} BC de compensação!`);
+        } catch(e) { toast(e.message, true); }
+      };
+      document.getElementById("btnFullCancel").onclick = () => {
+        modal.classList.remove("show");
+        toast("Pet descartado.");
+      };
+    }
+
+    // ── Init ──────────────────────────────────────────────────────
+    (async () => {
+      const g = await guardPage();
+      uid  = g.user.uid;
+      user = g.user;
+      buildLootboxes();
+      buildEggs();
+      await refreshHeader();
+      document.getElementById("loader").classList.add("hidden");
+    })();
+  </script>
+  <script type="module" src="js/bloqueio-firebase.js"></script>
+</body>
+</html>
