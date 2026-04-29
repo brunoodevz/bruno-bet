@@ -1,0 +1,464 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ════════════════════════════════════════
+    // FUNÇÕES GLOBAIS
+    // ════════════════════════════════════════
+
+    function isLoggedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isLoggedIn() && request.auth.uid == uid;
+    }
+
+    function isAdm() {
+      return isLoggedIn() && request.auth.uid == "6jT6B1R7grNkzDrWt2yQh6YWodE3";
+    }
+
+    function hasUid(data) {
+      return data.uid != null;
+    }
+
+    // ── Bloqueia campos protegidos de escrita direta pelo cliente ──
+    function clientNotChangingProtectedFields() {
+      return !("brunoGemsBalance"  in request.resource.data.diff(resource.data).affectedKeys())
+          && !("ticketBalance"     in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinBG"        in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinTickets"   in request.resource.data.diff(resource.data).affectedKeys());
+    }
+
+    // ── RIFAS ─────────────────────────────
+
+    function isRifaCreator() {
+      return isLoggedIn() && resource.data.criadaPorUid == request.auth.uid;
+    }
+
+    function canParticipateInRifa() {
+      return isLoggedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["numeros"])
+        && request.resource.data.numeros.size() == resource.data.numeros.size() + 1
+        && request.resource.data.numeros.keys().hasAll(resource.data.numeros.keys());
+    }
+
+    function canCreatorSortearRifa() {
+      return isRifaCreator()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "encerrada",
+          "vencedorUid",
+          "vencedorUsername",
+          "numeroVencedor",
+          "poteTotal",
+          "premio"
+        ])
+        && request.resource.data.encerrada == true;
+    }
+
+    // ── MULTI ROOMS ───────────────────────
+
+    function isRoomCreator() {
+      return isLoggedIn() && resource.data.creatorUid == request.auth.uid;
+    }
+
+    function isJoiningRoom() {
+      return isLoggedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["players"])
+        && request.resource.data.players.size() == resource.data.players.size() + 1;
+    }
+
+    function isStartingSimulation() {
+      return isRoomCreator()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "startedAt"])
+        && resource.data.status == "waiting"
+        && request.resource.data.status == "running";
+    }
+
+    // ── BRUNOTINDER ───────────────────────
+
+    function isMatchParticipant(matchId) {
+      return isLoggedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/brunotinder_matches/$(matchId)).data.users;
+    }
+
+    function notChanged(field) {
+      return !(field in request.resource.data)
+          || request.resource.data[field] == resource.data[field];
+    }
+
+    function withinSize(field, maxLen) {
+      return !(field in request.resource.data)
+          || request.resource.data[field].size() <= maxLen;
+    }
+
+
+    // ════════════════════════════════════════
+    // STATUS DE MANUTENÇÃO
+    // ════════════════════════════════════════
+
+    match /system_config/{docId} {
+      allow read: if true;
+      allow write: if isAdm();
+    }
+
+
+    // ════════════════════════════════════════
+    // USUÁRIOS
+    // ════════════════════════════════════════
+
+    match /users/{uid} {
+      allow read: if isLoggedIn();
+
+      allow create, delete: if isOwner(uid) || isAdm();
+
+      allow update: if (isOwner(uid) && clientNotChangingProtectedFields())
+        || isAdm()
+
+        // BrunoBank: só incremento de saldo (ex: depósito externo)
+        || (
+          isLoggedIn()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["brunobankBalance"])
+          && request.resource.data.brunobankBalance > resource.data.brunobankBalance
+        )
+
+        // ── Roleta BG: apenas lastSpinBG (quando prêmio = 0) ──────────────────
+        || (
+          isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasAll(["lastSpinBG"])
+          && !("brunoGemsBalance" in request.resource.data.diff(resource.data).affectedKeys())
+          && !("ticketBalance"    in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinTickets"  in request.resource.data.diff(resource.data).affectedKeys())
+        )
+
+        // ── Roleta BG: lastSpinBG + brunoGemsBalance (quando prêmio > 0) ──────
+        || (
+          isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasAll(["lastSpinBG", "brunoGemsBalance"])
+          && !("ticketBalance"   in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinTickets" in request.resource.data.diff(resource.data).affectedKeys())
+        )
+
+        // ── Roleta Tickets: lastSpinTickets + ticketBalance ───────────────────
+        || (
+          isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasAll(["lastSpinTickets", "ticketBalance"])
+          && !("brunoGemsBalance" in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinBG"       in request.resource.data.diff(resource.data).affectedKeys())
+        )
+
+        // ── Ovos BG: brunoGemsBalance + pets (+ equippedPet opcional) ─────────
+        // FIX: separado em dois casos para cobrir tanto inventário vazio
+        //      (equippedPet é setado) quanto inventário parcial (sem equippedPet)
+        || (
+          isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["brunoGemsBalance", "pets", "equippedPet"])
+          && ("brunoGemsBalance" in request.resource.data.diff(resource.data).affectedKeys())
+          && ("pets"             in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinBG"      in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinTickets" in request.resource.data.diff(resource.data).affectedKeys())
+          && !("ticketBalance"   in request.resource.data.diff(resource.data).affectedKeys())
+        )
+
+        // ── Ovos BG: brunoGemsBalance + pets (sem equippedPet — inventário já tinha pet) ──
+        || (
+          isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["brunoGemsBalance", "pets"])
+          && ("brunoGemsBalance" in request.resource.data.diff(resource.data).affectedKeys())
+          && ("pets"             in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinBG"      in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinTickets" in request.resource.data.diff(resource.data).affectedKeys())
+          && !("ticketBalance"   in request.resource.data.diff(resource.data).affectedKeys())
+        )
+
+        // ── Ovos BG: inventário cheio — só debita brunoGemsBalance ────────────
+        || (
+          isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["brunoGemsBalance"])
+          && !("lastSpinBG"      in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinTickets" in request.resource.data.diff(resource.data).affectedKeys())
+          && !("ticketBalance"   in request.resource.data.diff(resource.data).affectedKeys())
+        );
+
+      // ── BrunoTinder: Perfil ─────────────────────────────────────────
+      match /brunotinder/profile {
+        allow read: if isLoggedIn();
+
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasAll(["apelido", "bio", "createdAt"])
+          && request.resource.data.apelido is string
+          && request.resource.data.apelido.size() >= 3
+          && request.resource.data.apelido.size() <= 30
+          && request.resource.data.bio is string
+          && withinSize("bio", 120)
+          && request.resource.data.createdAt is number;
+
+        allow update: if isOwner(uid)
+          && notChanged("apelido")
+          && notChanged("createdAt")
+          && withinSize("bio", 120);
+
+        allow delete: if false;
+      }
+
+      // ── BrunoTinder: Swipes ─────────────────────────────────────────
+      match /brunotinder_swipes/{targetUid} {
+        allow read: if isOwner(uid) || isOwner(targetUid);
+
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasAll(["dir", "at"])
+          && request.resource.data.dir in ["left", "right", "super", "undone"]
+          && request.resource.data.at == request.time;
+
+        allow delete: if false;
+      }
+
+      // ── BrunoTinder: Notificações ───────────────────────────────────
+      match /brunotinder_notifications/{notifId} {
+        allow read: if isOwner(uid);
+
+        allow create: if isLoggedIn()
+          && request.resource.data.keys().hasAll(["type", "fromUid", "read", "at"])
+          && request.resource.data.type in ["match", "like", "msg"]
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.read == false
+          && request.resource.data.at == request.time;
+
+        allow update: if isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["read"])
+          && request.resource.data.read == true;
+
+        allow delete: if isOwner(uid);
+      }
+    }
+
+
+    // ════════════════════════════════════════
+    // BRUNOTINDER: MATCHES
+    // ════════════════════════════════════════
+
+    match /brunotinder_matches/{matchId} {
+      allow read: if isLoggedIn()
+        && request.auth.uid in resource.data.users;
+
+      allow create: if isLoggedIn()
+        && request.resource.data.keys().hasAll(["users", "profiles", "createdAt"])
+        && request.resource.data.users is list
+        && request.resource.data.users.size() == 2
+        && request.auth.uid in request.resource.data.users
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isLoggedIn()
+        && request.auth.uid in resource.data.users
+        && notChanged("users")
+        && notChanged("profiles")
+        && notChanged("createdAt")
+        && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly(["lastMessage", "lastMessageAt", "unreadBy"]);
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if isMatchParticipant(matchId);
+
+        allow create: if isMatchParticipant(matchId)
+          && request.resource.data.keys().hasAll(["from", "text", "at"])
+          && request.resource.data.from == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.at == request.time;
+
+        allow update, delete: if false;
+      }
+    }
+
+
+    // ════════════════════════════════════════
+    // TRANSFERÊNCIAS
+    // ════════════════════════════════════════
+
+    match /transfers/{id} {
+      allow read: if isLoggedIn();
+      allow create: if isLoggedIn();
+      allow update, delete: if isAdm();
+    }
+
+
+    // ════════════════════════════════════════
+    // RIFAS
+    // ════════════════════════════════════════
+
+    match /rifas/{id} {
+      allow read: if isLoggedIn();
+      allow create: if isLoggedIn();
+
+      allow update: if isAdm()
+        || canParticipateInRifa()
+        || canCreatorSortearRifa();
+
+      allow delete: if isAdm() || isRifaCreator();
+    }
+
+
+    // ════════════════════════════════════════
+    // CONFIG
+    // ════════════════════════════════════════
+
+    match /config/{docId} {
+      allow read: if isLoggedIn();
+      allow write: if isAdm();
+    }
+
+
+    // ════════════════════════════════════════
+    // NOTIFICAÇÕES (BBX GLOBAL)
+    // ════════════════════════════════════════
+
+    match /notifications/{id} {
+      allow read: if isLoggedIn()
+        && (resource.data.toUid == request.auth.uid || isAdm());
+
+      allow create: if isLoggedIn();
+
+      allow update: if isLoggedIn()
+        && resource.data.toUid == request.auth.uid;
+
+      allow delete: if isAdm();
+    }
+
+
+    // ════════════════════════════════════════
+    // LOGS ADM
+    // ════════════════════════════════════════
+
+    match /mintLog/{id} {
+      allow read, write: if isAdm();
+    }
+
+    match /notifSentLog/{id} {
+      allow read, write: if isAdm();
+    }
+
+    match /admLog/{id} {
+      allow read, write: if isAdm();
+    }
+
+
+    // ════════════════════════════════════════
+    // MISSÕES
+    // ════════════════════════════════════════
+
+    match /missions/{id} {
+      allow read, write: if isLoggedIn()
+        && resource.data.uid == request.auth.uid;
+      allow create: if isLoggedIn()
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+
+    // ════════════════════════════════════════
+    // LOJA
+    // ════════════════════════════════════════
+
+    match /loja/{id} {
+      allow read: if isLoggedIn();
+      allow write: if isAdm();
+    }
+
+    match /inventario/{id} {
+      allow read, write: if isLoggedIn()
+        && resource.data.uid == request.auth.uid;
+      allow create: if isLoggedIn()
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+
+    // ════════════════════════════════════════
+    // BRUNOCARD
+    // ════════════════════════════════════════
+
+    match /cardRequests/{id} {
+      allow create: if isLoggedIn();
+      allow read, update, delete: if isAdm();
+    }
+
+
+    // ════════════════════════════════════════
+    // BRUNOBET
+    // ════════════════════════════════════════
+
+    match /brunobetHistory/{docId} {
+      allow read: if isLoggedIn()
+        && hasUid(resource.data)
+        && resource.data.uid == request.auth.uid;
+
+      allow create: if isLoggedIn()
+        && request.resource.data.uid == request.auth.uid;
+
+      allow update, delete: if false;
+    }
+
+    match /brunobetMissions/{missionId} {
+      allow read, write: if isLoggedIn()
+        && missionId.matches(request.auth.uid + "_.*");
+
+      allow delete: if false;
+    }
+
+    match /brunobetPendingBets/{docId} {
+      allow read: if isLoggedIn()
+        && hasUid(resource.data)
+        && resource.data.uid == request.auth.uid;
+
+      allow create: if isLoggedIn()
+        && request.resource.data.uid == request.auth.uid;
+
+      allow update: if isAdm();
+      allow delete: if false;
+    }
+
+    // gameBanks mantida para não quebrar dados existentes (não usada na 2.0)
+    match /gameBanks/{uid} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // ── gemsHistory: histórico imutável de BG ──────────────────
+    match /gemsHistory/{docId} {
+      allow read: if isLoggedIn()
+        && resource.data.uid == request.auth.uid;
+
+      allow create: if isLoggedIn()
+        && request.resource.data.uid == request.auth.uid;
+
+      allow update, delete: if false;
+    }
+
+
+    // ════════════════════════════════════════
+    // MULTI ROOMS
+    // ════════════════════════════════════════
+
+    match /multiRooms/{roomId} {
+      allow read: if isLoggedIn();
+
+      allow create: if isLoggedIn()
+        && request.resource.data.creatorUid == request.auth.uid;
+
+      allow update: if
+        isRoomCreator()
+        || isJoiningRoom()
+        || isStartingSimulation();
+
+      allow delete: if isAdm() || isRoomCreator();
+    }
+
+  }
+}

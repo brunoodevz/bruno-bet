@@ -445,7 +445,9 @@ select:-moz-autofill {
 .ecosystem-link {
   color: var(--text);
   text-decoration: none;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 .ecosystem-link:hover {
   color: var(--gold);

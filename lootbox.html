@@ -1,148 +1,426 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>BrunoBet — Lootbox</title>
   <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="css/shared.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/shared.css" />
   <style>
-    .tab-row { display:flex; gap:8px; margin:0 16px 16px; }
-    .tab-btn {
-      flex:1; padding:10px 0; border-radius:10px; border:1px solid var(--border);
-      background:var(--surface); color:var(--muted); font-weight:700; font-size:13px;
-      cursor:pointer; transition:.15s;
+    .tab-row {
+      display: flex;
+      gap: 8px;
+      margin: 0 16px 16px;
     }
-    .tab-btn.active { background:var(--gold); color:#000; border-color:var(--gold); }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: .15s;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: #000;
+      border-color: var(--gold);
+    }
 
     .section-title {
-      font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase;
-      letter-spacing:1px; padding:0 16px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 0 16px 8px;
     }
 
     /* ── BC Lootboxes ── */
-    .loot-grid { display:flex; flex-direction:column; gap:12px; padding:0 16px 16px; }
+    .loot-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 0 16px 16px;
+    }
+
     .loot-card {
-      background:var(--surface); border:1px solid var(--border); border-radius:14px;
-      padding:16px; display:flex; align-items:center; gap:14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
     }
-    .loot-icon { font-size:36px; width:50px; text-align:center; flex-shrink:0; }
-    .loot-info { flex:1; }
-    .loot-name { font-size:16px; font-weight:700; color:var(--text); }
-    .loot-desc { font-size:12px; color:var(--muted); margin-top:2px; }
-    .loot-cost { font-size:14px; font-weight:700; color:var(--gold); margin-top:4px; }
+
+    .loot-icon {
+      font-size: 36px;
+      width: 50px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .loot-info {
+      flex: 1;
+    }
+
+    .loot-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .loot-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .loot-cost {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-top: 4px;
+    }
+
     .loot-btn {
-      padding:10px 18px; border-radius:10px; border:none; font-weight:700; font-size:13px;
-      cursor:pointer; transition:.15s; background:var(--gold); color:#000;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: .15s;
+      background: var(--gold);
+      color: #000;
     }
-    .loot-btn:active { opacity:.75; transform:scale(.97); }
+
+    .loot-btn:active {
+      opacity: .75;
+      transform: scale(.97);
+    }
 
     /* ── Egg cards ── */
-    .egg-grid { display:flex; flex-direction:column; gap:12px; padding:0 16px 16px; }
+    .egg-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 0 16px 16px;
+    }
+
     .egg-card {
-      background:var(--surface); border-radius:14px; padding:16px;
-      display:flex; align-items:center; gap:14px;
-      border:1px solid rgba(255,255,255,0.08);
-      position:relative; overflow:hidden;
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
     }
+
     .egg-card::before {
-      content:''; position:absolute; inset:0; opacity:.06;
-      background:var(--egg-color);
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: .06;
+      background: var(--egg-color);
+      /* FIX: garante que o ::before não bloqueia eventos de clique */
+      pointer-events: none;
     }
-    .egg-icon { font-size:38px; width:50px; text-align:center; flex-shrink:0; position:relative; }
-    .egg-info { flex:1; }
-    .egg-name { font-size:16px; font-weight:700; color:var(--text); }
-    .egg-desc { font-size:12px; color:var(--muted); margin-top:2px; }
-    .egg-cost { font-size:13px; font-weight:700; margin-top:4px; }
+
+    .egg-icon {
+      font-size: 38px;
+      width: 50px;
+      text-align: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .egg-info {
+      flex: 1;
+      position: relative;
+    }
+
+    .egg-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .egg-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .egg-cost {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
     .egg-btn {
-      padding:10px 16px; border-radius:10px; border:none; font-weight:700; font-size:13px;
-      cursor:pointer; transition:.15s; color:#000;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: .15s;
+      color: #000;
+      /* FIX: garante z-index acima do ::before overlay */
+      position: relative;
+      z-index: 1;
     }
-    .egg-btn:active { opacity:.75; transform:scale(.97); }
+
+    .egg-btn:active {
+      opacity: .75;
+      transform: scale(.97);
+    }
+
+    .egg-btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
 
     /* ── Animation overlay ── */
     #animOverlay {
-      display:none; position:fixed; inset:0; z-index:999;
-      background:rgba(0,0,0,.92); flex-direction:column;
-      align-items:center; justify-content:center; gap:20px;
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(0, 0, 0, .92);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
     }
-    #animOverlay.show { display:flex; }
+
+    #animOverlay.show {
+      display: flex;
+    }
+
     .anim-egg {
-      font-size:90px; animation:eggShake 0.5s ease-in-out infinite;
-      filter:drop-shadow(0 0 20px var(--anim-glow, #fff));
+      font-size: 90px;
+      animation: eggShake 0.5s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px var(--anim-glow, #fff));
     }
+
     @keyframes eggShake {
-      0%,100%{transform:rotate(-8deg) scale(1);}
-      50%{transform:rotate(8deg) scale(1.08);}
+
+      0%,
+      100% {
+        transform: rotate(-8deg) scale(1);
+      }
+
+      50% {
+        transform: rotate(8deg) scale(1.08);
+      }
     }
+
     .anim-reveal {
-      display:none; flex-direction:column; align-items:center; gap:12px;
-      animation:fadeInUp .4s ease;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      animation: fadeInUp .4s ease;
     }
-    .anim-reveal.show { display:flex; }
+
+    .anim-reveal.show {
+      display: flex;
+    }
+
     @keyframes fadeInUp {
-      from{opacity:0;transform:translateY(30px);}
-      to{opacity:1;transform:translateY(0);}
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
+
     .anim-pet-img {
-      width:120px; height:120px; object-fit:contain;
-      border-radius:16px; padding:8px;
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      border-radius: 16px;
+      padding: 8px;
     }
-    .anim-pet-name { font-size:22px; font-weight:900; color:var(--text); }
+
+    .anim-pet-name {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
     .anim-rarity {
-      font-size:14px; font-weight:700; padding:4px 14px; border-radius:20px;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: 20px;
     }
-    .anim-rarity.Raro   { background:#1565c0; color:#90caf9; }
-    .anim-rarity.Épico  { background:#4a148c; color:#ce93d8; }
-    .anim-rarity.Mítico { background:#e65100; color:#ffcc80; }
+
+    .anim-rarity.Raro {
+      background: #1565c0;
+      color: #90caf9;
+    }
+
+    .anim-rarity.Épico {
+      background: #4a148c;
+      color: #ce93d8;
+    }
+
+    .anim-rarity.Mítico {
+      background: #e65100;
+      color: #ffcc80;
+    }
 
     .anim-btn {
-      padding:12px 32px; border-radius:12px; border:none; font-weight:700;
-      font-size:15px; cursor:pointer; background:var(--gold); color:#000;
-      margin-top:4px;
+      padding: 12px 32px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      background: var(--gold);
+      color: #000;
+      margin-top: 4px;
     }
 
     /* ── Full inventory modal ── */
     #fullModal {
-      display:none; position:fixed; inset:0; z-index:1000;
-      background:rgba(0,0,0,.88); align-items:center; justify-content:center;
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, .88);
+      align-items: center;
+      justify-content: center;
     }
-    #fullModal.show { display:flex; }
+
+    #fullModal.show {
+      display: flex;
+    }
+
     .full-box {
-      background:var(--surface); border:1px solid var(--border); border-radius:16px;
-      padding:24px; max-width:320px; width:90%; text-align:center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 320px;
+      width: 90%;
+      text-align: center;
     }
-    .full-box h3 { font-size:18px; color:var(--text); margin:0 0 8px; }
-    .full-box p  { font-size:13px; color:var(--muted); margin:0 0 16px; }
-    .full-actions { display:flex; gap:10px; }
+
+    .full-box h3 {
+      font-size: 18px;
+      color: var(--text);
+      margin: 0 0 8px;
+    }
+
+    .full-box p {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    .full-actions {
+      display: flex;
+      gap: 10px;
+    }
+
     .full-actions button {
-      flex:1; padding:12px; border-radius:10px; border:none; font-weight:700;
-      font-size:14px; cursor:pointer;
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
     }
-    .btn-bc  { background:var(--gold); color:#000; }
-    .btn-cancel { background:var(--surface2); color:var(--muted); border:1px solid var(--border); }
+
+    .btn-bc {
+      background: var(--gold);
+      color: #000;
+    }
+
+    .btn-cancel {
+      background: var(--surface2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
 
     /* ── BC loot reward modal ── */
     #rewardModal {
-      display:none; position:fixed; inset:0; z-index:1000;
-      background:rgba(0,0,0,.88); align-items:center; justify-content:center;
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, .88);
+      align-items: center;
+      justify-content: center;
     }
-    #rewardModal.show { display:flex; }
+
+    #rewardModal.show {
+      display: flex;
+    }
+
     .reward-box {
-      background:var(--surface); border:1px solid var(--gold); border-radius:16px;
-      padding:28px 24px; max-width:300px; width:90%; text-align:center;
+      background: var(--surface);
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 28px 24px;
+      max-width: 300px;
+      width: 90%;
+      text-align: center;
     }
-    .reward-box .r-icon { font-size:52px; margin-bottom:8px; }
-    .reward-box .r-label { font-size:14px; color:var(--muted); }
-    .reward-box .r-amount { font-size:28px; font-weight:900; color:var(--gold); margin:4px 0 16px; }
+
+    .reward-box .r-icon {
+      font-size: 52px;
+      margin-bottom: 8px;
+    }
+
+    .reward-box .r-label {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .reward-box .r-amount {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--gold);
+      margin: 4px 0 16px;
+    }
+
     .reward-box button {
-      padding:12px 32px; border-radius:10px; border:none; background:var(--gold);
-      color:#000; font-weight:700; font-size:14px; cursor:pointer;
+      padding: 12px 32px;
+      border-radius: 10px;
+      border: none;
+      background: var(--gold);
+      color: #000;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
     }
   </style>
 </head>
+
 <body>
   <div class="loading-overlay" id="loader">
     <div class="loading-logo">BrunoBet</div>
@@ -183,10 +461,10 @@
 
   <nav class="bottom-nav">
     <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
-    <a href="wallet.html"    class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
-    <a href="games.html"     class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>
-    <a href="lootbox.html"   class="nav-item active"><span class="nav-icon">📦</span>Loot</a>
-    <a href="profile.html"   class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
+    <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
+    <a href="games.html" class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>
+    <a href="lootbox.html" class="nav-item active"><span class="nav-icon">📦</span>Loot</a>
+    <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
   </nav>
 
   <!-- Egg animation overlay -->
@@ -207,7 +485,7 @@
       <h3>🎒 Inventário Cheio!</h3>
       <p id="fullMsg">Você não tem espaço. O que deseja fazer?</p>
       <div class="full-actions">
-        <button class="btn-bc"     id="btnFullBC">Receber BC</button>
+        <button class="btn-bc" id="btnFullBC">Receber BC</button>
         <button class="btn-cancel" id="btnFullCancel">Cancelar</button>
       </div>
     </div>
@@ -216,7 +494,8 @@
   <!-- BC reward modal -->
   <div id="rewardModal">
     <div class="reward-box">
-      <div id="rewardTitle" style="font-size:18px;font-weight:900;color:var(--text);margin-bottom:12px;">Recompensa!</div>
+      <div id="rewardTitle" style="font-size:18px;font-weight:900;color:var(--text);margin-bottom:12px;">Recompensa!
+      </div>
       <div id="rewardBody"></div>
       <button onclick="closeReward()" style="margin-top:16px;">Ótimo! 🎉</button>
     </div>
@@ -235,18 +514,17 @@
 
     let uid, user;
     let pendingFullPetId = null;
-    let currentBtns = [];
 
     // ── tab switch ──────────────────────────────────────────────
     window.showTab = (tab) => {
-      document.getElementById("panelBC").style.display  = tab === "bc"  ? "" : "none";
+      document.getElementById("panelBC").style.display = tab === "bc" ? "" : "none";
       document.getElementById("panelEgg").style.display = tab === "egg" ? "" : "none";
-      document.getElementById("tabBC").classList.toggle("active",  tab === "bc");
+      document.getElementById("tabBC").classList.toggle("active", tab === "bc");
       document.getElementById("tabEgg").classList.toggle("active", tab === "egg");
     };
 
     // ── toast ────────────────────────────────────────────────────
-    function toast(msg, err=false) {
+    function toast(msg, err = false) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.style.background = err ? "var(--red)" : "var(--green)";
@@ -263,13 +541,13 @@
     async function refreshHeader() {
       const snap = await getDoc(doc(db, "users", uid));
       const d = snap.data() || {};
-      document.getElementById("headerBal").textContent  = `🪙 ${formatBC(d.brunobetBalance ?? 0)}`;
+      document.getElementById("headerBal").textContent = `🪙 ${formatBC(d.brunobetBalance ?? 0)}`;
       document.getElementById("headerGems").textContent = `💎 ${formatBG(d.brunoGemsBalance ?? 0)}`;
     }
 
     // ── BC Lootboxes ─────────────────────────────────────────────
     function buildLootboxes() {
-      const icons = { basic:"📦", premium:"💎📦", elite:"👑📦" };
+      const icons = { basic: "📦", premium: "💎📦", elite: "👑📦" };
       document.getElementById("lootGrid").innerHTML = LOOTBOX_TIERS.map(t => `
         <div class="loot-card">
           <div class="loot-icon">${icons[t.id] || "📦"}</div>
@@ -289,7 +567,6 @@
         const res = await openLootbox(uid, tierId);
         await refreshHeader();
         if (res.type === "acc") {
-          // Accessory drop!
           const acc = res.accDef;
           showRewardModal(
             "🎨 Acessório Desbloqueado!",
@@ -306,7 +583,7 @@
              <div style="font-size:32px;font-weight:900;color:var(--gold)">${formatBC(res.reward)} BC</div>`
           );
         }
-      } catch(e) {
+      } catch (e) {
         toast(e.message || "Erro ao abrir lootbox", true);
       } finally {
         setButtons(false);
@@ -338,11 +615,36 @@
       `).join("");
     }
 
-    window.buyEgg = async (tierId) => {
-      const tier = EGG_TIERS.find(t => t.id === tierId);
-      setButtons(true);
+    // FIX: safety timer — garante que os botões nunca ficam travados para sempre
+    let _safetyTimer = null;
+    function armSafety() {
+      clearTimeout(_safetyTimer);
+      _safetyTimer = setTimeout(() => {
+        // Se passou 15s sem fechar o overlay, libera os botões
+        document.getElementById("animOverlay").classList.remove("show");
+        setButtons(false);
+      }, 15000);
+    }
+    function disarmSafety() {
+      clearTimeout(_safetyTimer);
+      _safetyTimer = null;
+    }
 
-      // Show animation overlay
+    window.buyEgg = async (tierId) => {
+      // FIX: proteção contra tier inválido (evita crash antes do try/catch)
+      const tier = EGG_TIERS.find(t => t.id === tierId);
+      if (!tier) return;
+
+      // FIX: proteção contra uid ainda não carregado
+      if (!uid) {
+        toast("Aguarde o carregamento...", true);
+        return;
+      }
+
+      setButtons(true);
+      armSafety();
+
+      // Mostra overlay de animação
       const overlay = document.getElementById("animOverlay");
       overlay.style.setProperty("--anim-glow", tier.color);
       document.getElementById("animEggIcon").style.display = "";
@@ -355,7 +657,7 @@
         const res = await openEgg(uid, tierId);
         await refreshHeader();
 
-        // Shake for 1.5s
+        // Animação de tremer por 1.5s
         await new Promise(r => setTimeout(r, 1500));
 
         const pd = res.petDef;
@@ -372,7 +674,9 @@
         if (res.inventoryResult.full) {
           pendingFullPetId = res.petId;
         }
-      } catch(e) {
+        // Nota: setButtons(false) ocorre em closeAnim() após o usuário clicar
+      } catch (e) {
+        disarmSafety();
         overlay.classList.remove("show");
         toast(e.message || "Erro ao abrir ovo", true);
         setButtons(false);
@@ -380,8 +684,8 @@
     };
 
     window.closeAnim = () => {
-      const overlay = document.getElementById("animOverlay");
-      overlay.classList.remove("show");
+      disarmSafety();
+      document.getElementById("animOverlay").classList.remove("show");
       setButtons(false);
       if (pendingFullPetId) {
         showFullModal(pendingFullPetId);
@@ -403,7 +707,7 @@
           await resolveFullInventory(uid, petId, "bc");
           await refreshHeader();
           toast(`Recebeu ${formatBC(comp.bc)} BC de compensação!`);
-        } catch(e) { toast(e.message, true); }
+        } catch (e) { toast(e.message, true); }
       };
       document.getElementById("btnFullCancel").onclick = () => {
         modal.classList.remove("show");
@@ -413,15 +717,21 @@
 
     // ── Init ──────────────────────────────────────────────────────
     (async () => {
-      const g = await guardPage();
-      uid  = g.user.uid;
-      user = g.user;
-      buildLootboxes();
-      buildEggs();
-      await refreshHeader();
-      document.getElementById("loader").classList.add("hidden");
+      try {
+        const g = await guardPage();
+        uid = g.user.uid;
+        user = g.user;
+        buildLootboxes();
+        buildEggs();
+        await refreshHeader();
+      } catch (e) {
+        console.error("[lootbox] init error:", e);
+      } finally {
+        document.getElementById("loader").classList.add("hidden");
+      }
     })();
   </script>
   <script type="module" src="js/bloqueio-firebase.js"></script>
 </body>
+
 </html>

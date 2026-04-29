@@ -882,12 +882,54 @@ export async function openEgg(uid, tierId) {
   const tier = EGG_TIERS.find((t) => t.id === tierId);
   if (!tier) throw new Error("Ovo inválido");
 
-  // Debita BG primeiro
-  await debitGems(uid, tier.cost, `ovo_${tierId}`);
+  // Verificação rápida de saldo antes de abrir transação
+  const userData = await getUserData(uid);
+  const currentGems = userData?.brunoGemsBalance ?? 0;
+  if (currentGems < tier.cost) throw new Error("BrunoGems insuficientes");
 
   const petId = rollEgg(tier);
   const petDef = PETS_DEF[petId];
-  const inventoryResult = await addPet(uid, petId);
+
+  // Tudo em uma única transação atômica: sem race condition
+  let inventoryResult = { success: false, full: false };
+  let newGems = 0;
+
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+    const snap = await transaction.get(userRef);
+    if (!snap.exists()) throw new Error("Usuário não encontrado");
+    const data = snap.data();
+    const gems = data.brunoGemsBalance ?? 0;
+    if (gems < tier.cost) throw new Error("BrunoGems insuficientes");
+    newGems = gems - tier.cost;
+
+    const currentPets = data.pets ?? [];
+    if (currentPets.length >= 3) {
+      // Inventário cheio — debita BG atomicamente e retorna full
+      transaction.update(userRef, { brunoGemsBalance: newGems });
+      inventoryResult = { success: false, full: true, rarity: petDef.rarity };
+      return;
+    }
+
+    const newPet = { id: petId, name: petDef.name, rarity: petDef.rarity, emoji: petDef.emoji, addedAt: Date.now() };
+    const newPets = [...currentPets, newPet];
+    const updates = { brunoGemsBalance: newGems, pets: newPets };
+    if (currentPets.length === 0) updates.equippedPet = petId;
+    transaction.update(userRef, updates);
+    inventoryResult = { success: true, full: false, pet: newPet };
+  });
+
+  // Registra no histórico (best-effort)
+  try {
+    await addDoc(collection(db, "brunobetHistory"), {
+      uid,
+      gameName: "Ovo",
+      netChange: 0,
+      label: `Ovo ${tier.label} — ${petDef.name} (${petDef.rarity})`,
+      gemsCost: tier.cost,
+      createdAt: Date.now(),
+    });
+  } catch (_) { /* histórico é best-effort */ }
 
   return { petId, petDef, inventoryResult };
 }
@@ -989,3 +1031,115 @@ export function showToast(msg, type = "info") {
   clearTimeout(t._timer);
   t._timer = setTimeout(() => t.classList.remove("show"), 3500);
 }
+
+// ============================================================
+// BRUNOTICKETS
+// ============================================================
+
+export async function getTicketBalance(uid) {
+  const data = await getUserData(uid);
+  return data?.ticketBalance ?? 0;
+}
+
+export async function consumeTicket(uid) {
+  let newBalance;
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+    const snap = await transaction.get(userRef);
+    if (!snap.exists()) throw new Error("Usuário não encontrado");
+    const current = snap.data().ticketBalance ?? 0;
+    if (current < 1) throw new Error("SEM_TICKETS");
+    newBalance = current - 1;
+    transaction.update(userRef, { ticketBalance: newBalance });
+  });
+  return newBalance;
+}
+
+export async function addTickets(uid, amount, reason = "roleta") {
+  if (amount <= 0) throw new Error("Valor inválido");
+  let newBalance;
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+    const snap = await transaction.get(userRef);
+    if (!snap.exists()) throw new Error("Usuário não encontrado");
+    const current = snap.data().ticketBalance ?? 0;
+    newBalance = current + amount;
+    transaction.update(userRef, { ticketBalance: newBalance });
+  });
+  return newBalance;
+}
+
+// ============================================================
+// ROLETAS DIÁRIAS
+// ============================================================
+
+const SPIN_BG_PRIZES  = [0, 1, 1, 2, 2, 3, 3, 5, 8];
+const SPIN_TKT_PRIZES = [2, 2, 3, 3, 5, 5, 8, 10, 15, 20];
+
+function pickPrize(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+const SPIN_BG_CD  = 24 * 60 * 60 * 1000;
+const SPIN_TKT_CD =  3 * 60 * 60 * 1000;
+
+export async function spinBGWheel(uid) {
+  const userRef = doc(db, "users", uid);
+  const snap = await getDoc(userRef);
+  if (!snap.exists()) throw new Error("Usuário não encontrado");
+  const data = snap.data();
+  const last = data.lastSpinBG ?? 0;
+  const now  = Date.now();
+  if (now - last < SPIN_BG_CD) {
+    const remainMs = SPIN_BG_CD - (now - last);
+    throw new Error(`COOLDOWN:${remainMs}`);
+  }
+  const prizeIdx = Math.floor(Math.random() * SPIN_BG_PRIZES.length);
+  const prize    = SPIN_BG_PRIZES[prizeIdx];
+  let newGems    = data.brunoGemsBalance ?? 0;
+  await runTransaction(db, async (tx) => {
+    const s = await tx.get(userRef);
+    const d = s.data();
+    newGems = (d.brunoGemsBalance ?? 0) + prize;
+    const updates = { lastSpinBG: now };
+    if (prize > 0) updates.brunoGemsBalance = newGems;
+    tx.update(userRef, updates);
+  });
+  return { prize, prizeIdx, newGems };
+}
+
+export async function spinTicketWheel(uid) {
+  const userRef = doc(db, "users", uid);
+  const snap = await getDoc(userRef);
+  if (!snap.exists()) throw new Error("Usuário não encontrado");
+  const data = snap.data();
+  const last = data.lastSpinTickets ?? 0;
+  const now  = Date.now();
+  if (now - last < SPIN_TKT_CD) {
+    const remainMs = SPIN_TKT_CD - (now - last);
+    throw new Error(`COOLDOWN:${remainMs}`);
+  }
+  const prizeIdx = Math.floor(Math.random() * SPIN_TKT_PRIZES.length);
+  const prize    = SPIN_TKT_PRIZES[prizeIdx];
+  let newTickets = 0;
+  await runTransaction(db, async (tx) => {
+    const s = await tx.get(userRef);
+    const d = s.data();
+    newTickets = (d.ticketBalance ?? 0) + prize;
+    tx.update(userRef, { ticketBalance: newTickets, lastSpinTickets: now });
+  });
+  return { prize, prizeIdx, newTickets };
+}
+
+export async function getSpinCooldowns(uid) {
+  const data = await getUserData(uid);
+  const now  = Date.now();
+  return {
+    bgReady:      now - (data?.lastSpinBG      ?? 0) >= SPIN_BG_CD,
+    ticketReady:  now - (data?.lastSpinTickets ?? 0) >= SPIN_TKT_CD,
+    bgRemainMs:   Math.max(0, SPIN_BG_CD  - (now - (data?.lastSpinBG      ?? 0))),
+    tktRemainMs:  Math.max(0, SPIN_TKT_CD - (now - (data?.lastSpinTickets ?? 0))),
+  };
+}
+
+export { SPIN_BG_PRIZES, SPIN_TKT_PRIZES };

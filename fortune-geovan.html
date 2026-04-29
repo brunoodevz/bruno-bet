@@ -180,14 +180,20 @@
             cursor: not-allowed;
         }
 
-        /* ===== SLOT MACHINE ===== */
+        /* ===== SLOT MACHINE LAYOUT ===== */
         .machine-wrapper {
-            position: relative;
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: center;
             gap: 0;
             margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .slot-machine-col {
+            flex: 1;
+            min-width: 0;
+            max-width: 100%;
         }
 
         .slot-machine {
@@ -201,7 +207,7 @@
                 0 0 80px rgba(245, 200, 66, 0.08),
                 inset 0 0 40px rgba(0, 0, 0, 0.5);
             position: relative;
-            width: 280px;
+            width: 100%;
             flex-shrink: 0;
         }
 
@@ -460,16 +466,17 @@
         /* ===== LEVER ===== */
         .lever-container {
             position: relative;
-            width: 60px;
-            height: 220px;
+            width: 52px;
+            height: 200px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            margin-left: 12px;
+            margin-left: 8px;
             cursor: grab;
             user-select: none;
             touch-action: none;
             flex-shrink: 0;
+            align-self: center;
         }
 
         .lever-container:active {
@@ -899,6 +906,33 @@
             cursor: not-allowed;
             transform: none;
         }
+
+        /* ===== RESPONSIVE ===== */
+        /* Reel height scales with viewport */
+        @media (max-width: 380px) {
+            .reel-window { height: 150px; }
+            .reel-symbol { height: 50px; font-size: 28px; }
+            .lever-container { width: 44px; height: 170px; margin-left: 6px; }
+            .lever-arm { width: 12px; height: 100px; }
+            .lever-knob { width: 28px; height: 28px; top: -14px; }
+            .machine-name { font-size: 22px; }
+            .content { padding: 14px 12px; }
+        }
+
+        @media (max-width: 320px) {
+            .reel-window { height: 130px; }
+            .reel-symbol { height: 43px; font-size: 24px; }
+            .lever-container { display: none; }
+            .machine-wrapper { justify-content: stretch; }
+            .slot-machine-col { width: 100%; }
+        }
+
+        /* Landscape mobile */
+        @media (max-height: 600px) and (orientation: landscape) {
+            .reel-window { height: 120px; }
+            .reel-symbol { height: 40px; font-size: 24px; }
+            .content { padding-bottom: calc(68px + 8px); }
+        }
     </style>
 </head>
 
@@ -914,7 +948,10 @@
             <a href="games.html" class="back-btn">←</a>
             <div class="page-title">🎰 Fortune Geovan</div>
         </div>
-        <div class="balance-chip" id="headerBal">🪙 —</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+            <div class="balance-chip ticket-chip" id="headerTickets" style="font-size:11px;color:#00e676;background:rgba(0,230,118,0.1);border:1px solid rgba(0,230,118,0.3);">🎟️ —</div>
+            <div class="balance-chip" id="headerBal">🪙 —</div>
+        </div>
     </div>
 
     <div class="content">
@@ -929,52 +966,55 @@
             <div class="light"></div>
         </div>
 
-        <div class="reels-container">
-            <div class="reels-inner">
-                <div class="reel-window" id="reel0">
-                    <div class="reel-strip" id="strip0"></div>
+        <!-- Slot machine + lever side by side -->
+        <div class="machine-wrapper">
+            <div class="slot-machine-col">
+                <div class="reels-container">
+                    <div class="reels-inner">
+                        <div class="reel-window" id="reel0">
+                            <div class="reel-strip" id="strip0"></div>
+                        </div>
+                        <div class="reel-window" id="reel1">
+                            <div class="reel-strip" id="strip1"></div>
+                        </div>
+                        <div class="reel-window" id="reel2">
+                            <div class="reel-strip" id="strip2"></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="reel-window" id="reel1">
-                    <div class="reel-strip" id="strip1"></div>
+
+                <div class="slots-result" id="slotsResult">Puxe a alavanca para girar! 🍀</div>
+
+                <div class="machine-bottom">
+                    <div class="coin-slot"></div>
                 </div>
-                <div class="reel-window" id="reel2">
-                    <div class="reel-strip" id="strip2"></div>
+            </div>
+
+            <!-- LEVER -->
+            <div class="lever-container" id="leverContainer">
+                <div class="lever-rail"></div>
+                <div class="lever-arm" id="leverArm">
+                    <div class="lever-knob" id="leverKnob"></div>
                 </div>
+                <div class="lever-base"></div>
+                <div class="lever-label">PULL</div>
             </div>
         </div>
 
-        <div class="slots-result" id="slotsResult">Puxe a alavanca para girar! 🍀</div>
-
-        <div class="machine-bottom">
-            <div class="coin-slot"></div>
+        <!-- BET AREA -->
+        <div class="bet-area">
+            <div class="bet-label">Aposta por Rodada (BC)</div>
+            <input type="number" id="slotsBet" class="game-bet-input" value="50" min="1" disabled />
+            <div class="bet-presets">
+                <div class="bet-preset" onclick="setBet(10)">10</div>
+                <div class="bet-preset" onclick="setBet(50)">50</div>
+                <div class="bet-preset" onclick="setBet(100)">100</div>
+                <div class="bet-preset" onclick="setBet(500)">500</div>
+            </div>
         </div>
-    </div>
 
-    <!-- LEVER -->
-    <div class="lever-container" id="leverContainer">
-        <div class="lever-rail"></div>
-        <div class="lever-arm" id="leverArm">
-            <div class="lever-knob" id="leverKnob"></div>
-        </div>
-        <div class="lever-base"></div>
-        <div class="lever-label">PULL</div>
-    </div>
-    </div>
-
-    <!-- BET AREA -->
-    <div class="bet-area">
-        <div class="bet-label">Aposta por Rodada (BC)</div>
-        <input type="number" id="slotsBet" class="game-bet-input" value="50" min="1" disabled />
-        <div class="bet-presets">
-            <div class="bet-preset" onclick="setBet(10)">10</div>
-            <div class="bet-preset" onclick="setBet(50)">50</div>
-            <div class="bet-preset" onclick="setBet(100)">100</div>
-            <div class="bet-preset" onclick="setBet(500)">500</div>
-        </div>
-    </div>
-
-    <!-- SPIN BUTTON -->
-    <button class="btn-spin" id="spinBtn" onclick="spinSlots()" disabled>🎰 GIRAR</button>
+        <!-- SPIN BUTTON -->
+        <button class="btn-spin" id="spinBtn" onclick="spinSlots()" disabled>🎰 GIRAR</button>
 
     <!-- PAYTABLE -->
     <div class="paytable" style="margin-top:20px">
@@ -1017,8 +1057,8 @@
             style="text-align:center;margin-top:12px;font-size:12px;color:var(--text2);font-family:'Rajdhani',sans-serif;">
             🎯 Dois iguais = 1.5x · Combinação errada = Perde aposta
         </div>
-    </div>
-    </div>
+    </div><!-- /paytable -->
+    </div><!-- /content -->
 
     <nav class="bottom-nav">
         <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>

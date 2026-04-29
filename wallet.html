@@ -522,7 +522,7 @@
     <div class="toast" id="toast"></div>
 
     <script type="module">
-        import { guardPage, getHistory, formatBC, db, doc, getDoc, updateDoc, addDoc, collection } from "./js/main.js";
+        import { guardPage, getHistory, formatBC, db, doc, getDoc, updateDoc, addDoc, collection, runTransaction } from "./js/main.js";
 
         const { user } = await guardPage();
         const uid = user.uid;
@@ -560,15 +560,22 @@
             const val = Math.floor(parseFloat(document.getElementById('withdrawAmount').value));
             const msg = document.getElementById('withdrawMsg');
             if (!val || val <= 0) { msg.textContent = '⚠️ Valor inválido.'; msg.style.color = 'var(--red)'; return; }
-            if (val > betBalance) { msg.textContent = '⚠️ Saldo insuficiente na BrunoBet.'; msg.style.color = 'var(--red)'; return; }
             try {
-                await updateDoc(doc(db, 'users', uid), { brunobetBalance: betBalance - val, brunobankBalance: bankBalance + val });
-                await addDoc(collection(db, 'brunobetHistory'), { uid, gameName: 'Saque → BrunoBank', netChange: -val, balanceAfter: betBalance - val, bet: val, type: 'withdraw', createdAt: Date.now() });
+                let newBet = 0, newBank = 0;
+                await runTransaction(db, async (tx) => {
+                    const snap = await tx.get(doc(db, 'users', uid));
+                    const d = snap.data();
+                    newBet  = (d.brunobetBalance  ?? 0) - val;
+                    newBank = (d.brunobankBalance ?? 0) + val;
+                    if (newBet < 0) throw new Error('Saldo insuficiente na BrunoBet.');
+                    tx.update(doc(db, 'users', uid), { brunobetBalance: newBet, brunobankBalance: newBank });
+                });
+                await addDoc(collection(db, 'brunobetHistory'), { uid, gameName: 'Saque → BrunoBank', netChange: -val, balanceAfter: newBet, bet: val, type: 'withdraw', createdAt: Date.now() });
                 msg.textContent = `✅ ${formatBC(val)} BC transferidos para o BrunoBank!`; msg.style.color = 'var(--green)';
                 showToast(`${formatBC(val)} BC enviados ao BrunoBank!`, 'win');
                 document.getElementById('withdrawAmount').value = '';
                 await loadBalances(); loadHistoryData();
-            } catch (e) { msg.textContent = '⚠️ Erro ao transferir.'; msg.style.color = 'var(--red)'; }
+            } catch (e) { msg.textContent = `⚠️ ${e.message || 'Erro ao transferir.'}`; msg.style.color = 'var(--red)'; }
         };
 
         // DEPOSIT
@@ -576,15 +583,22 @@
             const val = Math.floor(parseFloat(document.getElementById('depositAmount').value));
             const msg = document.getElementById('depositMsg');
             if (!val || val <= 0) { msg.textContent = '⚠️ Valor inválido.'; msg.style.color = 'var(--red)'; return; }
-            if (val > bankBalance) { msg.textContent = '⚠️ Saldo insuficiente no BrunoBank.'; msg.style.color = 'var(--red)'; return; }
             try {
-                await updateDoc(doc(db, 'users', uid), { brunobetBalance: betBalance + val, brunobankBalance: bankBalance - val });
-                await addDoc(collection(db, 'brunobetHistory'), { uid, gameName: 'Depósito do BrunoBank', netChange: +val, balanceAfter: betBalance + val, bet: val, type: 'deposit', createdAt: Date.now() });
+                let newBet = 0, newBank = 0;
+                await runTransaction(db, async (tx) => {
+                    const snap = await tx.get(doc(db, 'users', uid));
+                    const d = snap.data();
+                    newBet  = (d.brunobetBalance  ?? 0) + val;
+                    newBank = (d.brunobankBalance ?? 0) - val;
+                    if (newBank < 0) throw new Error('Saldo insuficiente no BrunoBank.');
+                    tx.update(doc(db, 'users', uid), { brunobetBalance: newBet, brunobankBalance: newBank });
+                });
+                await addDoc(collection(db, 'brunobetHistory'), { uid, gameName: 'Depósito do BrunoBank', netChange: +val, balanceAfter: newBet, bet: val, type: 'deposit', createdAt: Date.now() });
                 msg.textContent = `✅ ${formatBC(val)} BC adicionados à BrunoBet!`; msg.style.color = 'var(--green)';
                 showToast(`${formatBC(val)} BC adicionados!`, 'win');
                 document.getElementById('depositAmount').value = '';
                 await loadBalances(); loadHistoryData();
-            } catch (e) { msg.textContent = '⚠️ Erro ao depositar.'; msg.style.color = 'var(--red)'; }
+            } catch (e) { msg.textContent = `⚠️ ${e.message || 'Erro ao depositar.'}`; msg.style.color = 'var(--red)'; }
         };
 
         // HISTORY

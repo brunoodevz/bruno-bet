@@ -26,7 +26,8 @@
             <div class="page-title">BrunoBet</div>
             <div id="levelBadge" class="level-badge level-bronze">🥉 Bronze</div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+            <div class="balance-chip ticket-chip" id="headerTickets">🎟️ —</div>
             <div class="balance-chip gems-chip" id="headerGems">💎 —</div>
             <div class="balance-chip" id="headerBal">🪙 —</div>
         </div>
@@ -41,17 +42,18 @@
             <div class="hero-balance" id="heroBal">—</div>
             <div class="hero-sub">BrunoCoins disponíveis</div>
 
-            <!-- BG + Streak row -->
-            <div style="display:flex;gap:12px;margin-top:12px;flex-wrap:wrap;">
+            <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
                 <div class="hero-stat-pill gems-pill">
                     <span id="gemsVal">💎 0 BG</span>
+                </div>
+                <div class="hero-stat-pill ticket-pill">
+                    <span id="ticketsVal">🎟️ 0 BT</span>
                 </div>
                 <div class="hero-stat-pill streak-pill">
                     <span id="streakVal">🔥 1 dia</span>
                 </div>
             </div>
 
-            <!-- XP Bar -->
             <div class="xp-section">
                 <div class="xp-row">
                     <span class="xp-label">XP</span>
@@ -92,6 +94,27 @@
                 <span class="q-icon">🏆</span>
                 <span class="q-label">Rank</span>
             </a>
+        </div>
+
+        <!-- Roletas -->
+        <div class="section-title">🎰 Roletas Diárias</div>
+        <div class="spin-cards-row">
+            <button class="spin-card spin-card-bg" id="btnSpinBG" onclick="doSpinBG()">
+                <div class="spin-card-icon">💎</div>
+                <div class="spin-card-info">
+                    <div class="spin-card-title">Roleta BG</div>
+                    <div class="spin-card-sub">Ganhe até 8 BrunoGems</div>
+                </div>
+                <div class="spin-card-badge" id="badgeSpinBG">Girar</div>
+            </button>
+            <button class="spin-card spin-card-tkt" id="btnSpinTkt" onclick="doSpinTkt()">
+                <div class="spin-card-icon">🎟️</div>
+                <div class="spin-card-info">
+                    <div class="spin-card-title">Roleta Tickets</div>
+                    <div class="spin-card-sub">Ganhe até 20 tickets</div>
+                </div>
+                <div class="spin-card-badge" id="badgeSpinTkt">Girar</div>
+            </button>
         </div>
 
         <!-- Missões do Dia -->
@@ -143,7 +166,351 @@
 
     <div class="toast" id="toast"></div>
 
+    <!-- ═══════════════════════════════════════════
+         MODAL — ROLETA BG (BrunoGems)
+    ════════════════════════════════════════════ -->
+    <div id="spinModalBG" class="spin-modal-overlay" style="display:none" role="dialog" aria-modal="true">
+        <div class="spin-modal">
+            <div class="confetti-wrap" id="confettiBG"></div>
+            <button class="spin-modal-close" onclick="closeSpinModal('BG')" aria-label="Fechar">✕</button>
+            <div class="spin-modal-title bg">💎 ROLETA BRUNOGEMS</div>
+            <div class="spin-modal-sub">Gire e ganhe BrunoGems!</div>
+            <div class="wheel-container">
+                <div class="wheel-pointer"></div>
+                <svg id="wheelSvgBG" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg"></svg>
+                <div class="wheel-cap">💎</div>
+            </div>
+            <div class="spin-status" id="statusBG"></div>
+            <button class="spin-btn bg-variant" id="spinActionBtnBG" onclick="executeSpin('BG')">
+                🎰 GIRAR AGORA
+            </button>
+            <div class="prize-reveal" id="prizeRevealBG">
+                <div class="prize-badge bg-prize" id="prizeLabelBG"></div>
+                <button class="claim-btn bg-claim" onclick="claimSpin('BG')">RESGATAR 🎉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         MODAL — ROLETA TICKETS
+    ════════════════════════════════════════════ -->
+    <div id="spinModalTkt" class="spin-modal-overlay" style="display:none" role="dialog" aria-modal="true">
+        <div class="spin-modal">
+            <div class="confetti-wrap" id="confettiTkt"></div>
+            <button class="spin-modal-close" onclick="closeSpinModal('Tkt')" aria-label="Fechar">✕</button>
+            <div class="spin-modal-title tkt">🎟️ ROLETA TICKETS</div>
+            <div class="spin-modal-sub">Gire e ganhe Tickets!</div>
+            <div class="wheel-container">
+                <div class="wheel-pointer"></div>
+                <svg id="wheelSvgTkt" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg"></svg>
+                <div class="wheel-cap">🎟️</div>
+            </div>
+            <div class="spin-status" id="statusTkt"></div>
+            <button class="spin-btn tkt-variant" id="spinActionBtnTkt" onclick="executeSpin('Tkt')">
+                🎰 GIRAR AGORA
+            </button>
+            <div class="prize-reveal" id="prizeRevealTkt">
+                <div class="prize-badge tkt-prize" id="prizeLabelTkt"></div>
+                <button class="claim-btn tkt-claim" onclick="claimSpin('Tkt')">RESGATAR 🎉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- dashboard.js carrega os dados da página (histórico, missões, XP etc.) -->
     <script type="module" src="js/dashboard.js"></script>
+
+    <!-- ═══════════════════════════════════════════
+         SCRIPT ÚNICO DAS ROLETAS
+         (único módulo — sem duplicatas, sem conflitos)
+    ════════════════════════════════════════════ -->
+    <script type="module">
+        import {
+            guardPage, db, doc, getDoc, formatBG,
+            spinBGWheel, spinTicketWheel, getSpinCooldowns, showToast
+        } from "./js/main.js";
+
+        const { user } = await guardPage();
+        const uid = user.uid;
+
+        // Expõe uid globalmente (usado por executeSpin e pelo dashboard.js)
+        window._bbUid = uid;
+
+        // ── Prêmios ────────────────────────────────────────────────────
+        const SPIN_BG_PRIZES  = [0, 1, 1, 2, 2, 3, 3, 5, 8];
+        const SPIN_TKT_PRIZES = [2, 2, 3, 3, 5, 5, 8, 10, 15, 20];
+
+        const BG_COLORS = [
+            '#7b2ff7','#f5c842','#5a1fc4','#e8960f',
+            '#9b5de5','#f5c842','#6a1bc4','#e8960f','#7b2ff7'
+        ];
+        const TKT_COLORS = [
+            '#00e676','#00b84d','#00c965','#007a2f',
+            '#29f27a','#009e3f','#00e676','#00b84d','#00c965','#007a2f'
+        ];
+
+        // ── Estado ─────────────────────────────────────────────────────
+        const state = {
+            BG:  { spinning: false, result: null },
+            Tkt: { spinning: false, result: null },
+        };
+
+        // ── SVG helpers ────────────────────────────────────────────────
+        function polarToXY(cx, cy, r, angleDeg) {
+            const rad = (angleDeg - 90) * Math.PI / 180;
+            return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+        }
+
+        function buildSlicePath(cx, cy, r, startDeg, endDeg) {
+            const [x1, y1] = polarToXY(cx, cy, r, startDeg);
+            const [x2, y2] = polarToXY(cx, cy, r, endDeg);
+            const large = (endDeg - startDeg) > 180 ? 1 : 0;
+            return `M${cx},${cy} L${x1},${y1} A${r},${r},0,${large},1,${x2},${y2} Z`;
+        }
+
+        function drawWheel(svgId, prizes, colors) {
+            const svg = document.getElementById(svgId);
+            svg.innerHTML = '';
+            const n = prizes.length;
+            const slice = 360 / n;
+            const cx = 140, cy = 140, r = 134, rText = 96;
+
+            const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            ring.setAttribute('cx', cx); ring.setAttribute('cy', cy); ring.setAttribute('r', r + 4);
+            ring.setAttribute('fill', 'none');
+            ring.setAttribute('stroke', 'rgba(255,255,255,0.12)');
+            ring.setAttribute('stroke-width', '3');
+            svg.appendChild(ring);
+
+            for (let i = 0; i < n; i++) {
+                const start = i * slice;
+                const end   = start + slice;
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', buildSlicePath(cx, cy, r, start, end));
+                path.setAttribute('fill', colors[i % colors.length]);
+                path.setAttribute('stroke', 'rgba(0,0,0,0.35)');
+                path.setAttribute('stroke-width', '1.5');
+                svg.appendChild(path);
+
+                const midDeg = start + slice / 2;
+                const [tx, ty] = polarToXY(cx, cy, rText, midDeg);
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', tx); text.setAttribute('y', ty);
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('dominant-baseline', 'middle');
+                text.setAttribute('font-family', 'Bebas Neue, sans-serif');
+                text.setAttribute('font-size', '15');
+                text.setAttribute('font-weight', 'bold');
+                text.setAttribute('fill', '#fff');
+                text.setAttribute('transform', `rotate(${midDeg}, ${tx}, ${ty})`);
+                text.setAttribute('filter', 'drop-shadow(0 1px 3px rgba(0,0,0,0.8))');
+                text.textContent = prizes[i];
+                svg.appendChild(text);
+            }
+
+            const innerRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            innerRing.setAttribute('cx', cx); innerRing.setAttribute('cy', cy); innerRing.setAttribute('r', 26);
+            innerRing.setAttribute('fill', 'var(--card)');
+            innerRing.setAttribute('stroke', 'rgba(245,200,66,0.5)');
+            innerRing.setAttribute('stroke-width', '2');
+            svg.appendChild(innerRing);
+        }
+
+        // ── Animação ───────────────────────────────────────────────────
+        function calcSpinDeg(prizeIdx, n) {
+            const slice     = 360 / n;
+            const center    = prizeIdx * slice + slice / 2;
+            const offset    = (360 - center) % 360;
+            const fullTurns = (5 + Math.floor(Math.random() * 4)) * 360;
+            return fullTurns + offset;
+        }
+
+        function animateWheel(svgEl, totalDeg, durationMs) {
+            return new Promise(resolve => {
+                let start = null;
+                function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+                function frame(ts) {
+                    if (!start) start = ts;
+                    const t = Math.min((ts - start) / durationMs, 1);
+                    svgEl.style.transform = `rotate(${easeOut(t) * totalDeg}deg)`;
+                    if (t < 1) requestAnimationFrame(frame);
+                    else { svgEl.style.transform = `rotate(${(easeOut(1) * totalDeg) % 360}deg)`; resolve(); }
+                }
+                requestAnimationFrame(frame);
+            });
+        }
+
+        // ── Confetti ───────────────────────────────────────────────────
+        function spawnConfetti(containerId) {
+            const wrap = document.getElementById(containerId);
+            wrap.innerHTML = '';
+            const colors = ['#f5c842','#7b2ff7','#00e676','#ff3b5c','#00e5ff','#e8960f'];
+            for (let i = 0; i < 22; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece';
+                el.style.cssText = `
+                    left:${Math.random() * 100}%;
+                    background:${colors[i % colors.length]};
+                    animation-delay:${Math.random() * 0.6}s;
+                    animation-duration:${1.2 + Math.random() * 0.5}s;
+                    transform:rotate(${Math.random() * 360}deg);
+                    width:${6 + Math.random() * 6}px;
+                    height:${6 + Math.random() * 6}px;
+                `;
+                wrap.appendChild(el);
+            }
+            setTimeout(() => { wrap.innerHTML = ''; }, 2200);
+        }
+
+        // ── Badges / Countdown ─────────────────────────────────────────
+        function fmtMs(ms) {
+            if (ms <= 0) return 'Pronto!';
+            const h = Math.floor(ms / 3600000);
+            const m = Math.floor((ms % 3600000) / 60000);
+            if (h > 0) return `${h}h ${m}m`;
+            const s = Math.floor((ms % 60000) / 1000);
+            return m > 0 ? `${m}m ${s}s` : `${s}s`;
+        }
+
+        async function refreshBadges() {
+            try {
+                const cd = await getSpinCooldowns(uid);
+                const badgeBG  = document.getElementById('badgeSpinBG');
+                const badgeTkt = document.getElementById('badgeSpinTkt');
+                const btnBG    = document.getElementById('btnSpinBG');
+                const btnTkt   = document.getElementById('btnSpinTkt');
+
+                if (cd.bgReady) {
+                    badgeBG.textContent = 'GIRAR!';
+                    badgeBG.style.background = 'var(--neon2)';
+                    btnBG.disabled = false;
+                } else {
+                    badgeBG.textContent = fmtMs(cd.bgRemainMs);
+                    badgeBG.style.background = 'var(--muted)';
+                    btnBG.disabled = true;
+                }
+                if (cd.ticketReady) {
+                    badgeTkt.textContent = 'GIRAR!';
+                    badgeTkt.style.background = 'var(--green)';
+                    btnTkt.disabled = false;
+                } else {
+                    badgeTkt.textContent = fmtMs(cd.tktRemainMs);
+                    badgeTkt.style.background = 'var(--muted)';
+                    btnTkt.disabled = true;
+                }
+            } catch(e) { console.warn('refreshBadges:', e); }
+        }
+
+        // ── Desenha rodas ao carregar ──────────────────────────────────
+        drawWheel('wheelSvgBG',  SPIN_BG_PRIZES,  BG_COLORS);
+        drawWheel('wheelSvgTkt', SPIN_TKT_PRIZES, TKT_COLORS);
+        await refreshBadges();
+        setInterval(refreshBadges, 30000);
+
+        // ── Abre modal ─────────────────────────────────────────────────
+        window.doSpinBG = function() {
+            const modal = document.getElementById('spinModalBG');
+            modal.style.display = 'flex';
+            document.getElementById('spinActionBtnBG').disabled = false;
+            document.getElementById('prizeRevealBG').classList.remove('visible');
+            document.getElementById('statusBG').textContent = '';
+            document.getElementById('wheelSvgBG').style.transform = 'rotate(0deg)';
+            state.BG.result = null;
+        };
+
+        window.doSpinTkt = function() {
+            const modal = document.getElementById('spinModalTkt');
+            modal.style.display = 'flex';
+            document.getElementById('spinActionBtnTkt').disabled = false;
+            document.getElementById('prizeRevealTkt').classList.remove('visible');
+            document.getElementById('statusTkt').textContent = '';
+            document.getElementById('wheelSvgTkt').style.transform = 'rotate(0deg)';
+            state.Tkt.result = null;
+        };
+
+        // ── Fecha modal ────────────────────────────────────────────────
+        window.closeSpinModal = function(type) {
+            if (state[type] && state[type].spinning) return;
+            document.getElementById(`spinModal${type}`).style.display = 'none';
+        };
+
+        // Clique no overlay fecha
+        document.getElementById('spinModalBG').addEventListener('click', function(e) {
+            if (e.target === this && !state.BG.spinning) closeSpinModal('BG');
+        });
+        document.getElementById('spinModalTkt').addEventListener('click', function(e) {
+            if (e.target === this && !state.Tkt.spinning) closeSpinModal('Tkt');
+        });
+
+        // ── Executa giro ───────────────────────────────────────────────
+        window.executeSpin = async function(type) {
+            if (state[type].spinning) return;
+
+            const isBG      = type === 'BG';
+            const svgEl     = document.getElementById(isBG ? 'wheelSvgBG'      : 'wheelSvgTkt');
+            const actionBtn = document.getElementById(isBG ? 'spinActionBtnBG' : 'spinActionBtnTkt');
+            const statusEl  = document.getElementById(isBG ? 'statusBG'        : 'statusTkt');
+            const revealEl  = document.getElementById(isBG ? 'prizeRevealBG'   : 'prizeRevealTkt');
+            const labelEl   = document.getElementById(isBG ? 'prizeLabelBG'    : 'prizeLabelTkt');
+            const prizes    = isBG ? SPIN_BG_PRIZES : SPIN_TKT_PRIZES;
+
+            actionBtn.disabled = true;
+            state[type].spinning = true;
+            statusEl.textContent = '⏳ Conectando...';
+
+            let result;
+            try {
+                result = isBG ? await spinBGWheel(uid) : await spinTicketWheel(uid);
+            } catch (err) {
+                console.error('spinWheel error:', err);
+                const msg = err.message || 'Erro desconhecido';
+                statusEl.textContent = msg.startsWith('COOLDOWN') ? '⏳ Em cooldown!' : '❌ Erro! Tente novamente.';
+                state[type].spinning = false;
+                actionBtn.disabled = false;
+                await refreshBadges();
+                return;
+            }
+
+            state[type].result = result;
+            statusEl.textContent = '🎰 Girando...';
+
+            const totalDeg = calcSpinDeg(result.prizeIdx, prizes.length);
+            await animateWheel(svgEl, totalDeg, 3600);
+
+            state[type].spinning = false;
+            statusEl.textContent = '';
+
+            const unit = isBG ? '💎 BrunoGems' : '🎟️ Tickets';
+            const val  = result.prize;
+            labelEl.textContent = val === 0
+                ? `😢 0 ${unit}... Tente amanhã!`
+                : `+${val} ${unit}!`;
+
+            revealEl.classList.add('visible');
+            if (val > 0) spawnConfetti(isBG ? 'confettiBG' : 'confettiTkt');
+
+            // Atualiza display de saldo no header
+            try {
+                const snap = await getDoc(doc(db, 'users', uid));
+                const d = snap.data() || {};
+                if (isBG) {
+                    document.getElementById('headerGems').textContent  = `💎 ${formatBG(d.brunoGemsBalance ?? 0)}`;
+                    document.getElementById('gemsVal').textContent     = `💎 ${formatBG(d.brunoGemsBalance ?? 0)} BG`;
+                } else {
+                    document.getElementById('headerTickets').textContent = `🎟️ ${d.ticketBalance ?? 0}`;
+                    document.getElementById('ticketsVal').textContent    = `🎟️ ${d.ticketBalance ?? 0} BT`;
+                }
+            } catch(e) { /* não crítico */ }
+        };
+
+        // ── Resgatar ───────────────────────────────────────────────────
+        window.claimSpin = function(type) {
+            document.getElementById(`spinModal${type}`).style.display = 'none';
+            refreshBadges();
+        };
+
+    </script>
+
     <script type="module" src="js/bloqueio-firebase.js"></script>
 </body>
 
