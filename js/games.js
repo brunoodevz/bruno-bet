@@ -9,10 +9,13 @@ import {
   doc,
   getDoc,
   runTransaction,
+  requireTicket,
+  getTicketBalance,
 } from "./main.js";
 
 const { user } = await guardPage();
 const uid = user.uid;
+window.uid = uid;
 let currentBalance = 0;
 
 // ── Banca global — salva atomicamente via runTransaction ──
@@ -82,6 +85,21 @@ try {
 const loaderEl = document.getElementById("loader");
 if (loaderEl) loaderEl.style.display = "none";
 updateGlobalBankDisplay();
+
+// ── Check tickets before playing ──
+window.checkTicketAndGo = async (url) => {
+  try {
+    const tickets = await getTicketBalance(window.uid);
+    if (tickets > 0) {
+      location.href = url;
+    } else {
+      document.getElementById("ticketModal").classList.add("open");
+    }
+  } catch (e) {
+    console.error("Erro ao verificar tickets:", e);
+    showToast("Erro ao verificar tickets.", "lose");
+  }
+};
 
 // ============================================================
 // ALOCAR / RETIRAR BANCA
@@ -332,13 +350,23 @@ window.maxBet = (game) => {
 // ============================================================
 // HELPERS
 // ============================================================
-window.openGame = (game) => {
-  document.getElementById(`${game}Modal`).classList.add("open");
-  updateGlobalBankDisplay();
-  if (game === "horse") initHorse();
-  if (game === "mines") initMinesGrid();
-  if (game === "double") initDoubleWheel();
-  if (game === "blackjack") bjResetUI();
+window.openGame = async (game) => {
+  try {
+    const tickets = await getTicketBalance(window.uid);
+    if (tickets > 0) {
+      document.getElementById(`${game}Modal`).classList.add("open");
+      updateGlobalBankDisplay();
+      if (game === "horse") initHorse();
+      if (game === "mines") initMinesGrid();
+      if (game === "double") initDoubleWheel();
+      if (game === "blackjack") bjResetUI();
+    } else {
+      document.getElementById("ticketModal").classList.add("open");
+    }
+  } catch (e) {
+    console.error("Erro ao verificar tickets:", e);
+    showToast("Erro ao verificar tickets.", "lose");
+  }
 };
 
 window.closeModal = async (id) => {
@@ -371,6 +399,10 @@ async function placeBet(betInputId) {
       `Aposta maior que a banca! (${formatBC(globalBank.remaining)} BC restantes)`,
       "lose",
     );
+    return null;
+  }
+  const remainingTickets = await requireTicket(uid);
+  if (remainingTickets === null) {
     return null;
   }
   return { bet };

@@ -176,15 +176,17 @@ service cloud.firestore {
           && !("ticketBalance"   in request.resource.data.diff(resource.data).affectedKeys())
         )
 
-        // ── Ovos BG: inventário cheio — só debita brunoGemsBalance ────────────
+        // ── Consumo de BrunoTickets: apenas decremento de 1 ───────────────────
         || (
           isOwner(uid)
           && request.resource.data.diff(resource.data).affectedKeys()
-              .hasOnly(["brunoGemsBalance"])
-          && !("lastSpinBG"      in request.resource.data.diff(resource.data).affectedKeys())
-          && !("lastSpinTickets" in request.resource.data.diff(resource.data).affectedKeys())
-          && !("ticketBalance"   in request.resource.data.diff(resource.data).affectedKeys())
-        );
+              .hasOnly(["ticketBalance"])
+          && request.resource.data.ticketBalance == resource.data.ticketBalance - 1
+          && request.resource.data.ticketBalance >= 0
+          && !("brunoGemsBalance" in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinBG"       in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinTickets"  in request.resource.data.diff(resource.data).affectedKeys())
+        )
 
       // ── BrunoTinder: Perfil ─────────────────────────────────────────
       match /brunotinder/profile {

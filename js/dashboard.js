@@ -12,7 +12,19 @@ import {
   db,
   doc,
   getDoc,
-} from "./main.js";
+  PETS_DEF,
+  processStreak,
+} from "./main.js";;
+
+const STREAK_REWARDS = {
+  1: 5,
+  2: 10,
+  3: 15,
+  4: 20,
+  5: 25,
+  6: 30,
+  7: 50,
+};
 
 const { user } = await guardPage();
 const uid = user.uid;
@@ -22,6 +34,9 @@ window._bbUid = uid;
 
 // ---- Fetch and display balance + XP ----
 async function refreshUI() {
+  // Processar streak primeiro
+  await processStreak(uid);
+
   const snap = await getDoc(doc(db, "users", uid));
   const data = snap.data() || {};
   const bal = data.brunobetBalance ?? 0;
@@ -48,8 +63,47 @@ async function refreshUI() {
   const streak = data.loginStreak ?? 1;
   document.getElementById("streakVal").textContent = `🔥 ${streak} dia${streak !== 1 ? 's' : ''}`;
 
+  // Atualizar card do streak
+  document.getElementById("streakCount").textContent = streak;
+  const nextStreak = streak >= 7 ? 1 : streak + 1;
+  const nextReward = STREAK_REWARDS[nextStreak] ?? 5;
+  document.getElementById("nextReward").textContent = `${nextReward} BG`;
+
+  const claimBtn = document.getElementById("claimStreakBtn");
+  const lastClaim = data.lastStreakClaim ?? 0;
+  const today = new Date().toDateString();
+  const lastClaimDate = new Date(lastClaim).toDateString();
+  if (lastClaimDate === today) {
+    claimBtn.disabled = true;
+    claimBtn.textContent = "Já resgatado hoje";
+  } else {
+    claimBtn.disabled = false;
+    claimBtn.textContent = "Resgatar Recompensa";
+  }
+
   const petEl = document.getElementById("equippedPetDisplay");
-  if (data.equippedPet) petEl.textContent = data.equippedPet;
+  const equippedPetId = data.equippedPet;
+  if (equippedPetId) {
+    const petDef = typeof equippedPetId === "string"
+      ? PETS_DEF[equippedPetId]
+      : PETS_DEF[equippedPetId?.id];
+
+    if (petDef) {
+      petEl.innerHTML = `
+        <div class="equipped-pet-card-row">
+          <img class="equipped-pet-img" src="${petDef.img}" alt="${petDef.name}" />
+          <div class="equipped-pet-info">
+            <div class="equipped-pet-name">${petDef.emoji} ${petDef.name}</div>
+            <div class="equipped-pet-rarity">${petDef.rarity}</div>
+          </div>
+        </div>
+      `;
+    } else {
+      petEl.textContent = String(equippedPetId);
+    }
+  } else {
+    petEl.textContent = "Nenhum pet equipado";
+  }
 }
 
 // ---- History + Stats ----
@@ -134,6 +188,21 @@ window.claimMissionUI = async (id) => {
     showToast(`🎯 Missão concluída! +${reward} BC`, "gold");
     await refreshUI();
     await loadMissions();
+  }
+};
+
+window.claimStreak = async () => {
+  try {
+    const result = await processStreak(uid);
+    if (result.alreadyClaimed) {
+      showToast("Recompensa já resgatada hoje!", "lose");
+    } else {
+      showToast(`🔥 Streak resgatado! +${result.gemsEarned} BG`, "gold");
+      await refreshUI();
+    }
+  } catch (e) {
+    console.error("Erro ao resgatar streak:", e);
+    showToast("Erro ao resgatar recompensa.", "lose");
   }
 };
 

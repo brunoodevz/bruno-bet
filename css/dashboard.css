@@ -485,6 +485,98 @@
   justify-content: center;
 }
 
+.equipped-pet-display {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+}
+
+.equipped-pet-placeholder {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.equipped-pet-card-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.equipped-pet-img {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  object-fit: contain;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.04);
+}
+
+.equipped-pet-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.equipped-pet-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.equipped-pet-rarity {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pet-link-btn {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--gold);
+  color: #000;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  width: fit-content;
+}
+
+.pet-link-btn:hover {
+  opacity: 0.92;
+}
+
+/* ── Streak card ─────────────────────────────────────────── */
+.streak-card {
+  margin: 0 16px 16px;
+  padding: 16px 20px;
+  background: var(--surface, #0d1228);
+  border: 1px solid var(--border, #1a2640);
+  border-radius: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.streak-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.streak-count {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.streak-reward {
+  font-size: 13px;
+  color: var(--muted);
+}
+
 /* ── Quick actions ───────────────────────────────────────── */
 .quick-actions {
   display: grid;

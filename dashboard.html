@@ -68,12 +68,22 @@
         <!-- Pet equipado -->
         <div class="section-title">🐾 Pet Equipado</div>
         <div class="card pet-equipped-card">
-            <div id="equippedPetDisplay" style="font-size:22px;font-weight:600;color:var(--gold)">
-                Nenhum pet equipado
+            <div id="equippedPetDisplay" class="equipped-pet-display">
+                <div class="equipped-pet-placeholder">Nenhum pet equipado</div>
             </div>
-            <a href="profile.html" style="font-size:12px;color:var(--muted);margin-top:4px;display:block;">
-                Ver inventário →
+            <a href="pets.html" class="pet-link-btn" id="petInventoryBtn">
+                Ver Pets →
             </a>
+        </div>
+
+        <!-- Streak de Login -->
+        <div class="section-title">🔥 Streak de Login</div>
+        <div class="card streak-card">
+            <div class="streak-info">
+                <div class="streak-count">🔥 <span id="streakCount">1</span> dias consecutivos</div>
+                <div class="streak-reward">Próxima recompensa: <span id="nextReward">5 BG</span></div>
+            </div>
+            <button class="btn btn-gold" id="claimStreakBtn" onclick="claimStreak()">Resgatar Recompensa</button>
         </div>
 
         <!-- Quick Actions -->

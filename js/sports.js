@@ -18,6 +18,7 @@ import {
   limit,
   serverTimestamp,
   runTransaction,
+  requireTicket,
 } from "./main.js";
 import {
   LEAGUES,
@@ -362,6 +363,13 @@ window.confirmBet = async () => {
   btn.disabled = true;
   btn.textContent = "Processando…";
   try {
+    const remainingTickets = await requireTicket(uid);
+    if (remainingTickets === null) {
+      betLocked = false;
+      btn.disabled = false;
+      btn.textContent = "✅ CONFIRMAR APOSTA";
+      return;
+    }
     if (pendingBet.isFic) await placeFicBet(amount);
     else await placeRealBet(amount);
   } catch (e) {
@@ -1237,6 +1245,13 @@ window.confirmBet = async () => {
   btn.disabled = true;
   btn.textContent = "Processando…";
   try {
+    const remainingTickets = await requireTicket(uid);
+    if (remainingTickets === null) {
+      betLocked = false;
+      btn.disabled = false;
+      btn.textContent = "✅ CONFIRMAR APOSTA";
+      return;
+    }
     if (pendingBet.isMulti) await placeMultiRoomBet(amount);
     else if (pendingBet.isFic) await placeFicBet(amount);
     else await placeRealBet(amount);

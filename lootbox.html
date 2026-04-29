@@ -291,6 +291,11 @@
       color: #ffcc80;
     }
 
+    .anim-rarity.Duplicado {
+      background: #ff9800;
+      color: #fff;
+    }
+
     .anim-btn {
       padding: 12px 32px;
       border-radius: 12px;
@@ -663,10 +668,11 @@
         const pd = res.petDef;
         document.getElementById("animPetImg").src = pd.img;
         document.getElementById("animPetImg").alt = pd.name;
-        document.getElementById("animPetName").textContent = `${pd.emoji} ${pd.name}`;
+        document.getElementById("animPetName").textContent = `${pd.emoji} ${pd.name}${res.inventoryResult.duplicate ? ' (Já possui!)' : ''}`;
         const rarEl = document.getElementById("animRarity");
-        rarEl.textContent = pd.rarity;
-        rarEl.className = `anim-rarity ${pd.rarity}`;
+        const refund = res.inventoryResult.duplicate ? ({ "Raro": 3, "Épico": 10, "Mítico": 15 }[pd.rarity] || 0) : 0;
+        rarEl.textContent = res.inventoryResult.duplicate ? `Duplicado - Reembolso ${refund} BG` : pd.rarity;
+        rarEl.className = `anim-rarity ${res.inventoryResult.duplicate ? 'Duplicado' : pd.rarity}`;
         document.getElementById("animEggIcon").style.display = "none";
         document.getElementById("animMsg").style.display = "none";
         document.getElementById("animReveal").classList.add("show");

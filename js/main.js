@@ -68,6 +68,7 @@ export function guardPage(redirectTo = "index.html") {
           return;
         }
         document.documentElement.style.visibility = "visible";
+        window.uid = user.uid;
         resolve({ user, data: snap.data() });
       } catch {
         window.location.replace(redirectTo);
@@ -901,18 +902,30 @@ export async function openEgg(uid, tierId) {
     const data = snap.data();
     const gems = data.brunoGemsBalance ?? 0;
     if (gems < tier.cost) throw new Error("BrunoGems insuficientes");
-    newGems = gems - tier.cost;
 
     const currentPets = data.pets ?? [];
-    if (currentPets.length >= 3) {
+    const isDuplicate = currentPets.some(p => p.id === petId);
+
+    if (currentPets.length >= 3 && !isDuplicate) {
       // Inventário cheio — debita BG atomicamente e retorna full
+      newGems = gems - tier.cost;
       transaction.update(userRef, { brunoGemsBalance: newGems });
       inventoryResult = { success: false, full: true, rarity: petDef.rarity };
       return;
     }
 
+    if (isDuplicate) {
+      // Pet duplicado — debita custo mas reembolsa 3 BG
+      newGems = gems - tier.cost + 3;
+      transaction.update(userRef, { brunoGemsBalance: newGems });
+      inventoryResult = { success: false, duplicate: true, pet: { id: petId, name: petDef.name, rarity: petDef.rarity, emoji: petDef.emoji } };
+      return;
+    }
+
+    // Pet novo — adiciona normalmente
     const newPet = { id: petId, name: petDef.name, rarity: petDef.rarity, emoji: petDef.emoji, addedAt: Date.now() };
     const newPets = [...currentPets, newPet];
+    newGems = gems - tier.cost;
     const updates = { brunoGemsBalance: newGems, pets: newPets };
     if (currentPets.length === 0) updates.equippedPet = petId;
     transaction.update(userRef, updates);
@@ -921,11 +934,14 @@ export async function openEgg(uid, tierId) {
 
   // Registra no histórico (best-effort)
   try {
+    const refund = inventoryResult.duplicate ? ({ "Raro": 3, "Épico": 10, "Mítico": 15 }[inventoryResult.pet.rarity] || 0) : 0;
+    const netChange = refund;
+    const labelSuffix = inventoryResult.duplicate ? ` [Duplicado - Reembolso ${refund} BG]` : "";
     await addDoc(collection(db, "brunobetHistory"), {
       uid,
       gameName: "Ovo",
-      netChange: 0,
-      label: `Ovo ${tier.label} — ${petDef.name} (${petDef.rarity})`,
+      netChange,
+      label: `Ovo ${tier.label} — ${petDef.name} (${petDef.rarity})${labelSuffix}`,
       gemsCost: tier.cost,
       createdAt: Date.now(),
     });
@@ -1003,7 +1019,7 @@ export function formatBG(n) {
 
 export function formatDate(ts) {
   const d = new Date(ts);
-  return d.toLocaleDateString("pt-BR", {
+  return d.toLocaleString("pt-BR", {
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",
@@ -1033,8 +1049,24 @@ export function showToast(msg, type = "info") {
 }
 
 // ============================================================
-// BRUNOTICKETS
-// ============================================================
+window.closeModal = (id) => {
+  document.getElementById(id).classList.remove("open");
+};
+window.checkTicketAndGo = async (url) => {
+  try {
+    const tickets = await getTicketBalance(window.uid);
+    if (tickets > 0) {
+      location.href = url;
+    } else {
+      // Since modal is not in all pages, show toast
+      showToast("Você precisa de 1 BrunoTicket para jogar!", "lose");
+      setTimeout(() => location.href = 'wallet.html', 2000);
+    }
+  } catch (e) {
+    console.error("Erro ao verificar tickets:", e);
+    showToast("Erro ao verificar tickets.", "lose");
+  }
+};
 
 export async function getTicketBalance(uid) {
   const data = await getUserData(uid);
@@ -1053,6 +1085,18 @@ export async function consumeTicket(uid) {
     transaction.update(userRef, { ticketBalance: newBalance });
   });
   return newBalance;
+}
+
+export async function requireTicket(uid) {
+  try {
+    return await consumeTicket(uid);
+  } catch (e) {
+    if (e?.message === "SEM_TICKETS") {
+      showToast("Sem BrunoTickets! Você precisa de 1 BT para jogar.", "lose");
+      return null;
+    }
+    throw e;
+  }
 }
 
 export async function addTickets(uid, amount, reason = "roleta") {

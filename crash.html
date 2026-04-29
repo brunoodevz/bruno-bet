@@ -659,7 +659,7 @@
     </nav>
 
     <script type="module">
-        import { guardPage, formatBC, showToast, applyResult, db, doc, getDoc } from "./js/main.js";
+        import { guardPage, formatBC, showToast, applyResult, db, doc, getDoc, requireTicket } from "./js/main.js";
 
         // ── Auth ──────────────────────────────────────────────────
         const { user } = await guardPage();
@@ -1036,6 +1036,11 @@
             const realBalance = snap.data()?.brunobetBalance ?? 0;
             if (betVal > realBalance) {
                 showToast("Saldo insuficiente!", "lose");
+                return;
+            }
+
+            const remainingTickets = await requireTicket(uid);
+            if (remainingTickets === null) {
                 return;
             }
 

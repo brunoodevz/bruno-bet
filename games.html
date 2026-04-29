@@ -51,13 +51,13 @@
     <!-- Games Grid -->
     <div class="section-title" style="margin-top:16px">Escolha seu jogo</div>
     <div class="games-grid">
-        <div class="game-card game-slots" onclick="location.href='fortune-geovan.html'">
+        <div class="game-card game-slots" onclick="checkTicketAndGo('fortune-geovan.html')">
             <span class="game-badge hot">HOT</span>
             <div class="game-icon">🎰</div>
             <div class="game-name">Fortune Geovan</div>
             <div class="game-desc">Slot machine · até 50x</div>
         </div>
-        <div class="game-card game-crash" onclick="location.href='crash.html'">
+        <div class="game-card game-crash" onclick="checkTicketAndGo('crash.html')">
             <span class="game-badge live">AO VIVO</span>
             <div class="game-icon">📈</div>
             <div class="game-name">Crash</div>
@@ -339,6 +339,25 @@
                 <button class="btn btn-gold btn-full" id="bjDealBtn" onclick="bjDeal()">🃏 DEAL</button>
                 <button class="btn btn-neon" id="bjHitBtn" onclick="bjHit()" disabled>➕ HIT</button>
                 <button class="btn btn-outline" id="bjStandBtn" onclick="bjStand()" disabled>✋ STAND</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================== TICKET WARNING MODAL ================== -->
+    <div class="modal" id="ticketModal">
+        <div class="modal-box">
+            <div class="modal-handle"></div>
+            <button class="modal-close" onclick="closeModal('ticketModal')">✕</button>
+            <div class="modal-title">🎫 BrunoTickets Necessários</div>
+            <div style="text-align:center;padding:20px">
+                <div style="font-size:48px;margin-bottom:16px">🎫</div>
+                <div style="font-size:16px;color:var(--text);margin-bottom:20px">
+                    Você precisa de <strong>1 BrunoTicket</strong> para jogar uma rodada em qualquer jogo.
+                </div>
+                <div style="font-size:14px;color:var(--text2);margin-bottom:24px">
+                    Compre tickets na <strong>Carteira</strong> ou ganhe girando a roleta de tickets.
+                </div>
+                <button class="btn btn-gold btn-full" onclick="location.href='wallet.html'">💰 Ir para Carteira</button>
             </div>
         </div>
     </div>

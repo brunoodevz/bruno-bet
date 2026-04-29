@@ -1064,22 +1064,41 @@
         <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
         <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
         <a href="games.html" class="nav-item active"><span class="nav-icon">🎮</span>Jogos</a>
-        <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
+        <a onclick="checkTicketAndGo('sports.html'); return false;" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
         <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
     </nav>
 
     <div class="toast" id="toast"></div>
 
+    <!-- ================== TICKET WARNING MODAL ================== -->
+    <div class="modal" id="ticketModal">
+        <div class="modal-box">
+            <div class="modal-handle"></div>
+            <button class="modal-close" onclick="closeModal('ticketModal')">✕</button>
+            <div class="modal-title">🎫 BrunoTickets Necessários</div>
+            <div style="text-align:center;padding:20px">
+                <div style="font-size:48px;margin-bottom:16px">🎫</div>
+                <div style="font-size:16px;color:var(--text);margin-bottom:20px">
+                    Você precisa de <strong>1 BrunoTicket</strong> para jogar uma rodada em qualquer jogo.
+                </div>
+                <div style="font-size:14px;color:var(--text2);margin-bottom:24px">
+                    Compre tickets na <strong>Carteira</strong> ou ganhe girando a roleta de tickets.
+                </div>
+                <button class="btn btn-gold btn-full" onclick="location.href='wallet.html'">💰 Ir para Carteira</button>
+            </div>
+        </div>
+    </div>
+
     <script type="module">
         import {
             guardPage,
             formatBC,
-            showToast as firebaseToast,
             applyResult,
             db,
             doc,
             getDoc,
             setDoc,
+            requireTicket,
         } from "./js/main.js";
 
         const { user } = await guardPage();
@@ -1145,6 +1164,12 @@
                     showToast(`Aposta maior que a banca! (${formatBC(bankData.remaining)} BC)`, "lose"); return;
                 }
                 let slotsBank = { ...bankData };
+
+                const remainingTickets = await requireTicket(uid);
+                if (remainingTickets === null) {
+                    document.getElementById("spinBtn").disabled = false;
+                    return;
+                }
 
                 isSpinning = true;
                 document.getElementById("spinBtn").disabled = true;
