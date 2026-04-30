@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Conjuntos — Joel Cassino × BrunoBet</title>
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <style>
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 70% 50% at 10% 100%, rgba(0, 229, 255, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 90% 0%, rgba(123, 47, 247, 0.1) 0%, transparent 60%);
+        }
+
+        .jc-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(9, 13, 28, .95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .jc-back {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 7px 14px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all .2s;
+        }
+
+        .jc-back:hover {
+            color: var(--text);
+        }
+
+        .jc-bar-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 18px;
+            letter-spacing: 2px;
+            color: var(--neon);
+        }
+
+        .jc-saldo {
+            background: rgba(0, 229, 255, .1);
+            border: 1px solid rgba(0, 229, 255, .25);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--neon);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .jc-game-wrap {
+            padding: 16px 16px 40px;
+        }
+
+        .jc-hero-badge {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .jc-badge {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .jc-badge-gold {
+            background: rgba(184, 134, 11, .2);
+            border: 1px solid rgba(184, 134, 11, .45);
+            color: #f5c842;
+        }
+
+        .jc-badge-neon {
+            background: rgba(0, 229, 255, .1);
+            border: 1px solid rgba(0, 229, 255, .3);
+            color: var(--neon);
+        }
+
+        .jc-game-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 38px;
+            letter-spacing: 3px;
+            color: var(--neon);
+            text-shadow: 0 0 30px rgba(0, 229, 255, .4);
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .jc-game-sub {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .game-panel {
+            background: var(--card);
+            border: 1px solid var(--border2);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--neon), rgba(0, 229, 255, .2), transparent);
+        }
+
+        /* ── Venn Diagram ── */
+        .venn-wrap {
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto 20px;
+        }
+
+        #vennSvg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .venn-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            fill: var(--text2);
+        }
+
+        .venn-num {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            fill: var(--text);
+        }
+
+        .venn-num.highlight {
+            fill: #f5c842;
+        }
+
+        /* ── Set display ── */
+        .set-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .set-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .set-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 14px;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
+        }
+
+        .set-a {
+            color: #00e5ff;
+            border-color: rgba(0, 229, 255, .3);
+        }
+
+        .set-b {
+            color: #ff2df7;
+            border-color: rgba(255, 45, 247, .3);
+        }
+
+        .set-nums {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            color: var(--text);
+            letter-spacing: 1px;
+        }
+
+        /* ── Operation buttons ── */
+        .op-btns {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .op-btn {
+            flex: 1;
+            padding: 14px 8px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: var(--surface);
+            cursor: pointer;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 15px;
+            letter-spacing: 1px;
+            color: var(--muted);
+            transition: all .2s;
+            text-align: center;
+        }
+
+        .op-btn .op-symbol {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .op-btn.selected-union {
+            border-color: var(--neon);
+            color: var(--neon);
+            background: rgba(0, 229, 255, .08);
+            box-shadow: 0 0 16px rgba(0, 229, 255, .2);
+        }
+
+        .op-btn.selected-inter {
+            border-color: #ff2df7;
+            color: #ff2df7;
+            background: rgba(255, 45, 247, .08);
+            box-shadow: 0 0 16px rgba(255, 45, 247, .2);
+        }
+
+        .op-btn:hover {
+            border-color: var(--border2);
+            color: var(--text2);
+        }
+
+        /* ── Result set display ── */
+        .result-set {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            font-size: 12px;
+            color: var(--muted);
+            display: none;
+        }
+
+        .result-set.show {
+            display: block;
+        }
+
+        .result-set strong {
+            color: var(--text);
+        }
+
+        /* ── Sorteado ── */
+        .sorted-num {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 16px;
+            background: var(--surface);
+            border: 3px solid var(--border2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            color: var(--gold);
+            text-shadow: 0 0 16px rgba(245, 200, 66, .5);
+            transition: all .3s;
+        }
+
+        .sorted-num.pop {
+            animation: popIn .4s ease;
+            border-color: var(--gold);
+            box-shadow: 0 0 24px rgba(245, 200, 66, .3);
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(.5);
+                opacity: 0;
+            }
+
+            70% {
+                transform: scale(1.15);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ── Bet ── */
+        .bet-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .bet-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .bet-input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: var(--text);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 15px;
+            outline: none;
+            transition: border-color .2s;
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .bet-input::-webkit-outer-spin-button,
+        .bet-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .bet-input:focus {
+            border-color: rgba(0, 229, 255, .4);
+        }
+
+        .presets {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .preset {
+            padding: 5px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .preset:hover {
+            border-color: rgba(0, 229, 255, .4);
+            color: var(--neon);
+        }
+
+        .btn-jc {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 2px;
+            width: 100%;
+            margin-top: 14px;
+            transition: all .2s;
+        }
+
+        .btn-jc-neon {
+            background: linear-gradient(135deg, #005f6b, var(--neon));
+            color: #000;
+            box-shadow: 0 4px 20px rgba(0, 229, 255, .3);
+        }
+
+        .btn-jc-neon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 229, 255, .5);
+        }
+
+        .btn-jc-neon:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-panel {
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 12px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            display: none;
+            animation: fadeUp .4s ease;
+        }
+
+        .result-panel.win {
+            background: rgba(0, 230, 118, .1);
+            border: 1px solid rgba(0, 230, 118, .3);
+            color: var(--green);
+        }
+
+        .result-panel.lose {
+            background: rgba(255, 59, 92, .1);
+            border: 1px solid rgba(255, 59, 92, .3);
+            color: var(--red);
+        }
+
+        .result-panel.err {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .result-panel.show {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .math-box {
+            background: rgba(0, 229, 255, .05);
+            border: 1px solid rgba(0, 229, 255, .15);
+            border-radius: 16px;
+            padding: 18px;
+            margin-top: 14px;
+        }
+
+        .math-box-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--neon);
+            margin-bottom: 10px;
+        }
+
+        .math-box p,
+        .math-box li {
+            font-size: 13px;
+            color: var(--text2);
+            line-height: 1.6;
+        }
+
+        .math-box ul {
+            padding-left: 16px;
+        }
+
+        .math-box strong {
+            color: var(--text);
+        }
+
+        .new-round-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border: 1px solid rgba(0, 229, 255, .3);
+            border-radius: 12px;
+            background: rgba(0, 229, 255, .06);
+            color: var(--neon);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 16px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            transition: all .2s;
+        }
+
+        .new-round-btn:hover {
+            background: rgba(0, 229, 255, .12);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="jc-top-bar">
+        <a href="joel-cassino.html" class="jc-back">← Voltar</a>
+        <div class="jc-bar-title">🧩 CONJUNTOS</div>
+        <div class="jc-saldo" id="saldoChip">🪙 —</div>
+    </div>
+
+    <div class="jc-game-wrap">
+
+        <div class="jc-hero-badge">
+            <span class="jc-badge jc-badge-gold">Joel Cassino Edition</span>
+            <span class="jc-badge jc-badge-neon">Teoria dos Conjuntos</span>
+        </div>
+        <div class="jc-game-title">🧩 CONJUNTOS</div>
+        <div class="jc-game-sub">União · Interseção · Pertencimento</div>
+
+        <div class="game-panel">
+
+            <!-- Sets display -->
+            <div class="set-display">
+                <div class="set-box set-a">
+                    <div class="set-title">A =</div>
+                    <div class="set-nums" id="setA">—</div>
+                </div>
+                <div class="set-box set-b">
+                    <div class="set-title">B =</div>
+                    <div class="set-nums" id="setB">—</div>
+                </div>
+            </div>
+
+            <!-- Venn -->
+            <div class="venn-wrap">
+                <svg id="vennSvg" viewBox="0 0 280 130" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="105" cy="65" r="60" fill="rgba(0,229,255,0.08)" stroke="rgba(0,229,255,0.4)"
+                        stroke-width="2" />
+                    <circle cx="175" cy="65" r="60" fill="rgba(255,45,247,0.08)" stroke="rgba(255,45,247,0.4)"
+                        stroke-width="2" />
+                    <text x="75" y="70" text-anchor="middle" class="venn-label" fill="rgba(0,229,255,0.8)"
+                        font-family="Bebas Neue" font-size="18">A</text>
+                    <text x="205" y="70" text-anchor="middle" class="venn-label" fill="rgba(255,45,247,0.8)"
+                        font-family="Bebas Neue" font-size="18">B</text>
+                    <text x="140" y="60" text-anchor="middle" id="vennNums" font-family="Orbitron" font-size="9"
+                        fill="rgba(255,255,255,0.5)"></text>
+                    <text x="140" y="75" text-anchor="middle" id="vennLabel" font-family="Bebas Neue" font-size="10"
+                        fill="rgba(245,200,66,0.7)" letter-spacing="1"></text>
+                </svg>
+            </div>
+
+            <!-- Operation choice -->
+            <p
+                style="text-align:center;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px">
+                Escolha a operação</p>
+            <div class="op-btns">
+                <button class="op-btn" id="btnUniao" onclick="selectOp('uniao', this)">
+                    <span class="op-symbol">∪</span>
+                    A ∪ B
+                </button>
+                <button class="op-btn" id="btnInter" onclick="selectOp('inter', this)">
+                    <span class="op-symbol">∩</span>
+                    A ∩ B
+                </button>
+            </div>
+
+            <!-- Result set preview -->
+            <div class="result-set" id="resultSet"></div>
+
+            <!-- Sorted number -->
+            <p
+                style="text-align:center;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:10px">
+                Número sorteado</p>
+            <div class="sorted-num" id="sortedNum">?</div>
+
+            <!-- Bet -->
+            <div class="bet-section">
+                <div class="bet-label">Valor da aposta (mín. 10 BC)</div>
+                <input type="number" class="bet-input" id="betInput" min="10" placeholder="Ex: 50">
+                <div class="presets">
+                    <span class="preset" onclick="setBet(10)">10</span>
+                    <span class="preset" onclick="setBet(50)">50</span>
+                    <span class="preset" onclick="setBet(100)">100</span>
+                    <span class="preset" onclick="setBet(200)">200</span>
+                    <span class="preset" onclick="halfBet()">½</span>
+                </div>
+            </div>
+
+            <button class="btn-jc btn-jc-neon" id="playBtn" onclick="play()">🧩 JOGAR</button>
+            <div class="result-panel" id="resultPanel"></div>
+            <button class="new-round-btn" id="newRoundBtn" onclick="newRound()" style="display:none">🔄 NOVA
+                RODADA</button>
+        </div>
+
+        <div class="math-box">
+            <div class="math-box-title">📐 CONCEITO MATEMÁTICO — TEORIA DOS CONJUNTOS</div>
+            <ul>
+                <li><strong>União (A ∪ B)</strong>: todos os elementos que pertencem a A, a B, ou a ambos</li>
+                <li><strong>Interseção (A ∩ B)</strong>: apenas os elementos que pertencem a A <em>e</em> a B
+                    simultaneamente</li>
+                <li><strong>Pertencimento (∈)</strong>: se o número sorteado ∈ ao conjunto escolhido → ganho de
+                    <strong>2×</strong></li>
+                <li><strong>Não-pertencimento (∉)</strong>: número fora do conjunto → perda da aposta</li>
+            </ul>
+            <p style="margin-top:8px">A estratégia muda: a União tem mais elementos (maior chance), a Interseção tem
+                menos (menor chance). O pagamento é igual nos dois casos — logo a União tem <em>valor esperado</em>
+                superior.</p>
+        </div>
+
+    </div>
+
+    <script>
+        // 3 modelos de conjuntos
+        const models = [
+            { a: [1, 2, 3, 4, 5], b: [3, 4, 5, 6, 7] },
+            { a: [1, 3, 5, 7, 9], b: [2, 4, 6, 8, 10] },
+            { a: [2, 4, 6, 8], b: [4, 6, 8, 10] }
+        ];
+
+        let currentModel = null;
+        let selectedOp = null;
+        let playing = false;
+
+        function newRound() {
+            currentModel = models[Math.floor(Math.random() * models.length)];
+            document.getElementById('setA').textContent = '{' + currentModel.a.join(', ') + '}';
+            document.getElementById('setB').textContent = '{' + currentModel.b.join(', ') + '}';
+            document.getElementById('sortedNum').textContent = '?';
+            document.getElementById('sortedNum').classList.remove('pop');
+            document.getElementById('resultPanel').className = 'result-panel';
+            document.getElementById('resultSet').className = 'result-set';
+            document.getElementById('newRoundBtn').style.display = 'none';
+            document.getElementById('playBtn').style.display = 'flex';
+            document.getElementById('playBtn').disabled = false;
+            selectedOp = null;
+            document.querySelectorAll('.op-btn').forEach(b => b.className = 'op-btn');
+            updateVenn();
+        }
+
+        function updateVenn() {
+            if (!currentModel) return;
+            const inter = currentModel.a.filter(x => currentModel.b.includes(x));
+            const vLabel = inter.length > 0 ? inter.join(',') : '∅';
+            document.getElementById('vennNums').textContent = inter.length > 0 ? inter.join(' ') : '';
+            document.getElementById('vennLabel').textContent = inter.length > 0 ? '∩' : '∅';
+        }
+
+        window.selectOp = (op, btn) => {
+            selectedOp = op;
+            document.querySelectorAll('.op-btn').forEach(b => b.className = 'op-btn');
+            btn.className = op === 'uniao' ? 'op-btn selected-union' : 'op-btn selected-inter';
+
+            // Show result set preview
+            if (!currentModel) return;
+            const inter = currentModel.a.filter(x => currentModel.b.includes(x));
+            const union = [...new Set([...currentModel.a, ...currentModel.b])].sort((a, b) => a - b);
+            const resSet = op === 'uniao' ? union : inter;
+            const setEl = document.getElementById('resultSet');
+            setEl.innerHTML = `<strong>${op === 'uniao' ? 'A ∪ B' : 'A ∩ B'}</strong> = {${resSet.join(', ')}} <span style="color:var(--muted)">→ ${resSet.length} elemento(s)</span>`;
+            setEl.className = 'result-set show';
+        };
+
+        window.setBet = v => document.getElementById('betInput').value = v;
+        window.halfBet = () => { };
+
+        window.play = () => {
+            if (playing) return;
+            if (!selectedOp) { showResult('err', '⚠️ Escolha União ou Interseção!'); return; }
+            const bet = parseInt(document.getElementById('betInput').value);
+            if (!bet || bet < 10) { showResult('err', '⚠️ Aposta mínima: 10 BC'); return; }
+            document.dispatchEvent(new CustomEvent('jc-conjuntos-play', { detail: { bet, op: selectedOp, model: currentModel } }));
+        };
+
+        function showResult(type, msg) {
+            const el = document.getElementById('resultPanel');
+            el.className = 'result-panel ' + type + ' show';
+            el.textContent = msg;
+        }
+
+        // Init
+        newRound();
+    </script>
+
+    <script type="module">
+        import { guardPage, db, doc, getDoc, applyResult, formatBC, showToast } from "./js/main.js";
+
+        const { user } = await guardPage();
+        const uid = user.uid;
+
+        async function refreshSaldo() {
+            const snap = await getDoc(doc(db, "users", uid));
+            const bal = snap.data()?.brunobetBalance ?? 0;
+            document.getElementById("saldoChip").textContent = `🪙 ${formatBC(bal)}`;
+            return bal;
+        }
+
+        await refreshSaldo();
+
+        window.halfBet = async () => {
+            const bal = await refreshSaldo();
+            document.getElementById("betInput").value = Math.max(10, Math.floor(bal / 2));
+        };
+
+        document.addEventListener('jc-conjuntos-play', async (e) => {
+            const { bet, op, model } = e.detail;
+
+            const bal = await refreshSaldo();
+            if (bet > bal) { document.getElementById('resultPanel').className = 'result-panel err show'; document.getElementById('resultPanel').textContent = '⚠️ Saldo insuficiente!'; return; }
+
+            document.getElementById('playBtn').disabled = true;
+
+            // Sort number from 1–10
+            const num = Math.floor(Math.random() * 10) + 1;
+            const numEl = document.getElementById('sortedNum');
+            numEl.textContent = '?';
+            numEl.classList.remove('pop');
+            await new Promise(r => setTimeout(r, 400));
+            numEl.textContent = num;
+            numEl.classList.add('pop');
+
+            // Check result
+            const inter = model.a.filter(x => model.b.includes(x));
+            const union = [...new Set([...model.a, ...model.b])];
+            const targetSet = op === 'uniao' ? union : inter;
+            const win = targetSet.includes(num);
+            const opName = op === 'uniao' ? 'A ∪ B' : 'A ∩ B';
+
+            const netChange = win ? bet : -bet;
+            await applyResult(uid, netChange, "JC Conjuntos", { bet, op, num, win });
+            await refreshSaldo();
+
+            if (win) {
+                document.getElementById('resultPanel').className = 'result-panel win show';
+                document.getElementById('resultPanel').textContent = `✅ ${num} ∈ ${opName}! Você acertou! +${bet} BC`;
+                showToast(`🧩 +${bet} BC!`, 'gold');
+            } else {
+                document.getElementById('resultPanel').className = 'result-panel lose show';
+                document.getElementById('resultPanel').textContent = `❌ ${num} ∉ ${opName}. Número fora do conjunto. −${bet} BC`;
+            }
+
+            document.getElementById('newRoundBtn').style.display = 'flex';
+            document.getElementById('playBtn').style.display = 'none';
+        });
+    </script>
+    <script type="module" src="js/bloqueio-firebase.js"></script>
+</body>
+
+</html>

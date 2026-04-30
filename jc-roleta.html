@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Roleta — Joel Cassino × BrunoBet</title>
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <style>
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 70% 50% at 10% 100%, rgba(255, 45, 247, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 90% 0%, rgba(123, 47, 247, 0.1) 0%, transparent 60%);
+        }
+
+        .jc-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(9, 13, 28, .95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .jc-back {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 7px 14px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all .2s;
+        }
+
+        .jc-back:hover {
+            color: var(--text);
+        }
+
+        .jc-bar-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 18px;
+            letter-spacing: 2px;
+            color: #ff2df7;
+        }
+
+        .jc-saldo {
+            background: rgba(255, 45, 247, .1);
+            border: 1px solid rgba(255, 45, 247, .25);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #ff2df7;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .jc-game-wrap {
+            padding: 16px 16px 40px;
+        }
+
+        .jc-hero-badge {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .jc-badge {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .jc-badge-gold {
+            background: rgba(184, 134, 11, .2);
+            border: 1px solid rgba(184, 134, 11, .45);
+            color: #f5c842;
+        }
+
+        .jc-badge-pink {
+            background: rgba(255, 45, 247, .15);
+            border: 1px solid rgba(255, 45, 247, .4);
+            color: #ff2df7;
+        }
+
+        .jc-game-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 38px;
+            letter-spacing: 3px;
+            color: #ff2df7;
+            text-shadow: 0 0 30px rgba(255, 45, 247, .4);
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .jc-game-sub {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .game-panel {
+            background: var(--card);
+            border: 1px solid var(--border2);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ff2df7, rgba(255, 45, 247, .2), transparent);
+        }
+
+        /* ── Wheel canvas ── */
+        .wheel-wrap {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 24px;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 22px solid var(--gold);
+            filter: drop-shadow(0 0 6px var(--gold));
+            z-index: 2;
+        }
+
+        #roletaCanvas {
+            display: block;
+            border-radius: 50%;
+            filter: drop-shadow(0 0 20px rgba(0, 0, 0, .6));
+        }
+
+        /* ── Color buttons ── */
+        .color-btns {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .color-btn {
+            flex: 1;
+            min-width: 80px;
+            padding: 12px 8px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: .5px;
+            transition: all .2s;
+            text-align: center;
+        }
+
+        .cb-preto {
+            background: #1a1a1a;
+            color: #ccc;
+            border-color: #333;
+        }
+
+        .cb-vermelho {
+            background: rgba(204, 34, 51, .3);
+            color: #ff6680;
+            border-color: #cc2233;
+        }
+
+        .cb-verde {
+            background: rgba(0, 170, 68, .2);
+            color: #00ff88;
+            border-color: #00aa44;
+        }
+
+        .color-btn.selected {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(245, 200, 66, .4);
+            border-color: var(--gold) !important;
+        }
+
+        /* ── Mult badges ── */
+        .mult-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .mult-badge {
+            flex: 1;
+            min-width: 80px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .mb-b {
+            background: rgba(30, 30, 30, .8);
+            border: 1px solid #444;
+            color: #ccc;
+        }
+
+        .mb-r {
+            background: rgba(204, 34, 51, .15);
+            border: 1px solid #cc2233;
+            color: #ff6680;
+        }
+
+        .mb-g {
+            background: rgba(0, 170, 68, .15);
+            border: 1px solid #00aa44;
+            color: #00ff88;
+        }
+
+        .mb-label {
+            font-size: 10px;
+            opacity: .7;
+            display: block;
+        }
+
+        .bet-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .bet-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .bet-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .bet-input {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: var(--text);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 15px;
+            outline: none;
+            transition: border-color .2s;
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .bet-input::-webkit-outer-spin-button,
+        .bet-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .bet-input:focus {
+            border-color: rgba(255, 45, 247, .4);
+        }
+
+        .presets {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .preset {
+            padding: 5px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .preset:hover {
+            border-color: rgba(255, 45, 247, .4);
+            color: #ff2df7;
+        }
+
+        .btn-jc {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 2px;
+            width: 100%;
+            margin-top: 14px;
+            transition: all .2s;
+        }
+
+        .btn-jc-pink {
+            background: linear-gradient(135deg, #9b0b96, #ff2df7);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(255, 45, 247, .3);
+        }
+
+        .btn-jc-pink:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(255, 45, 247, .5);
+        }
+
+        .btn-jc-pink:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-panel {
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 12px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            display: none;
+            animation: fadeUp .4s ease;
+        }
+
+        .result-panel.win {
+            background: rgba(0, 230, 118, .1);
+            border: 1px solid rgba(0, 230, 118, .3);
+            color: var(--green);
+        }
+
+        .result-panel.lose {
+            background: rgba(255, 59, 92, .1);
+            border: 1px solid rgba(255, 59, 92, .3);
+            color: var(--red);
+        }
+
+        .result-panel.err {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .result-panel.show {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .math-box {
+            background: rgba(0, 229, 255, .05);
+            border: 1px solid rgba(0, 229, 255, .15);
+            border-radius: 16px;
+            padding: 18px;
+            margin-top: 14px;
+        }
+
+        .math-box-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--neon);
+            margin-bottom: 10px;
+        }
+
+        .math-box p,
+        .math-box li {
+            font-size: 13px;
+            color: var(--text2);
+            line-height: 1.6;
+        }
+
+        .math-box ul {
+            padding-left: 16px;
+        }
+
+        .math-box strong {
+            color: var(--text);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="jc-top-bar">
+        <a href="joel-cassino.html" class="jc-back">← Voltar</a>
+        <div class="jc-bar-title">🎡 ROLETA</div>
+        <div class="jc-saldo" id="saldoChip">🪙 —</div>
+    </div>
+
+    <div class="jc-game-wrap">
+
+        <div class="jc-hero-badge">
+            <span class="jc-badge jc-badge-gold">Joel Cassino Edition</span>
+            <span class="jc-badge jc-badge-pink">Prob. Ponderada</span>
+        </div>
+        <div class="jc-game-title">🎡 ROLETA</div>
+        <div class="jc-game-sub">10 espaços · 3 cores · multiplicadores diferentes</div>
+
+        <div class="game-panel">
+            <!-- Multiplicadores -->
+            <div class="mult-row">
+                <div class="mult-badge mb-b">⚫ PRETO<span class="mb-label">5 espaços → 2×</span></div>
+                <div class="mult-badge mb-r">🔴 VERMELHO<span class="mb-label">4 espaços → 3×</span></div>
+                <div class="mult-badge mb-g">🟢 VERDE<span class="mb-label">1 espaço → 5×</span></div>
+            </div>
+
+            <!-- Wheel -->
+            <div class="wheel-wrap">
+                <div class="wheel-pointer"></div>
+                <canvas id="roletaCanvas" width="220" height="220"></canvas>
+            </div>
+
+            <!-- Color selection -->
+            <div class="color-btns">
+                <button class="color-btn cb-preto" onclick="selectColor('preto',this)">⚫ Preto</button>
+                <button class="color-btn cb-vermelho" onclick="selectColor('vermelho',this)">🔴 Vermelho</button>
+                <button class="color-btn cb-verde" onclick="selectColor('verde',this)">🟢 Verde</button>
+            </div>
+
+            <div class="bet-section">
+                <div class="bet-label">Valor da aposta (mín. 10 BC)</div>
+                <div class="bet-row">
+                    <input type="number" class="bet-input" id="betInput" min="10" placeholder="Ex: 50">
+                </div>
+                <div class="presets">
+                    <span class="preset" onclick="setBet(10)">10</span>
+                    <span class="preset" onclick="setBet(50)">50</span>
+                    <span class="preset" onclick="setBet(100)">100</span>
+                    <span class="preset" onclick="setBet(200)">200</span>
+                    <span class="preset" onclick="halfBet()">½</span>
+                </div>
+            </div>
+
+            <button class="btn-jc btn-jc-pink" id="spinBtn" onclick="spin()">🎡 GIRAR ROLETA</button>
+            <div class="result-panel" id="resultPanel"></div>
+        </div>
+
+        <div class="math-box">
+            <div class="math-box-title">📐 CONCEITO MATEMÁTICO — PROBABILIDADE PONDERADA</div>
+            <ul>
+                <li><strong>P(Preto)</strong> = 5/10 = 50% → multiplicador <strong>2×</strong></li>
+                <li><strong>P(Vermelho)</strong> = 4/10 = 40% → multiplicador <strong>3×</strong></li>
+                <li><strong>P(Verde)</strong> = 1/10 = 10% → multiplicador <strong>5×</strong></li>
+            </ul>
+            <p style="margin-top:8px">Distribuição desigual: cada cor tem probabilidade diferente. O valor esperado
+                considera peso e prêmio de cada resultado.</p>
+        </div>
+
+    </div>
+
+    <script>
+        // ── Wheel setup ──────────────────────────────────────────────
+        const slots = ['preto', 'vermelho', 'preto', 'vermelho', 'preto', 'verde', 'preto', 'vermelho', 'preto', 'vermelho'];
+        const colors = { preto: '#1e1e1e', vermelho: '#cc2233', verde: '#00aa44' };
+        const mults = { preto: 2, vermelho: 3, verde: 5 };
+        const names = { preto: 'Preto ⚫', vermelho: 'Vermelho 🔴', verde: 'Verde 🟢' };
+
+        let selectedColor = null;
+        let spinning = false;
+        let currentAngle = 0;
+
+        const canvas = document.getElementById('roletaCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height, R = W / 2 - 4;
+
+        function drawWheel(angle) {
+            ctx.clearRect(0, 0, W, H);
+            const slice = (Math.PI * 2) / slots.length;
+            slots.forEach((c, i) => {
+                const s = angle + i * slice, e = s + slice;
+                ctx.beginPath(); ctx.moveTo(W / 2, H / 2);
+                ctx.arc(W / 2, H / 2, R, s, e); ctx.closePath();
+                ctx.fillStyle = colors[c]; ctx.fill();
+                ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 2; ctx.stroke();
+            });
+            ctx.beginPath(); ctx.arc(W / 2, H / 2, R, 0, Math.PI * 2);
+            ctx.strokeStyle = '#f5c842'; ctx.lineWidth = 4; ctx.stroke();
+            ctx.beginPath(); ctx.arc(W / 2, H / 2, 10, 0, Math.PI * 2);
+            ctx.fillStyle = '#f5c842'; ctx.fill();
+        }
+
+        drawWheel(0);
+
+        window.selectColor = (c, btn) => {
+            selectedColor = c;
+            document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        };
+
+        window.setBet = v => document.getElementById('betInput').value = v;
+        window.halfBet = () => document.getElementById('betInput').value = 50;
+
+        window.spin = () => {
+            if (spinning) return;
+            if (!selectedColor) { showResult('err', '⚠️ Escolha uma cor primeiro!'); return; }
+            const bet = parseInt(document.getElementById('betInput').value);
+            if (!bet || bet < 10) { showResult('err', '⚠️ Aposta mínima: 10 BC'); return; }
+
+            spinning = true;
+            document.getElementById('spinBtn').disabled = true;
+
+            const winIdx = Math.floor(Math.random() * slots.length);
+            const winColor = slots[winIdx];
+            const slice = (Math.PI * 2) / slots.length;
+            const target = (Math.PI * 2 * 6) + (-Math.PI / 2) - (winIdx * slice) - slice / 2;
+            const duration = 3200;
+            const start = performance.now();
+            const startAngle = currentAngle;
+
+            function animate(now) {
+                const t = Math.min((now - start) / duration, 1);
+                const ease = 1 - Math.pow(1 - t, 4);
+                drawWheel(startAngle + target * ease);
+                if (t < 1) requestAnimationFrame(animate);
+                else { currentAngle = (startAngle + target) % (Math.PI * 2); finish(winColor, bet); }
+            }
+            requestAnimationFrame(animate);
+        };
+
+        function finish(winColor, bet) {
+            spinning = false;
+            document.getElementById('spinBtn').disabled = false;
+            // Fire module result via custom event
+            document.dispatchEvent(new CustomEvent('jc-result', { detail: { winColor, bet } }));
+        }
+
+        function showResult(type, msg) {
+            const el = document.getElementById('resultPanel');
+            el.className = 'result-panel ' + type + ' show';
+            el.textContent = msg;
+        }
+    </script>
+
+    <script type="module">
+        import { guardPage, db, doc, getDoc, applyResult, formatBC, showToast } from "./js/main.js";
+
+        const { user } = await guardPage();
+        const uid = user.uid;
+
+        async function refreshSaldo() {
+            const snap = await getDoc(doc(db, "users", uid));
+            const bal = snap.data()?.brunobetBalance ?? 0;
+            document.getElementById("saldoChip").textContent = `🪙 ${formatBC(bal)}`;
+            return bal;
+        }
+
+        await refreshSaldo();
+
+        window.halfBet = async () => {
+            const bal = await refreshSaldo();
+            document.getElementById("betInput").value = Math.max(10, Math.floor(bal / 2));
+        };
+
+        document.addEventListener('jc-result', async (e) => {
+            const { winColor, bet } = e.detail;
+            const bal = await refreshSaldo();
+            if (bet > bal + bet) return; // saldo já foi validado antes
+
+            const selected = window._jcSelectedColor;
+            if (!selected) return;
+
+            const mults = { preto: 2, vermelho: 3, verde: 5 };
+            const names = { preto: 'Preto ⚫', vermelho: 'Vermelho 🔴', verde: 'Verde 🟢' };
+
+            if (winColor === selected) {
+                const mult = mults[winColor];
+                const gain = bet * (mult - 1);
+                await applyResult(uid, gain, "JC Roleta", { bet, winColor, selected, mult });
+                await refreshSaldo();
+                showToast(`🎡 ${names[winColor]}! +${gain} BC`, "gold");
+                document.getElementById('resultPanel').className = 'result-panel win show';
+                document.getElementById('resultPanel').textContent = `✅ ${names[winColor]}! Multiplicador ${mult}×! +${gain} BC`;
+            } else {
+                await applyResult(uid, -bet, "JC Roleta", { bet, winColor, selected });
+                await refreshSaldo();
+                document.getElementById('resultPanel').className = 'result-panel lose show';
+                document.getElementById('resultPanel').textContent = `❌ Saiu ${names[winColor]}. Você apostou em ${names[selected]}. −${bet} BC`;
+            }
+        });
+
+        // Intercept selectColor to also store globally
+        const origSelect = window.selectColor;
+        window.selectColor = (c, btn) => { window._jcSelectedColor = c; origSelect(c, btn); };
+
+        // Intercept spin to validate balance first
+        const origSpin = window.spin;
+        window.spin = async () => {
+            const bet = parseInt(document.getElementById('betInput').value);
+            if (!bet || bet < 10) return origSpin();
+            const bal = await refreshSaldo();
+            if (bet > bal) { document.getElementById('resultPanel').className = 'result-panel err show'; document.getElementById('resultPanel').textContent = '⚠️ Saldo insuficiente!'; return; }
+            origSpin();
+        };
+    </script>
+    <script type="module" src="js/bloqueio-firebase.js"></script>
+</body>
+
+</html>

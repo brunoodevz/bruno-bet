@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dado — Joel Cassino × BrunoBet</title>
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <style>
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 70% 50% at 10% 100%, rgba(245, 200, 66, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 90% 0%, rgba(123, 47, 247, 0.1) 0%, transparent 60%);
+        }
+
+        /* ── Header ── */
+        .jc-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(9, 13, 28, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .jc-back {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 7px 14px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all .2s;
+        }
+
+        .jc-back:hover {
+            color: var(--text);
+            border-color: var(--border2);
+        }
+
+        .jc-bar-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 18px;
+            letter-spacing: 2px;
+            color: var(--gold);
+        }
+
+        .jc-saldo {
+            background: rgba(245, 200, 66, 0.1);
+            border: 1px solid rgba(245, 200, 66, 0.25);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gold);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* ── Game card ── */
+        .jc-game-wrap {
+            padding: 16px 16px 40px;
+        }
+
+        .jc-hero-badge {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .jc-badge {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .jc-badge-gold {
+            background: rgba(184, 134, 11, .2);
+            border: 1px solid rgba(184, 134, 11, .45);
+            color: #f5c842;
+        }
+
+        .jc-badge-neon {
+            background: rgba(0, 229, 255, .1);
+            border: 1px solid rgba(0, 229, 255, .3);
+            color: var(--neon);
+        }
+
+        .jc-game-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 38px;
+            letter-spacing: 3px;
+            color: var(--gold);
+            text-shadow: 0 0 30px rgba(245, 200, 66, 0.4);
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .jc-game-sub {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .game-panel {
+            background: var(--card);
+            border: 1px solid var(--border2);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), var(--gold2), transparent);
+        }
+
+        /* ── Dado visual ── */
+        .dado-face {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            background: var(--surface);
+            border: 3px solid var(--border2);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            color: var(--gold);
+            text-shadow: 0 0 20px rgba(245, 200, 66, .5);
+            transition: all .3s;
+        }
+
+        .dado-face.rolling {
+            animation: shake .5s ease;
+            border-color: var(--gold);
+            box-shadow: 0 0 30px rgba(245, 200, 66, .3);
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: rotate(0)
+            }
+
+            20% {
+                transform: rotate(-12deg)
+            }
+
+            40% {
+                transform: rotate(12deg)
+            }
+
+            60% {
+                transform: rotate(-8deg)
+            }
+
+            80% {
+                transform: rotate(8deg)
+            }
+        }
+
+        /* ── Número grid ── */
+        .num-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .num-btn {
+            aspect-ratio: 1;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text2);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .num-btn:hover {
+            border-color: rgba(245, 200, 66, .5);
+            color: var(--gold);
+        }
+
+        .num-btn.selected {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: rgba(245, 200, 66, .1);
+            box-shadow: 0 0 14px rgba(245, 200, 66, .2);
+        }
+
+        /* ── Aposta ── */
+        .bet-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .bet-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .bet-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .bet-input {
+            flex: 1;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: var(--text);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 15px;
+            outline: none;
+            transition: border-color .2s;
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .bet-input::-webkit-outer-spin-button,
+        .bet-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .bet-input:focus {
+            border-color: rgba(245, 200, 66, .4);
+        }
+
+        .presets {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .preset {
+            padding: 5px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .preset:hover {
+            border-color: rgba(245, 200, 66, .4);
+            color: var(--gold);
+        }
+
+        /* ── Buttons ── */
+        .btn-jc {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 2px;
+            width: 100%;
+            margin-top: 14px;
+            transition: all .2s;
+        }
+
+        .btn-jc-gold {
+            background: linear-gradient(135deg, #b8860b, var(--gold));
+            color: #000;
+            box-shadow: 0 4px 20px rgba(184, 134, 11, .35);
+        }
+
+        .btn-jc-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(184, 134, 11, .5);
+        }
+
+        .btn-jc-gold:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ── Result ── */
+        .result-panel {
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 12px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            display: none;
+            animation: fadeUp .4s ease;
+        }
+
+        .result-panel.win {
+            background: rgba(0, 230, 118, .1);
+            border: 1px solid rgba(0, 230, 118, .3);
+            color: var(--green);
+        }
+
+        .result-panel.lose {
+            background: rgba(255, 59, 92, .1);
+            border: 1px solid rgba(255, 59, 92, .3);
+            color: var(--red);
+        }
+
+        .result-panel.err {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .result-panel.show {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        /* ── Math box ── */
+        .math-box {
+            background: rgba(0, 229, 255, .05);
+            border: 1px solid rgba(0, 229, 255, .15);
+            border-radius: 16px;
+            padding: 18px;
+            margin-top: 14px;
+        }
+
+        .math-box-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--neon);
+            margin-bottom: 10px;
+        }
+
+        .math-box p,
+        .math-box li {
+            font-size: 13px;
+            color: var(--text2);
+            line-height: 1.6;
+        }
+
+        .math-box ul {
+            padding-left: 16px;
+        }
+
+        .math-box strong {
+            color: var(--text);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── Top Bar ── -->
+    <div class="jc-top-bar">
+        <a href="joel-cassino.html" class="jc-back">← Voltar</a>
+        <div class="jc-bar-title">🎲 DADO</div>
+        <div class="jc-saldo" id="saldoChip">🪙 —</div>
+    </div>
+
+    <div class="jc-game-wrap">
+
+        <div class="jc-hero-badge">
+            <span class="jc-badge jc-badge-gold">Joel Cassino Edition</span>
+            <span class="jc-badge jc-badge-neon">Prob. Simples</span>
+        </div>
+        <div class="jc-game-title">🎲 JOGO DO DADO</div>
+        <div class="jc-game-sub">Acerte o número · Ganho: 5× · Chance: 1/6</div>
+
+        <!-- Game Panel -->
+        <div class="game-panel">
+            <div class="dado-face" id="dadoFace">?</div>
+
+            <p
+                style="text-align:center;font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:12px">
+                Escolha um número</p>
+
+            <div class="num-grid" id="numGrid">
+                <button class="num-btn" onclick="selectNum(1)">1</button>
+                <button class="num-btn" onclick="selectNum(2)">2</button>
+                <button class="num-btn" onclick="selectNum(3)">3</button>
+                <button class="num-btn" onclick="selectNum(4)">4</button>
+                <button class="num-btn" onclick="selectNum(5)">5</button>
+                <button class="num-btn" onclick="selectNum(6)">6</button>
+            </div>
+
+            <div class="bet-section">
+                <div class="bet-label">Valor da aposta (mín. 10 BC)</div>
+                <div class="bet-row">
+                    <input type="number" class="bet-input" id="betInput" min="10" placeholder="Ex: 50">
+                </div>
+                <div class="presets">
+                    <span class="preset" onclick="setBet(10)">10</span>
+                    <span class="preset" onclick="setBet(50)">50</span>
+                    <span class="preset" onclick="setBet(100)">100</span>
+                    <span class="preset" onclick="setBet(200)">200</span>
+                    <span class="preset" onclick="halfBet()">½</span>
+                </div>
+            </div>
+
+            <button class="btn-jc btn-jc-gold" id="rollBtn" onclick="roll()">🎲 JOGAR DADO</button>
+            <div class="result-panel" id="resultPanel"></div>
+        </div>
+
+        <!-- Math Box -->
+        <div class="math-box">
+            <div class="math-box-title">📐 CONCEITO MATEMÁTICO — PROBABILIDADE SIMPLES</div>
+            <ul>
+                <li><strong>P(acerto)</strong> = casos favoráveis ÷ total = <strong>1/6 ≈ 16,7%</strong></li>
+                <li><strong>P(erro)</strong> = 5/6 ≈ 83,3%</li>
+                <li><strong>Multiplicador:</strong> 5× sobre a aposta em caso de acerto</li>
+                <li><strong>Valor esperado:</strong> (1/6 × 4) + (5/6 × −1) = −0,17 por BC apostado</li>
+            </ul>
+            <p style="margin-top:8px">Isso significa que o cassino tem vantagem no longo prazo, mesmo que seja possível
+                ganhar em jogadas individuais.</p>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { guardPage, db, doc, getDoc, applyResult, formatBC, showToast } from "./js/main.js";
+
+        const { user } = await guardPage();
+        const uid = user.uid;
+
+        let selectedNum = null;
+        let playing = false;
+
+        async function refreshSaldo() {
+            const snap = await getDoc(doc(db, "users", uid));
+            const bal = snap.data()?.brunobetBalance ?? 0;
+            document.getElementById("saldoChip").textContent = `🪙 ${formatBC(bal)}`;
+            return bal;
+        }
+
+        await refreshSaldo();
+
+        window.selectNum = (n) => {
+            selectedNum = n;
+            document.querySelectorAll(".num-btn").forEach((b, i) => b.classList.toggle("selected", i + 1 === n));
+        };
+
+        window.setBet = (v) => { document.getElementById("betInput").value = v; };
+        window.halfBet = async () => {
+            const bal = await refreshSaldo();
+            document.getElementById("betInput").value = Math.max(10, Math.floor(bal / 2));
+        };
+
+        window.roll = async () => {
+            if (playing) return;
+            if (selectedNum === null) { showResult("err", "⚠️ Escolha um número primeiro!"); return; }
+
+            const bet = parseInt(document.getElementById("betInput").value);
+            if (!bet || bet < 10) { showResult("err", "⚠️ Aposta mínima: 10 BC"); return; }
+
+            const bal = await refreshSaldo();
+            if (bet > bal) { showResult("err", "⚠️ Saldo insuficiente!"); return; }
+
+            playing = true;
+            document.getElementById("rollBtn").disabled = true;
+
+            const face = document.getElementById("dadoFace");
+            face.textContent = "?";
+            face.classList.add("rolling");
+
+            await new Promise(r => setTimeout(r, 600));
+            face.classList.remove("rolling");
+
+            const result = Math.floor(Math.random() * 6) + 1;
+            const emojis = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣"];
+            face.textContent = emojis[result - 1];
+
+            const win = result === selectedNum;
+            const netChange = win ? bet * 4 : -bet;
+
+            await applyResult(uid, netChange, "JC Dado", { bet, result, chosen: selectedNum });
+            await refreshSaldo();
+
+            if (win) {
+                showResult("win", `✅ Saiu ${result}! Você acertou! +${bet * 4} BC`);
+                showToast(`🎲 +${bet * 4} BC!`, "gold");
+            } else {
+                showResult("lose", `❌ Saiu ${result}. Você apostou no ${selectedNum}. −${bet} BC`);
+            }
+
+            playing = false;
+            document.getElementById("rollBtn").disabled = false;
+        };
+
+        function showResult(type, msg) {
+            const el = document.getElementById("resultPanel");
+            el.className = "result-panel " + type + " show";
+            el.textContent = msg;
+        }
+    </script>
+    <script type="module" src="js/bloqueio-firebase.js"></script>
+</body>
+
+</html>

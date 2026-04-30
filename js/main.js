@@ -243,12 +243,13 @@ export async function getGemsBalance(uid) {
 // Perde streak ao faltar um dia.
 // ============================================================
 const STREAK_REWARDS = {
-  2: 1,
-  3: 1,
-  4: 2,
-  5: 2,
-  6: 3,
-  7: 5,
+  1: 0,
+  2: 2,
+  3: 3,
+  4: 4,
+  5: 5,
+  6: 6,
+  7: 7,
 };
 
 function todayDateStr() {
@@ -262,13 +263,38 @@ function yesterdayDateStr() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-// Retorna { streakCount, gemsEarned, alreadyClaimed }
+// Retorna { streakCount, alreadyClaimed, streakBroken }
+// Só lê o estado atual — NÃO avança o streak automaticamente.
 export async function processStreak(uid) {
+  const today = todayDateStr();
+  const yesterday = yesterdayDateStr();
+
+  const userRef = doc(db, "users", uid);
+  const snap = await getDoc(userRef);
+  if (!snap.exists()) throw new Error("Usuário não encontrado");
+
+  const data = snap.data();
+  const lastConfirm = data.lastLoginDate ?? null;
+  const currentStreak = data.streakCount ?? 1;
+
+  const alreadyClaimed = lastConfirm === today;
+
+  // Quebrou streak? Se a última confirmação foi antes de ontem (pulou um dia)
+  const streakBroken =
+    lastConfirm !== null && lastConfirm !== today && lastConfirm !== yesterday;
+
+  return { streakCount: currentStreak, alreadyClaimed, streakBroken };
+}
+
+// Confirma presença manualmente — avança o streak e dá recompensa.
+// Retorna { streakCount, gemsEarned, alreadyClaimed, streakBroken }
+export async function confirmPresence(uid) {
   const today = todayDateStr();
   const yesterday = yesterdayDateStr();
   let gemsEarned = 0;
   let streakCount = 1;
   let alreadyClaimed = false;
+  let streakBroken = false;
 
   await runTransaction(db, async (transaction) => {
     const userRef = doc(db, "users", uid);
@@ -276,30 +302,34 @@ export async function processStreak(uid) {
     if (!snap.exists()) throw new Error("Usuário não encontrado");
 
     const data = snap.data();
-    const lastLogin = data.lastLoginDate ?? null;
+    const lastConfirm = data.lastLoginDate ?? null;
     const currentStreak = data.streakCount ?? 1;
     const currentGems = data.brunoGemsBalance ?? 0;
 
-    // Já fez login hoje
-    if (lastLogin === today) {
+    // Já confirmou hoje
+    if (lastConfirm === today) {
       streakCount = currentStreak;
       alreadyClaimed = true;
       return;
     }
 
-    // Veio ontem → mantém streak e incrementa
+    // Calcular novo streak
     let newStreak;
-    if (lastLogin === yesterday) {
+    if (lastConfirm === yesterday) {
+      // Confirmou ontem → continua o streak
       newStreak = currentStreak + 1;
       if (newStreak > 7) newStreak = 1; // reinicia ciclo
-    } else {
-      // Falhou um ou mais dias → reseta
+    } else if (lastConfirm === null) {
+      // Primeiro acesso ever
       newStreak = 1;
+    } else {
+      // Pulou um ou mais dias → streak quebrado, reinicia
+      newStreak = 1;
+      streakBroken = true;
     }
 
     streakCount = newStreak;
 
-    // Recompensa em BG (dia 1 não tem recompensa)
     const reward = STREAK_REWARDS[newStreak] ?? 0;
     gemsEarned = reward;
 
@@ -323,7 +353,7 @@ export async function processStreak(uid) {
     });
   }
 
-  return { streakCount, gemsEarned, alreadyClaimed };
+  return { streakCount, gemsEarned, alreadyClaimed, streakBroken };
 }
 
 // ============================================================
@@ -521,12 +551,48 @@ export async function claimMission(uid, missionId) {
 // PETS
 // ============================================================
 export const PETS_DEF = {
-  nanno:        { id: "nanno",        name: "Nanno",        rarity: "Raro",   emoji: "🐱", img: "img/pets/nanno.png" },
-  pet77:        { id: "pet77",        name: "77",           rarity: "Raro",   emoji: "7️⃣", img: "img/pets/77.png" },
-  paulo:        { id: "paulo",        name: "Paulo",        rarity: "Épico",  emoji: "😎", img: "img/pets/paulo.png" },
-  geovan_normal:{ id: "geovan_normal",name: "Geovan",       rarity: "Épico",  emoji: "🟢", img: "img/pets/geovan-normal.png" },
-  gabriel:      { id: "gabriel",      name: "Gabriel",      rarity: "Mítico", emoji: "👑", img: "img/pets/gabriel.png" },
-  geovan_rubik: { id: "geovan_rubik", name: "Geovan Rubik", rarity: "Mítico", emoji: "🧩", img: "img/pets/geovan-rubik.png" },
+  nanno: {
+    id: "nanno",
+    name: "Nanno",
+    rarity: "Raro",
+    emoji: "🐱",
+    img: "img/pets/nanno.png",
+  },
+  pet77: {
+    id: "pet77",
+    name: "77",
+    rarity: "Raro",
+    emoji: "7️⃣",
+    img: "img/pets/77.png",
+  },
+  paulo: {
+    id: "paulo",
+    name: "Paulo",
+    rarity: "Épico",
+    emoji: "😎",
+    img: "img/pets/paulo.png",
+  },
+  geovan_normal: {
+    id: "geovan_normal",
+    name: "Geovan",
+    rarity: "Épico",
+    emoji: "🟢",
+    img: "img/pets/geovan-normal.png",
+  },
+  gabriel: {
+    id: "gabriel",
+    name: "Gabriel",
+    rarity: "Mítico",
+    emoji: "👑",
+    img: "img/pets/gabriel.png",
+  },
+  geovan_rubik: {
+    id: "geovan_rubik",
+    name: "Geovan Rubik",
+    rarity: "Mítico",
+    emoji: "🧩",
+    img: "img/pets/geovan-rubik.png",
+  },
 };
 
 export const RARITY_BONUS = {
@@ -537,8 +603,8 @@ export const RARITY_BONUS = {
 
 // Compensação quando inventário cheio — NUNCA BG, só BC ou cancelar
 export const FULL_INVENTORY_COMP = {
-  Raro:   { bc: 300 },
-  Épico:  { bc: 800 },
+  Raro: { bc: 300 },
+  Épico: { bc: 800 },
   Mítico: { bc: 2000 },
 };
 
@@ -557,18 +623,77 @@ export function isXPBoostActive(userData) {
 
 // ACESSÓRIOS DE CARD
 export const ACCESSORIES_DEF = {
-  model_minimal:      { id: "model_minimal",      type: "model", name: "Minimalista",    desc: "Design limpo e elegante",              rarity: "Comum", css: "card-model-minimal" },
-  model_ornate:       { id: "model_ornate",       type: "model", name: "Ornamentado",    desc: "Detalhes elaborados e luxuosos",        rarity: "Raro",  css: "card-model-ornate" },
-  model_tech:         { id: "model_tech",         type: "model", name: "Tech/Futurista", desc: "Visual cyberpunk de alta tecnologia",  rarity: "Épico", css: "card-model-tech" },
-  deco_emblem:        { id: "deco_emblem",        type: "deco",  name: "Emblema",        desc: "Ícone de status no canto do card",      rarity: "Comum", css: "card-deco-emblem" },
-  deco_border_epic:   { id: "deco_border_epic",   type: "deco",  name: "Borda Épica",    desc: "Borda animada com aura roxa",           rarity: "Épico", css: "card-deco-border-epic" },
-  deco_border_mythic: { id: "deco_border_mythic", type: "deco",  name: "Borda Mítica",   desc: "Borda dourada pulsante com partículas", rarity: "Mítico",css: "card-deco-border-mythic" },
+  model_minimal: {
+    id: "model_minimal",
+    type: "model",
+    name: "Minimalista",
+    desc: "Design limpo e elegante",
+    rarity: "Comum",
+    css: "card-model-minimal",
+  },
+  model_ornate: {
+    id: "model_ornate",
+    type: "model",
+    name: "Ornamentado",
+    desc: "Detalhes elaborados e luxuosos",
+    rarity: "Raro",
+    css: "card-model-ornate",
+  },
+  model_tech: {
+    id: "model_tech",
+    type: "model",
+    name: "Tech/Futurista",
+    desc: "Visual cyberpunk de alta tecnologia",
+    rarity: "Épico",
+    css: "card-model-tech",
+  },
+  deco_emblem: {
+    id: "deco_emblem",
+    type: "deco",
+    name: "Emblema",
+    desc: "Ícone de status no canto do card",
+    rarity: "Comum",
+    css: "card-deco-emblem",
+  },
+  deco_border_epic: {
+    id: "deco_border_epic",
+    type: "deco",
+    name: "Borda Épica",
+    desc: "Borda animada com aura roxa",
+    rarity: "Épico",
+    css: "card-deco-border-epic",
+  },
+  deco_border_mythic: {
+    id: "deco_border_mythic",
+    type: "deco",
+    name: "Borda Mítica",
+    desc: "Borda dourada pulsante com partículas",
+    rarity: "Mítico",
+    css: "card-deco-border-mythic",
+  },
 };
 
 export const LOOTBOX_ACC_TABLE = {
-  basic:   [ { type: "bc", weight: 80 }, { type: "acc", accId: "model_minimal", weight: 12 }, { type: "acc", accId: "deco_emblem", weight: 8 } ],
-  premium: [ { type: "bc", weight: 60 }, { type: "acc", accId: "model_minimal", weight: 10 }, { type: "acc", accId: "model_ornate", weight: 12 }, { type: "acc", accId: "deco_emblem", weight: 8 }, { type: "acc", accId: "deco_border_epic", weight: 10 } ],
-  elite:   [ { type: "bc", weight: 50 }, { type: "acc", accId: "model_ornate", weight: 12 }, { type: "acc", accId: "model_tech", weight: 10 }, { type: "acc", accId: "deco_border_epic", weight: 12 }, { type: "acc", accId: "deco_border_mythic", weight: 8 }, { type: "acc", accId: "deco_emblem", weight: 8 } ],
+  basic: [
+    { type: "bc", weight: 80 },
+    { type: "acc", accId: "model_minimal", weight: 12 },
+    { type: "acc", accId: "deco_emblem", weight: 8 },
+  ],
+  premium: [
+    { type: "bc", weight: 60 },
+    { type: "acc", accId: "model_minimal", weight: 10 },
+    { type: "acc", accId: "model_ornate", weight: 12 },
+    { type: "acc", accId: "deco_emblem", weight: 8 },
+    { type: "acc", accId: "deco_border_epic", weight: 10 },
+  ],
+  elite: [
+    { type: "bc", weight: 50 },
+    { type: "acc", accId: "model_ornate", weight: 12 },
+    { type: "acc", accId: "model_tech", weight: 10 },
+    { type: "acc", accId: "deco_border_epic", weight: 12 },
+    { type: "acc", accId: "deco_border_mythic", weight: 8 },
+    { type: "acc", accId: "deco_emblem", weight: 8 },
+  ],
 };
 
 export async function addAccessory(uid, accId) {
@@ -579,14 +704,15 @@ export async function addAccessory(uid, accId) {
     const snap = await transaction.get(userRef);
     if (!snap.exists()) throw new Error("Usuário não encontrado");
     const accs = snap.data().accessories ?? [];
-    if (!accs.includes(accId)) transaction.update(userRef, { accessories: [...accs, accId] });
+    if (!accs.includes(accId))
+      transaction.update(userRef, { accessories: [...accs, accId] });
   });
 }
 
 export async function equipAccessory(uid, petId, slot, accId) {
   const data = await getUserData(uid);
   const pets = data?.pets ?? [];
-  const idx = pets.findIndex(p => p.id === petId);
+  const idx = pets.findIndex((p) => p.id === petId);
   if (idx < 0) throw new Error("Pet não encontrado");
   const field = slot === "model" ? "equippedModel" : "equippedDeco";
   pets[idx][field] = accId;
@@ -751,7 +877,8 @@ export async function openLootbox(uid, tierId) {
   if (!tier) throw new Error("Lootbox inválida");
 
   const drop = rollLootboxDrop(tierId);
-  let reward = 0, newBalance = 0;
+  let reward = 0,
+    newBalance = 0;
 
   await runTransaction(db, async (transaction) => {
     const userRef = doc(db, "users", uid);
@@ -772,7 +899,10 @@ export async function openLootbox(uid, tierId) {
       newBalance = bal - tier.cost;
       const accs = data.accessories ?? [];
       const newAccs = accs.includes(drop.accId) ? accs : [...accs, drop.accId];
-      transaction.update(userRef, { brunobetBalance: newBalance, accessories: newAccs });
+      transaction.update(userRef, {
+        brunobetBalance: newBalance,
+        accessories: newAccs,
+      });
     }
   });
 
@@ -788,7 +918,13 @@ export async function openLootbox(uid, tierId) {
   });
 
   if (drop.type === "acc") {
-    return { type: "acc", accId: drop.accId, accDef: ACCESSORIES_DEF[drop.accId], netChange: -tier.cost, newBalance };
+    return {
+      type: "acc",
+      accId: drop.accId,
+      accDef: ACCESSORIES_DEF[drop.accId],
+      netChange: -tier.cost,
+      newBalance,
+    };
   }
   return { type: "bc", reward, netChange: reward - tier.cost, newBalance };
 }
@@ -805,10 +941,10 @@ export const EGG_TIERS = [
     color: "#4caf50",
     desc: "Foco em Raros, pequena chance de Épico",
     table: [
-      { petId: "nanno",        weight: 44 },
-      { petId: "pet77",        weight: 44 },
-      { petId: "paulo",        weight: 10 },
-      { petId: "geovan_normal",weight: 2  },
+      { petId: "nanno", weight: 44 },
+      { petId: "pet77", weight: 44 },
+      { petId: "paulo", weight: 10 },
+      { petId: "geovan_normal", weight: 2 },
     ],
   },
   {
@@ -818,12 +954,12 @@ export const EGG_TIERS = [
     color: "#2196f3",
     desc: "Foco em Épicos, chance de Mítico",
     table: [
-      { petId: "nanno",        weight: 15 },
-      { petId: "pet77",        weight: 15 },
-      { petId: "paulo",        weight: 38 },
-      { petId: "geovan_normal",weight: 25 },
-      { petId: "gabriel",      weight: 6  },
-      { petId: "geovan_rubik", weight: 1  },
+      { petId: "nanno", weight: 15 },
+      { petId: "pet77", weight: 15 },
+      { petId: "paulo", weight: 38 },
+      { petId: "geovan_normal", weight: 25 },
+      { petId: "gabriel", weight: 6 },
+      { petId: "geovan_rubik", weight: 1 },
     ],
   },
   {
@@ -833,9 +969,9 @@ export const EGG_TIERS = [
     color: "#9c27b0",
     desc: "Equilíbrio entre Épico e Mítico",
     table: [
-      { petId: "paulo",        weight: 30 },
-      { petId: "geovan_normal",weight: 30 },
-      { petId: "gabriel",      weight: 28 },
+      { petId: "paulo", weight: 30 },
+      { petId: "geovan_normal", weight: 30 },
+      { petId: "gabriel", weight: 28 },
       { petId: "geovan_rubik", weight: 12 },
     ],
   },
@@ -846,10 +982,10 @@ export const EGG_TIERS = [
     color: "#f44336",
     desc: "Alta chance de Épico, relevante de Mítico",
     table: [
-      { petId: "paulo",        weight: 35 },
-      { petId: "geovan_normal",weight: 35 },
-      { petId: "gabriel",      weight: 22 },
-      { petId: "geovan_rubik", weight: 8  },
+      { petId: "paulo", weight: 35 },
+      { petId: "geovan_normal", weight: 35 },
+      { petId: "gabriel", weight: 22 },
+      { petId: "geovan_rubik", weight: 8 },
     ],
   },
   {
@@ -859,9 +995,9 @@ export const EGG_TIERS = [
     color: "#ffc107",
     desc: "Maior chance de pets Míticos",
     table: [
-      { petId: "paulo",        weight: 20 },
-      { petId: "geovan_normal",weight: 20 },
-      { petId: "gabriel",      weight: 38 },
+      { petId: "paulo", weight: 20 },
+      { petId: "geovan_normal", weight: 20 },
+      { petId: "gabriel", weight: 38 },
       { petId: "geovan_rubik", weight: 22 },
     ],
   },
@@ -904,7 +1040,7 @@ export async function openEgg(uid, tierId) {
     if (gems < tier.cost) throw new Error("BrunoGems insuficientes");
 
     const currentPets = data.pets ?? [];
-    const isDuplicate = currentPets.some(p => p.id === petId);
+    const isDuplicate = currentPets.some((p) => p.id === petId);
 
     if (currentPets.length >= 3 && !isDuplicate) {
       // Inventário cheio — debita BG atomicamente e retorna full
@@ -918,12 +1054,27 @@ export async function openEgg(uid, tierId) {
       // Pet duplicado — debita custo mas reembolsa 3 BG
       newGems = gems - tier.cost + 3;
       transaction.update(userRef, { brunoGemsBalance: newGems });
-      inventoryResult = { success: false, duplicate: true, pet: { id: petId, name: petDef.name, rarity: petDef.rarity, emoji: petDef.emoji } };
+      inventoryResult = {
+        success: false,
+        duplicate: true,
+        pet: {
+          id: petId,
+          name: petDef.name,
+          rarity: petDef.rarity,
+          emoji: petDef.emoji,
+        },
+      };
       return;
     }
 
     // Pet novo — adiciona normalmente
-    const newPet = { id: petId, name: petDef.name, rarity: petDef.rarity, emoji: petDef.emoji, addedAt: Date.now() };
+    const newPet = {
+      id: petId,
+      name: petDef.name,
+      rarity: petDef.rarity,
+      emoji: petDef.emoji,
+      addedAt: Date.now(),
+    };
     const newPets = [...currentPets, newPet];
     newGems = gems - tier.cost;
     const updates = { brunoGemsBalance: newGems, pets: newPets };
@@ -934,9 +1085,13 @@ export async function openEgg(uid, tierId) {
 
   // Registra no histórico (best-effort)
   try {
-    const refund = inventoryResult.duplicate ? ({ "Raro": 3, "Épico": 10, "Mítico": 15 }[inventoryResult.pet.rarity] || 0) : 0;
+    const refund = inventoryResult.duplicate
+      ? { Raro: 3, Épico: 10, Mítico: 15 }[inventoryResult.pet.rarity] || 0
+      : 0;
     const netChange = refund;
-    const labelSuffix = inventoryResult.duplicate ? ` [Duplicado - Reembolso ${refund} BG]` : "";
+    const labelSuffix = inventoryResult.duplicate
+      ? ` [Duplicado - Reembolso ${refund} BG]`
+      : "";
     await addDoc(collection(db, "brunobetHistory"), {
       uid,
       gameName: "Ovo",
@@ -945,7 +1100,9 @@ export async function openEgg(uid, tierId) {
       gemsCost: tier.cost,
       createdAt: Date.now(),
     });
-  } catch (_) { /* histórico é best-effort */ }
+  } catch (_) {
+    /* histórico é best-effort */
+  }
 
   return { petId, petDef, inventoryResult };
 }
@@ -1060,7 +1217,7 @@ window.checkTicketAndGo = async (url) => {
     } else {
       // Since modal is not in all pages, show toast
       showToast("Você precisa de 1 BrunoTicket para jogar!", "lose");
-      setTimeout(() => location.href = 'wallet.html', 2000);
+      setTimeout(() => (location.href = "wallet.html"), 2000);
     }
   } catch (e) {
     console.error("Erro ao verificar tickets:", e);
@@ -1117,15 +1274,15 @@ export async function addTickets(uid, amount, reason = "roleta") {
 // ROLETAS DIÁRIAS
 // ============================================================
 
-const SPIN_BG_PRIZES  = [0, 1, 1, 2, 2, 3, 3, 5, 8];
+const SPIN_BG_PRIZES = [0, 1, 1, 2, 2, 3, 3, 5, 8];
 const SPIN_TKT_PRIZES = [2, 2, 3, 3, 5, 5, 8, 10, 15, 20];
 
 function pickPrize(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-const SPIN_BG_CD  = 24 * 60 * 60 * 1000;
-const SPIN_TKT_CD =  3 * 60 * 60 * 1000;
+const SPIN_BG_CD = 24 * 60 * 60 * 1000;
+const SPIN_TKT_CD = 3 * 60 * 60 * 1000;
 
 export async function spinBGWheel(uid) {
   const userRef = doc(db, "users", uid);
@@ -1133,14 +1290,14 @@ export async function spinBGWheel(uid) {
   if (!snap.exists()) throw new Error("Usuário não encontrado");
   const data = snap.data();
   const last = data.lastSpinBG ?? 0;
-  const now  = Date.now();
+  const now = Date.now();
   if (now - last < SPIN_BG_CD) {
     const remainMs = SPIN_BG_CD - (now - last);
     throw new Error(`COOLDOWN:${remainMs}`);
   }
   const prizeIdx = Math.floor(Math.random() * SPIN_BG_PRIZES.length);
-  const prize    = SPIN_BG_PRIZES[prizeIdx];
-  let newGems    = data.brunoGemsBalance ?? 0;
+  const prize = SPIN_BG_PRIZES[prizeIdx];
+  let newGems = data.brunoGemsBalance ?? 0;
   await runTransaction(db, async (tx) => {
     const s = await tx.get(userRef);
     const d = s.data();
@@ -1158,13 +1315,13 @@ export async function spinTicketWheel(uid) {
   if (!snap.exists()) throw new Error("Usuário não encontrado");
   const data = snap.data();
   const last = data.lastSpinTickets ?? 0;
-  const now  = Date.now();
+  const now = Date.now();
   if (now - last < SPIN_TKT_CD) {
     const remainMs = SPIN_TKT_CD - (now - last);
     throw new Error(`COOLDOWN:${remainMs}`);
   }
   const prizeIdx = Math.floor(Math.random() * SPIN_TKT_PRIZES.length);
-  const prize    = SPIN_TKT_PRIZES[prizeIdx];
+  const prize = SPIN_TKT_PRIZES[prizeIdx];
   let newTickets = 0;
   await runTransaction(db, async (tx) => {
     const s = await tx.get(userRef);
@@ -1177,12 +1334,15 @@ export async function spinTicketWheel(uid) {
 
 export async function getSpinCooldowns(uid) {
   const data = await getUserData(uid);
-  const now  = Date.now();
+  const now = Date.now();
   return {
-    bgReady:      now - (data?.lastSpinBG      ?? 0) >= SPIN_BG_CD,
-    ticketReady:  now - (data?.lastSpinTickets ?? 0) >= SPIN_TKT_CD,
-    bgRemainMs:   Math.max(0, SPIN_BG_CD  - (now - (data?.lastSpinBG      ?? 0))),
-    tktRemainMs:  Math.max(0, SPIN_TKT_CD - (now - (data?.lastSpinTickets ?? 0))),
+    bgReady: now - (data?.lastSpinBG ?? 0) >= SPIN_BG_CD,
+    ticketReady: now - (data?.lastSpinTickets ?? 0) >= SPIN_TKT_CD,
+    bgRemainMs: Math.max(0, SPIN_BG_CD - (now - (data?.lastSpinBG ?? 0))),
+    tktRemainMs: Math.max(
+      0,
+      SPIN_TKT_CD - (now - (data?.lastSpinTickets ?? 0)),
+    ),
   };
 }
 

@@ -78,12 +78,30 @@
 
         <!-- Streak de Login -->
         <div class="section-title">🔥 Streak de Login</div>
-        <div class="card streak-card">
-            <div class="streak-info">
-                <div class="streak-count">🔥 <span id="streakCount">1</span> dias consecutivos</div>
-                <div class="streak-reward">Próxima recompensa: <span id="nextReward">5 BG</span></div>
+        <div class="card streak-card-v2">
+            <div class="streak-header">
+                <div class="streak-title-row">
+                    <span class="streak-fire">🔥</span>
+                    <span class="streak-label">Streak de presença</span>
+                    <span class="streak-badge">Dia <span id="streakCount">1</span> de 7</span>
+                </div>
+                <p class="streak-hint">Confirme presença todo dia para não quebrar a sequência.</p>
             </div>
-            <button class="btn btn-gold" id="claimStreakBtn" onclick="claimStreak()">Resgatar Recompensa</button>
+            <!-- Gráfico de barras 7 dias -->
+            <div class="streak-chart-wrapper">
+                <div class="streak-chart" id="streakBars"></div>
+                <div class="streak-days-row" id="streakDays"></div>
+            </div>
+            <!-- Rodapé: próxima recompensa + botão -->
+            <div class="streak-footer">
+                <div class="streak-next-reward">
+                    <span class="streak-next-label">Próxima recompensa</span>
+                    <span class="streak-next-val" id="streakNextReward">+ 2 💎</span>
+                </div>
+                <button class="streak-confirm-btn" id="confirmPresenceBtn" onclick="confirmPresenceClick()">
+                    📍 Confirmar Presença
+                </button>
+            </div>
         </div>
 
         <!-- Quick Actions -->
@@ -104,6 +122,29 @@
                 <span class="q-icon">🏆</span>
                 <span class="q-label">Rank</span>
             </a>
+        </div>
+
+        <!-- Joel Cassino Card -->
+        <div class="section-title">🎰 Edição Especial</div>
+        <div class="card joel-cassino-card" id="joelCassinoCard">
+            <div class="joel-lock-overlay" id="joelLockOverlay">
+                <div class="joel-lock-icon">🔒</div>
+                <div class="joel-lock-text">Edição Comemorativa Bloqueada</div>
+                <div class="joel-lock-sub">Disponível em breve na Feira de Ciências</div>
+            </div>
+            <div class="joel-card-inner">
+                <div class="joel-badge-row">
+                    <span class="joel-badge">EDIÇÃO LIMITADA</span>
+                    <span class="joel-badge joel-badge-event">FEIRA DE CIÊNCIAS</span>
+                </div>
+                <div class="joel-card-title">🎰 JOEL CASSINO</div>
+                <div class="joel-card-x">✕</div>
+                <div class="joel-card-title2">BRUNOBET</div>
+                <div class="joel-card-desc">5 jogos matemáticos exclusivos · Probabilidade · Estatística · Conjuntos</div>
+                <button class="joel-enter-btn" id="joelEnterBtn" onclick="window.location.href='joel-cassino.html'">
+                    🎟️ ENTRAR NA EDIÇÃO JOEL CASSINO
+                </button>
+            </div>
         </div>
 
         <!-- Roletas -->
@@ -246,21 +287,21 @@
         window._bbUid = uid;
 
         // ── Prêmios ────────────────────────────────────────────────────
-        const SPIN_BG_PRIZES  = [0, 1, 1, 2, 2, 3, 3, 5, 8];
+        const SPIN_BG_PRIZES = [0, 1, 1, 2, 2, 3, 3, 5, 8];
         const SPIN_TKT_PRIZES = [2, 2, 3, 3, 5, 5, 8, 10, 15, 20];
 
         const BG_COLORS = [
-            '#7b2ff7','#f5c842','#5a1fc4','#e8960f',
-            '#9b5de5','#f5c842','#6a1bc4','#e8960f','#7b2ff7'
+            '#7b2ff7', '#f5c842', '#5a1fc4', '#e8960f',
+            '#9b5de5', '#f5c842', '#6a1bc4', '#e8960f', '#7b2ff7'
         ];
         const TKT_COLORS = [
-            '#00e676','#00b84d','#00c965','#007a2f',
-            '#29f27a','#009e3f','#00e676','#00b84d','#00c965','#007a2f'
+            '#00e676', '#00b84d', '#00c965', '#007a2f',
+            '#29f27a', '#009e3f', '#00e676', '#00b84d', '#00c965', '#007a2f'
         ];
 
         // ── Estado ─────────────────────────────────────────────────────
         const state = {
-            BG:  { spinning: false, result: null },
+            BG: { spinning: false, result: null },
             Tkt: { spinning: false, result: null },
         };
 
@@ -293,7 +334,7 @@
 
             for (let i = 0; i < n; i++) {
                 const start = i * slice;
-                const end   = start + slice;
+                const end = start + slice;
 
                 const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
                 path.setAttribute('d', buildSlicePath(cx, cy, r, start, end));
@@ -328,9 +369,9 @@
 
         // ── Animação ───────────────────────────────────────────────────
         function calcSpinDeg(prizeIdx, n) {
-            const slice     = 360 / n;
-            const center    = prizeIdx * slice + slice / 2;
-            const offset    = (360 - center) % 360;
+            const slice = 360 / n;
+            const center = prizeIdx * slice + slice / 2;
+            const offset = (360 - center) % 360;
             const fullTurns = (5 + Math.floor(Math.random() * 4)) * 360;
             return fullTurns + offset;
         }
@@ -354,7 +395,7 @@
         function spawnConfetti(containerId) {
             const wrap = document.getElementById(containerId);
             wrap.innerHTML = '';
-            const colors = ['#f5c842','#7b2ff7','#00e676','#ff3b5c','#00e5ff','#e8960f'];
+            const colors = ['#f5c842', '#7b2ff7', '#00e676', '#ff3b5c', '#00e5ff', '#e8960f'];
             for (let i = 0; i < 22; i++) {
                 const el = document.createElement('div');
                 el.className = 'confetti-piece';
@@ -385,10 +426,10 @@
         async function refreshBadges() {
             try {
                 const cd = await getSpinCooldowns(uid);
-                const badgeBG  = document.getElementById('badgeSpinBG');
+                const badgeBG = document.getElementById('badgeSpinBG');
                 const badgeTkt = document.getElementById('badgeSpinTkt');
-                const btnBG    = document.getElementById('btnSpinBG');
-                const btnTkt   = document.getElementById('btnSpinTkt');
+                const btnBG = document.getElementById('btnSpinBG');
+                const btnTkt = document.getElementById('btnSpinTkt');
 
                 if (cd.bgReady) {
                     badgeBG.textContent = 'GIRAR!';
@@ -408,17 +449,17 @@
                     badgeTkt.style.background = 'var(--muted)';
                     btnTkt.disabled = true;
                 }
-            } catch(e) { console.warn('refreshBadges:', e); }
+            } catch (e) { console.warn('refreshBadges:', e); }
         }
 
         // ── Desenha rodas ao carregar ──────────────────────────────────
-        drawWheel('wheelSvgBG',  SPIN_BG_PRIZES,  BG_COLORS);
+        drawWheel('wheelSvgBG', SPIN_BG_PRIZES, BG_COLORS);
         drawWheel('wheelSvgTkt', SPIN_TKT_PRIZES, TKT_COLORS);
         await refreshBadges();
         setInterval(refreshBadges, 30000);
 
         // ── Abre modal ─────────────────────────────────────────────────
-        window.doSpinBG = function() {
+        window.doSpinBG = function () {
             const modal = document.getElementById('spinModalBG');
             modal.style.display = 'flex';
             document.getElementById('spinActionBtnBG').disabled = false;
@@ -428,7 +469,7 @@
             state.BG.result = null;
         };
 
-        window.doSpinTkt = function() {
+        window.doSpinTkt = function () {
             const modal = document.getElementById('spinModalTkt');
             modal.style.display = 'flex';
             document.getElementById('spinActionBtnTkt').disabled = false;
@@ -439,30 +480,30 @@
         };
 
         // ── Fecha modal ────────────────────────────────────────────────
-        window.closeSpinModal = function(type) {
+        window.closeSpinModal = function (type) {
             if (state[type] && state[type].spinning) return;
             document.getElementById(`spinModal${type}`).style.display = 'none';
         };
 
         // Clique no overlay fecha
-        document.getElementById('spinModalBG').addEventListener('click', function(e) {
+        document.getElementById('spinModalBG').addEventListener('click', function (e) {
             if (e.target === this && !state.BG.spinning) closeSpinModal('BG');
         });
-        document.getElementById('spinModalTkt').addEventListener('click', function(e) {
+        document.getElementById('spinModalTkt').addEventListener('click', function (e) {
             if (e.target === this && !state.Tkt.spinning) closeSpinModal('Tkt');
         });
 
         // ── Executa giro ───────────────────────────────────────────────
-        window.executeSpin = async function(type) {
+        window.executeSpin = async function (type) {
             if (state[type].spinning) return;
 
-            const isBG      = type === 'BG';
-            const svgEl     = document.getElementById(isBG ? 'wheelSvgBG'      : 'wheelSvgTkt');
+            const isBG = type === 'BG';
+            const svgEl = document.getElementById(isBG ? 'wheelSvgBG' : 'wheelSvgTkt');
             const actionBtn = document.getElementById(isBG ? 'spinActionBtnBG' : 'spinActionBtnTkt');
-            const statusEl  = document.getElementById(isBG ? 'statusBG'        : 'statusTkt');
-            const revealEl  = document.getElementById(isBG ? 'prizeRevealBG'   : 'prizeRevealTkt');
-            const labelEl   = document.getElementById(isBG ? 'prizeLabelBG'    : 'prizeLabelTkt');
-            const prizes    = isBG ? SPIN_BG_PRIZES : SPIN_TKT_PRIZES;
+            const statusEl = document.getElementById(isBG ? 'statusBG' : 'statusTkt');
+            const revealEl = document.getElementById(isBG ? 'prizeRevealBG' : 'prizeRevealTkt');
+            const labelEl = document.getElementById(isBG ? 'prizeLabelBG' : 'prizeLabelTkt');
+            const prizes = isBG ? SPIN_BG_PRIZES : SPIN_TKT_PRIZES;
 
             actionBtn.disabled = true;
             state[type].spinning = true;
@@ -491,7 +532,7 @@
             statusEl.textContent = '';
 
             const unit = isBG ? '💎 BrunoGems' : '🎟️ Tickets';
-            const val  = result.prize;
+            const val = result.prize;
             labelEl.textContent = val === 0
                 ? `😢 0 ${unit}... Tente amanhã!`
                 : `+${val} ${unit}!`;
@@ -504,17 +545,17 @@
                 const snap = await getDoc(doc(db, 'users', uid));
                 const d = snap.data() || {};
                 if (isBG) {
-                    document.getElementById('headerGems').textContent  = `💎 ${formatBG(d.brunoGemsBalance ?? 0)}`;
-                    document.getElementById('gemsVal').textContent     = `💎 ${formatBG(d.brunoGemsBalance ?? 0)} BG`;
+                    document.getElementById('headerGems').textContent = `💎 ${formatBG(d.brunoGemsBalance ?? 0)}`;
+                    document.getElementById('gemsVal').textContent = `💎 ${formatBG(d.brunoGemsBalance ?? 0)} BG`;
                 } else {
                     document.getElementById('headerTickets').textContent = `🎟️ ${d.ticketBalance ?? 0}`;
-                    document.getElementById('ticketsVal').textContent    = `🎟️ ${d.ticketBalance ?? 0} BT`;
+                    document.getElementById('ticketsVal').textContent = `🎟️ ${d.ticketBalance ?? 0} BT`;
                 }
-            } catch(e) { /* não crítico */ }
+            } catch (e) { /* não crítico */ }
         };
 
         // ── Resgatar ───────────────────────────────────────────────────
-        window.claimSpin = function(type) {
+        window.claimSpin = function (type) {
             document.getElementById(`spinModal${type}`).style.display = 'none';
             refreshBadges();
         };
@@ -522,6 +563,36 @@
     </script>
 
     <script type="module" src="js/bloqueio-firebase.js"></script>
+
+    <!-- Joel Cassino unlock control -->
+    <script type="module">
+        import { db, doc, getDoc } from "./js/main.js";
+
+        async function checkJoelCassinoUnlock() {
+            try {
+                const snap = await getDoc(doc(db, 'config', 'joelCassino'));
+                const unlocked = snap.exists() && snap.data()?.unlocked === true;
+                const overlay = document.getElementById('joelLockOverlay');
+                const btn = document.getElementById('joelEnterBtn');
+                const card = document.getElementById('joelCassinoCard');
+
+                if (unlocked) {
+                    overlay.classList.add('hidden');
+                    btn.style.display = 'block';
+                    card.onclick = null;
+                } else {
+                    overlay.classList.remove('hidden');
+                    btn.style.display = 'none';
+                    card.onclick = null;
+                }
+            } catch (e) {
+                // Se não tem config no Firebase, mantém bloqueado
+                console.log('Joel Cassino config não encontrada, mantendo bloqueado.');
+            }
+        }
+
+        checkJoelCassinoUnlock();
+    </script>
 </body>
 
 </html>

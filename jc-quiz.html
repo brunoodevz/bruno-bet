@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Quiz — Joel Cassino × BrunoBet</title>
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <style>
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 70% 50% at 10% 100%, rgba(0, 230, 118, 0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 90% 0%, rgba(123, 47, 247, 0.1) 0%, transparent 60%);
+        }
+
+        .jc-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(9, 13, 28, .95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .jc-back {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 7px 14px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all .2s;
+        }
+
+        .jc-back:hover {
+            color: var(--text);
+        }
+
+        .jc-bar-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 18px;
+            letter-spacing: 2px;
+            color: var(--green);
+        }
+
+        .jc-saldo {
+            background: rgba(0, 230, 118, .1);
+            border: 1px solid rgba(0, 230, 118, .25);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--green);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .jc-game-wrap {
+            padding: 16px 16px 40px;
+        }
+
+        .jc-hero-badge {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .jc-badge {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .jc-badge-gold {
+            background: rgba(184, 134, 11, .2);
+            border: 1px solid rgba(184, 134, 11, .45);
+            color: #f5c842;
+        }
+
+        .jc-badge-green {
+            background: rgba(0, 230, 118, .12);
+            border: 1px solid rgba(0, 230, 118, .35);
+            color: var(--green);
+        }
+
+        .jc-game-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 38px;
+            letter-spacing: 3px;
+            color: var(--green);
+            text-shadow: 0 0 30px rgba(0, 230, 118, .4);
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .jc-game-sub {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .game-panel {
+            background: var(--card);
+            border: 1px solid var(--border2);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--green), rgba(0, 230, 118, .2), transparent);
+        }
+
+        /* ── Progress ── */
+        .quiz-progress {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .progress-label {
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .progress-bar-wrap {
+            flex: 1;
+            height: 4px;
+            background: var(--border);
+            border-radius: 4px;
+            margin: 0 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--green);
+            border-radius: 4px;
+            transition: width .4s;
+        }
+
+        /* ── Category badge ── */
+        .q-cat {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            background: rgba(0, 230, 118, .08);
+            border: 1px solid rgba(0, 230, 118, .25);
+            color: var(--green);
+            margin-bottom: 10px;
+        }
+
+        /* ── Question ── */
+        .q-text {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text);
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        /* ── Data display ── */
+        .data-display {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            color: var(--gold);
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        /* ── Answer options ── */
+        .ans-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .ans-btn {
+            padding: 14px 10px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: var(--surface);
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--text2);
+            transition: all .2s;
+            text-align: center;
+            position: relative;
+        }
+
+        .ans-btn:hover {
+            border-color: rgba(0, 230, 118, .4);
+            color: var(--green);
+        }
+
+        .ans-btn.selected {
+            border-color: var(--green);
+            color: var(--green);
+            background: rgba(0, 230, 118, .08);
+        }
+
+        .ans-btn.correct {
+            border-color: var(--green) !important;
+            background: rgba(0, 230, 118, .15) !important;
+            color: var(--green) !important;
+        }
+
+        .ans-btn.wrong {
+            border-color: var(--red) !important;
+            background: rgba(255, 59, 92, .1) !important;
+            color: var(--red) !important;
+        }
+
+        .ans-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        /* ── Bet ── */
+        .bet-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+        }
+
+        .bet-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .bet-input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: var(--text);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 15px;
+            outline: none;
+            transition: border-color .2s;
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .bet-input::-webkit-outer-spin-button,
+        .bet-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .bet-input:focus {
+            border-color: rgba(0, 230, 118, .4);
+        }
+
+        .presets {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .preset {
+            padding: 5px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .preset:hover {
+            border-color: rgba(0, 230, 118, .4);
+            color: var(--green);
+        }
+
+        .btn-jc {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 2px;
+            width: 100%;
+            margin-top: 14px;
+            transition: all .2s;
+        }
+
+        .btn-jc-green {
+            background: linear-gradient(135deg, #006633, var(--green));
+            color: #000;
+            box-shadow: 0 4px 20px rgba(0, 230, 118, .3);
+        }
+
+        .btn-jc-green:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 230, 118, .5);
+        }
+
+        .btn-jc-green:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-panel {
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 12px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            display: none;
+            animation: fadeUp .4s ease;
+        }
+
+        .result-panel.win {
+            background: rgba(0, 230, 118, .1);
+            border: 1px solid rgba(0, 230, 118, .3);
+            color: var(--green);
+        }
+
+        .result-panel.lose {
+            background: rgba(255, 59, 92, .1);
+            border: 1px solid rgba(255, 59, 92, .3);
+            color: var(--red);
+        }
+
+        .result-panel.err {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .result-panel.show {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .new-q-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border: 1px solid rgba(0, 230, 118, .3);
+            border-radius: 12px;
+            background: rgba(0, 230, 118, .06);
+            color: var(--green);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 16px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            margin-top: 10px;
+            width: 100%;
+            transition: all .2s;
+        }
+
+        .new-q-btn:hover {
+            background: rgba(0, 230, 118, .12);
+        }
+
+        .math-box {
+            background: rgba(0, 229, 255, .05);
+            border: 1px solid rgba(0, 229, 255, .15);
+            border-radius: 16px;
+            padding: 18px;
+            margin-top: 14px;
+        }
+
+        .math-box-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--neon);
+            margin-bottom: 10px;
+        }
+
+        .math-box p,
+        .math-box li {
+            font-size: 13px;
+            color: var(--text2);
+            line-height: 1.6;
+        }
+
+        .math-box ul {
+            padding-left: 16px;
+        }
+
+        .math-box strong {
+            color: var(--text);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="jc-top-bar">
+        <a href="joel-cassino.html" class="jc-back">← Voltar</a>
+        <div class="jc-bar-title">📊 QUIZ</div>
+        <div class="jc-saldo" id="saldoChip">🪙 —</div>
+    </div>
+
+    <div class="jc-game-wrap">
+
+        <div class="jc-hero-badge">
+            <span class="jc-badge jc-badge-gold">Joel Cassino Edition</span>
+            <span class="jc-badge jc-badge-green">Estatística Descritiva</span>
+        </div>
+        <div class="jc-game-title">📊 QUIZ</div>
+        <div class="jc-game-sub">Responda · Acerte · Ganhe BrunoCoins</div>
+
+        <div class="game-panel">
+
+            <div class="quiz-progress">
+                <span class="progress-label" id="qNum">Q 1</span>
+                <div class="progress-bar-wrap">
+                    <div class="progress-bar" id="progressBar" style="width:0%"></div>
+                </div>
+                <span class="progress-label" id="qScore">0 ✓</span>
+            </div>
+
+            <div class="q-cat" id="qCat">Estatística</div>
+            <div class="q-text" id="qText">Carregando pergunta...</div>
+            <div class="data-display" id="qData" style="display:none"></div>
+
+            <div class="ans-grid" id="ansGrid"></div>
+
+            <div class="bet-section">
+                <div class="bet-label">Valor da aposta (mín. 10 BC)</div>
+                <input type="number" class="bet-input" id="betInput" min="10" placeholder="Ex: 50">
+                <div class="presets">
+                    <span class="preset" onclick="setBet(10)">10</span>
+                    <span class="preset" onclick="setBet(50)">50</span>
+                    <span class="preset" onclick="setBet(100)">100</span>
+                    <span class="preset" onclick="setBet(200)">200</span>
+                    <span class="preset" onclick="halfBet()">½</span>
+                </div>
+            </div>
+
+            <button class="btn-jc btn-jc-green" id="confirmBtn" onclick="confirmAnswer()">📊 CONFIRMAR RESPOSTA</button>
+            <div class="result-panel" id="resultPanel"></div>
+            <button class="new-q-btn" id="nextBtn" onclick="nextQuestion()" style="display:none">➡️ PRÓXIMA
+                PERGUNTA</button>
+        </div>
+
+        <div class="math-box">
+            <div class="math-box-title">📐 CONCEITO MATEMÁTICO — ESTATÍSTICA DESCRITIVA</div>
+            <ul>
+                <li><strong>Média (x̄)</strong>: soma de todos os valores ÷ quantidade de valores</li>
+                <li><strong>Mediana</strong>: valor central quando os dados estão ordenados</li>
+                <li><strong>Moda</strong>: valor que aparece com maior frequência</li>
+                <li><strong>Amplitude</strong>: diferença entre o maior e o menor valor</li>
+            </ul>
+            <p style="margin-top:8px">Esses são os principais pilares da <em>estatística descritiva</em> — usados para
+                resumir e interpretar conjuntos de dados numéricos.</p>
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [
+            {
+                cat: 'Média',
+                text: 'Qual é a média dos valores abaixo?',
+                data: '4, 8, 6, 10, 2',
+                options: ['5', '6', '7', '8'],
+                answer: '6',
+                explain: 'Soma = 30 · n = 5 · Média = 30/5 = 6'
+            },
+            {
+                cat: 'Mediana',
+                text: 'Qual é a mediana dos valores abaixo (já ordenados)?',
+                data: '1, 3, 5, 7, 9',
+                options: ['3', '5', '7', '9'],
+                answer: '5',
+                explain: 'Com 5 elementos, o central é o 3º → 5'
+            },
+            {
+                cat: 'Moda',
+                text: 'Qual é a moda do conjunto abaixo?',
+                data: '2, 4, 4, 6, 8, 4, 6',
+                options: ['2', '4', '6', '8'],
+                answer: '4',
+                explain: 'O número 4 aparece 3 vezes — maior frequência'
+            },
+            {
+                cat: 'Amplitude',
+                text: 'Qual é a amplitude do conjunto abaixo?',
+                data: '3, 7, 12, 5, 19, 1',
+                options: ['18', '19', '16', '20'],
+                answer: '18',
+                explain: 'Amplitude = máximo − mínimo = 19 − 1 = 18'
+            },
+            {
+                cat: 'Média',
+                text: 'A média de 5 provas foi 7. Qual é a soma total das notas?',
+                data: 'Média = 7 · n = 5',
+                options: ['30', '35', '40', '45'],
+                answer: '35',
+                explain: 'Média = Soma/n → Soma = 7 × 5 = 35'
+            },
+            {
+                cat: 'Mediana',
+                text: 'Qual é a mediana do conjunto com 6 elementos (já ordenado)?',
+                data: '2, 4, 6, 8, 10, 12',
+                options: ['6', '7', '8', '9'],
+                answer: '7',
+                explain: 'Com n par, mediana = (6+8)/2 = 7'
+            },
+            {
+                cat: 'Probabilidade',
+                text: 'Qual a probabilidade de tirar cara ao lançar uma moeda?',
+                data: 'Moeda honesta · 2 faces',
+                options: ['1/4', '1/3', '1/2', '2/3'],
+                answer: '1/2',
+                explain: 'P = casos favoráveis / total = 1/2 = 50%'
+            },
+            {
+                cat: 'Probabilidade',
+                text: 'Em um dado, qual a probabilidade de sair número par?',
+                data: 'Dado: {1, 2, 3, 4, 5, 6}',
+                options: ['1/6', '1/3', '1/2', '2/3'],
+                answer: '1/2',
+                explain: 'Pares: {2, 4, 6} → P = 3/6 = 1/2'
+            },
+            {
+                cat: 'Média',
+                text: 'Qual é a média aritmética de 10, 20 e 30?',
+                data: '10, 20, 30',
+                options: ['15', '18', '20', '25'],
+                answer: '20',
+                explain: 'Média = (10+20+30)/3 = 60/3 = 20'
+            },
+            {
+                cat: 'Moda',
+                text: 'O conjunto abaixo tem moda?',
+                data: '1, 2, 3, 4, 5',
+                options: ['1', '3', '5', 'Amodal'],
+                answer: 'Amodal',
+                explain: 'Todos os elementos aparecem 1 vez → sem moda (amodal)'
+            }
+        ];
+
+        let qIndex = 0;
+        let correctCount = 0;
+        let selectedAns = null;
+        let answered = false;
+        const shuffled = [...questions].sort(() => Math.random() - .5);
+        window.shuffled = shuffled;
+
+        function loadQuestion() {
+            const q = shuffled[qIndex % shuffled.length];
+            selectedAns = null;
+            answered = false;
+
+            document.getElementById('qNum').textContent = `Q ${qIndex + 1}`;
+            document.getElementById('progressBar').style.width = `${(qIndex / 10) * 100}%`;
+            document.getElementById('qScore').textContent = `${correctCount} ✓`;
+            document.getElementById('qCat').textContent = q.cat;
+            document.getElementById('qText').textContent = q.text;
+
+            const dataEl = document.getElementById('qData');
+            if (q.data) { dataEl.textContent = q.data; dataEl.style.display = 'block'; }
+            else { dataEl.style.display = 'none'; }
+
+            const grid = document.getElementById('ansGrid');
+            grid.innerHTML = '';
+            const opts = [...q.options].sort(() => Math.random() - .5);
+            opts.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'ans-btn';
+                btn.textContent = opt;
+                btn.onclick = () => selectAns(opt, btn);
+                grid.appendChild(btn);
+            });
+
+            document.getElementById('resultPanel').className = 'result-panel';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('confirmBtn').style.display = 'flex';
+            document.getElementById('confirmBtn').disabled = false;
+        }
+
+        window.selectAns = (opt, btn) => {
+            if (answered) return;
+            selectedAns = opt;
+            document.querySelectorAll('.ans-btn').forEach(b => b.classList.remove('selected'));
+            btn.classList.add('selected');
+        };
+
+        window.setBet = v => document.getElementById('betInput').value = v;
+        window.halfBet = () => { };
+
+        window.confirmAnswer = () => {
+            if (!selectedAns) { showResult('err', '⚠️ Selecione uma resposta primeiro!'); return; }
+            const bet = parseInt(document.getElementById('betInput').value);
+            if (!bet || bet < 10) { showResult('err', '⚠️ Aposta mínima: 10 BC'); return; }
+            document.dispatchEvent(new CustomEvent('jc-quiz-answer', { detail: { bet, answer: selectedAns, qIdx: qIndex % shuffled.length } }));
+        };
+
+        window.nextQuestion = () => {
+            qIndex++;
+            loadQuestion();
+        };
+
+        function showResult(type, msg) {
+            const el = document.getElementById('resultPanel');
+            el.className = 'result-panel ' + type + ' show';
+            el.textContent = msg;
+        }
+
+        function revealAnswers(correct) {
+            answered = true;
+            document.querySelectorAll('.ans-btn').forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === correct) btn.classList.add('correct');
+                else if (btn.classList.contains('selected')) btn.classList.add('wrong');
+            });
+        }
+
+        loadQuestion();
+    </script>
+
+    <script type="module">
+        import { guardPage, db, doc, getDoc, applyResult, formatBC, showToast } from "./js/main.js";
+
+        const { user } = await guardPage();
+        const uid = user.uid;
+
+        async function refreshSaldo() {
+            const snap = await getDoc(doc(db, "users", uid));
+            const bal = snap.data()?.brunobetBalance ?? 0;
+            document.getElementById("saldoChip").textContent = `🪙 ${formatBC(bal)}`;
+            return bal;
+        }
+
+        await refreshSaldo();
+
+        window.halfBet = async () => {
+            const bal = await refreshSaldo();
+            document.getElementById("betInput").value = Math.max(10, Math.floor(bal / 2));
+        };
+
+        function showResult(type, msg) {
+            const el = document.getElementById('resultPanel');
+            el.className = 'result-panel ' + type + ' show';
+            el.textContent = msg;
+        }
+
+        document.addEventListener('jc-quiz-answer', async (e) => {
+            const { bet, answer, qIdx } = e.detail;
+
+            const bal = await refreshSaldo();
+            if (bet > bal) { document.getElementById('resultPanel').className = 'result-panel err show'; document.getElementById('resultPanel').textContent = '⚠️ Saldo insuficiente!'; return; }
+
+            document.getElementById('confirmBtn').disabled = true;
+
+            const correct = window.shuffled[qIdx].answer;
+            const explain = window.shuffled[qIdx].explain;
+            const win = answer === correct;
+
+            window.revealAnswers(correct);
+
+            const netChange = win ? bet : -bet;
+            await applyResult(uid, netChange, "JC Quiz", { bet, answer, correct, win });
+            await refreshSaldo();
+
+            if (win) {
+                showResult('win', `✅ Correto! ${explain} · +${bet} BC`);
+                showToast(`📊 +${bet} BC!`, 'gold');
+                window.correctCount++;
+                document.getElementById('qScore').textContent = `${window.correctCount} ✓`;
+            } else {
+                showResult('lose', `❌ Errado! ${explain} · −${bet} BC`);
+            }
+
+            document.getElementById('nextBtn').style.display = 'flex';
+            document.getElementById('confirmBtn').style.display = 'none';
+        });
+    </script>
+    <script type="module" src="js/bloqueio-firebase.js"></script>
+</body>
+
+</html>

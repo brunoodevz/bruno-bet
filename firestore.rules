@@ -176,6 +176,29 @@ service cloud.firestore {
           && !("ticketBalance"   in request.resource.data.diff(resource.data).affectedKeys())
         )
 
+        // ── Streak diário: apenas lastLoginDate + streakCount (dia 1, sem prêmio) ──
+        || (
+          isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["lastLoginDate", "streakCount"])
+          && !("brunoGemsBalance" in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinBG"       in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinTickets"  in request.resource.data.diff(resource.data).affectedKeys())
+          && !("ticketBalance"    in request.resource.data.diff(resource.data).affectedKeys())
+        )
+
+        // ── Streak diário: lastLoginDate + streakCount + brunoGemsBalance (prêmio > 0) ──
+        || (
+          isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["lastLoginDate", "streakCount", "brunoGemsBalance"])
+          && ("brunoGemsBalance" in request.resource.data.diff(resource.data).affectedKeys())
+          && request.resource.data.brunoGemsBalance > resource.data.brunoGemsBalance
+          && !("lastSpinBG"      in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinTickets" in request.resource.data.diff(resource.data).affectedKeys())
+          && !("ticketBalance"   in request.resource.data.diff(resource.data).affectedKeys())
+        )
+
         // ── Consumo de BrunoTickets: apenas decremento de 1 ───────────────────
         || (
           isOwner(uid)

@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Crash — Joel Cassino × BrunoBet</title>
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <style>
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 70% 50% at 10% 100%, rgba(255, 77, 77, 0.08) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 90% 0%, rgba(123, 47, 247, 0.1) 0%, transparent 60%);
+        }
+
+        .jc-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(9, 13, 28, .95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .jc-back {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 7px 14px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all .2s;
+        }
+
+        .jc-back:hover {
+            color: var(--text);
+        }
+
+        .jc-bar-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 18px;
+            letter-spacing: 2px;
+            color: #ff4d4d;
+        }
+
+        .jc-saldo {
+            background: rgba(255, 77, 77, .1);
+            border: 1px solid rgba(255, 77, 77, .25);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #ff4d4d;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .jc-game-wrap {
+            padding: 16px 16px 40px;
+        }
+
+        .jc-hero-badge {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .jc-badge {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .jc-badge-gold {
+            background: rgba(184, 134, 11, .2);
+            border: 1px solid rgba(184, 134, 11, .45);
+            color: #f5c842;
+        }
+
+        .jc-badge-red {
+            background: rgba(255, 77, 77, .15);
+            border: 1px solid rgba(255, 77, 77, .4);
+            color: #ff4d4d;
+        }
+
+        .jc-game-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 38px;
+            letter-spacing: 3px;
+            color: #ff4d4d;
+            text-shadow: 0 0 30px rgba(255, 77, 77, .4);
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .jc-game-sub {
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .game-panel {
+            background: var(--card);
+            border: 1px solid var(--border2);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ff4d4d, rgba(255, 77, 77, .2), transparent);
+        }
+
+        /* ── Crash chart ── */
+        .crash-chart-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px 16px 10px;
+            margin-bottom: 20px;
+            position: relative;
+            height: 180px;
+        }
+
+        #crashCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ── Multiplier display ── */
+        .mult-display {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .mult-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 52px;
+            font-weight: 900;
+            color: var(--green);
+            text-shadow: 0 0 30px rgba(0, 230, 118, .5);
+            line-height: 1;
+            transition: color .2s;
+        }
+
+        .mult-value.crashed {
+            color: var(--red);
+            text-shadow: 0 0 30px rgba(255, 59, 92, .5);
+        }
+
+        .mult-value.cashed {
+            color: var(--gold);
+            text-shadow: 0 0 30px rgba(245, 200, 66, .5);
+        }
+
+        .mult-label {
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* ── Status badge ── */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 13px;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+        }
+
+        .status-waiting {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .status-running {
+            background: rgba(0, 230, 118, .1);
+            border: 1px solid rgba(0, 230, 118, .3);
+            color: var(--green);
+        }
+
+        .status-crashed {
+            background: rgba(255, 59, 92, .1);
+            border: 1px solid rgba(255, 59, 92, .3);
+            color: var(--red);
+        }
+
+        .status-cashed {
+            background: rgba(245, 200, 66, .1);
+            border: 1px solid rgba(245, 200, 66, .3);
+            color: var(--gold);
+        }
+
+        /* ── Bet ── */
+        .bet-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .bet-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .bet-input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: var(--text);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 15px;
+            outline: none;
+            transition: border-color .2s;
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+
+        .bet-input::-webkit-outer-spin-button,
+        .bet-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+        }
+
+        .bet-input:focus {
+            border-color: rgba(255, 77, 77, .4);
+        }
+
+        .presets {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .preset {
+            padding: 5px 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .preset:hover {
+            border-color: rgba(255, 77, 77, .4);
+            color: #ff4d4d;
+        }
+
+        /* ── Action buttons ── */
+        .action-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-jc {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            letter-spacing: 2px;
+            flex: 1;
+            transition: all .2s;
+        }
+
+        .btn-jc-red {
+            background: linear-gradient(135deg, #8b0000, #ff4d4d);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(255, 77, 77, .3);
+        }
+
+        .btn-jc-red:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(255, 77, 77, .5);
+        }
+
+        .btn-jc-red:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-jc-gold {
+            background: linear-gradient(135deg, #b8860b, var(--gold));
+            color: #000;
+            box-shadow: 0 4px 20px rgba(184, 134, 11, .35);
+            display: none;
+        }
+
+        .btn-jc-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(184, 134, 11, .5);
+        }
+
+        .btn-jc-gold:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result-panel {
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 12px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            display: none;
+            animation: fadeUp .4s ease;
+        }
+
+        .result-panel.win {
+            background: rgba(0, 230, 118, .1);
+            border: 1px solid rgba(0, 230, 118, .3);
+            color: var(--green);
+        }
+
+        .result-panel.lose {
+            background: rgba(255, 59, 92, .1);
+            border: 1px solid rgba(255, 59, 92, .3);
+            color: var(--red);
+        }
+
+        .result-panel.err {
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .result-panel.show {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .math-box {
+            background: rgba(0, 229, 255, .05);
+            border: 1px solid rgba(0, 229, 255, .15);
+            border-radius: 16px;
+            padding: 18px;
+            margin-top: 14px;
+        }
+
+        .math-box-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--neon);
+            margin-bottom: 10px;
+        }
+
+        .math-box p,
+        .math-box li {
+            font-size: 13px;
+            color: var(--text2);
+            line-height: 1.6;
+        }
+
+        .math-box ul {
+            padding-left: 16px;
+        }
+
+        .math-box strong {
+            color: var(--text);
+        }
+
+        /* Crash animation */
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-4px);
+            }
+
+            40% {
+                transform: translateX(4px);
+            }
+
+            60% {
+                transform: translateX(-3px);
+            }
+
+            80% {
+                transform: translateX(3px);
+            }
+        }
+
+        .crashed-shake {
+            animation: shake .4s ease;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="jc-top-bar">
+        <a href="joel-cassino.html" class="jc-back">← Voltar</a>
+        <div class="jc-bar-title">📉 CRASH</div>
+        <div class="jc-saldo" id="saldoChip">🪙 —</div>
+    </div>
+
+    <div class="jc-game-wrap">
+
+        <div class="jc-hero-badge">
+            <span class="jc-badge jc-badge-gold">Joel Cassino Edition</span>
+            <span class="jc-badge jc-badge-red">Funções · Risco</span>
+        </div>
+        <div class="jc-game-title">📉 CRASH</div>
+        <div class="jc-game-sub">0.1× → até 8× · Saque antes do crash!</div>
+
+        <div class="game-panel">
+
+            <!-- Multiplier -->
+            <div class="mult-display">
+                <div class="mult-value" id="multValue">0.10×</div>
+                <div class="mult-label" id="multLabel">Aguardando aposta</div>
+            </div>
+
+            <div style="text-align:center;margin-bottom:12px">
+                <span class="status-badge status-waiting" id="statusBadge">⏸ AGUARDANDO</span>
+            </div>
+
+            <!-- Chart -->
+            <div class="crash-chart-wrap">
+                <canvas id="crashCanvas"></canvas>
+            </div>
+
+            <!-- Bet -->
+            <div class="bet-section" id="betSection">
+                <div class="bet-label">Valor da aposta (mín. 10 BC)</div>
+                <input type="number" class="bet-input" id="betInput" min="10" placeholder="Ex: 50">
+                <div class="presets">
+                    <span class="preset" onclick="setBet(10)">10</span>
+                    <span class="preset" onclick="setBet(50)">50</span>
+                    <span class="preset" onclick="setBet(100)">100</span>
+                    <span class="preset" onclick="setBet(200)">200</span>
+                    <span class="preset" onclick="halfBet()">½</span>
+                </div>
+            </div>
+
+            <div class="action-btns">
+                <button class="btn-jc btn-jc-red" id="betBtn" onclick="startCrash()">🚀 APOSTAR E INICIAR</button>
+                <button class="btn-jc btn-jc-gold" id="cashBtn" onclick="cashOut()">💰 SACAR</button>
+            </div>
+            <div class="result-panel" id="resultPanel"></div>
+        </div>
+
+        <div class="math-box">
+            <div class="math-box-title">📐 CONCEITO MATEMÁTICO — FUNÇÕES E RISCO</div>
+            <ul>
+                <li><strong>Função crescente</strong>: o multiplicador cresce com o tempo (como f(t) = 0.1 × e^(kt))
+                </li>
+                <li><strong>Crash aleatório</strong>: o ponto de crash é sorteado entre 0.1× e 8×</li>
+                <li><strong>Valor esperado</strong>: quanto mais você espera, maior o prêmio — mas maior o risco de
+                    perder tudo</li>
+                <li><strong>Decisão sob risco</strong>: sacar cedo garante lucro menor mas certo; esperar aumenta o
+                    lucro potencial e a probabilidade de crash</li>
+            </ul>
+            <p style="margin-top:8px">Este jogo ilustra o dilema entre <em>certeza</em> e <em>expectativa
+                    matemática</em>, um conceito central em teoria da decisão.</p>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('crashCanvas');
+        const ctx = canvas.getContext('2d');
+        let points = [];
+        let animFrame = null;
+        let crashPoint = 1;
+        let currentMult = 0.1;
+        let running = false;
+        let cashed = false;
+        let startTime = null;
+        let activeBet = 0;
+
+        // Oscillation state
+        let noiseVal = 0;
+        let noiseTarget = 0;
+        let noiseChangeTime = 0;
+        let noiseChangeDur = 0.25;
+
+        function resizeCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+
+        function generateCrashPoint() {
+            const r = Math.random();
+            if (r < 0.4) return 0.1 + Math.random() * 0.9;
+            if (r < 0.65) return 1 + Math.random() * 1;
+            if (r < 0.82) return 2 + Math.random() * 2;
+            if (r < 0.93) return 4 + Math.random() * 2;
+            return 6 + Math.random() * 2;
+        }
+
+        function stepNoise(elapsed) {
+            if (elapsed - noiseChangeTime > noiseChangeDur) {
+                noiseChangeTime = elapsed;
+                noiseChangeDur = 0.18 + Math.random() * 0.22;
+                // Amplitude grows slightly with multiplier so wobble feels bigger at higher values
+                const amp = Math.min(0.08 + currentMult * 0.015, 0.22);
+                noiseTarget = (Math.random() - 0.5) * 2 * amp;
+            }
+            noiseVal += (noiseTarget - noiseVal) * 0.15;
+            return noiseVal;
+        }
+
+        function drawChart() {
+            resizeCanvas();
+            const W = canvas.width, H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            if (points.length < 2) return;
+
+            const offX = 36, offY = H * 0.06;
+            const chartW = W - offX, chartH = H - offY * 2;
+
+            const maxX = Math.max(...points.map(p => p.x), 0.1);
+            const maxBase = Math.max(...points.map(p => p.base), 1.5);
+            const scaleX = chartW / maxX;
+            const scaleY = chartH / maxBase;
+
+            // Grid lines with mult labels
+            ctx.lineWidth = 1;
+            for (let i = 1; i <= 4; i++) {
+                const v = (maxBase * i / 4);
+                const gy = H - offY - v * scaleY;
+                if (gy < 0 || gy > H) continue;
+                ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+                ctx.beginPath(); ctx.moveTo(offX, gy); ctx.lineTo(W, gy); ctx.stroke();
+                ctx.fillStyle = 'rgba(255,255,255,0.22)';
+                ctx.font = '8px Orbitron, monospace';
+                ctx.fillText(v.toFixed(1) + 'x', 2, gy + 3);
+            }
+
+            // Build screen coords using noisy y
+            const coords = points.map(p => ({
+                sx: offX + p.x * scaleX,
+                sy: H - offY - p.y * scaleY
+            }));
+
+            // Gradient fill
+            const grad = ctx.createLinearGradient(0, offY, 0, H);
+            grad.addColorStop(0, running ? 'rgba(0,230,118,0.2)' : 'rgba(255,59,92,0.2)');
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+            ctx.beginPath();
+            ctx.moveTo(coords[0].sx, H - offY);
+            coords.forEach(c => ctx.lineTo(c.sx, c.sy));
+            ctx.lineTo(coords[coords.length - 1].sx, H - offY);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Smooth bezier line
+            ctx.beginPath();
+            ctx.strokeStyle = running ? '#00e676' : '#ff3b5c';
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            coords.forEach((c, i) => {
+                if (i === 0) { ctx.moveTo(c.sx, c.sy); return; }
+                const prev = coords[i - 1];
+                const cpx = (prev.sx + c.sx) / 2;
+                ctx.bezierCurveTo(cpx, prev.sy, cpx, c.sy, c.sx, c.sy);
+            });
+            ctx.stroke();
+
+            // Glow + dot at tip
+            const last = coords[coords.length - 1];
+            const dotColor = running ? '#00e676' : '#ff3b5c';
+            const glowRgba = running ? 'rgba(0,230,118,0.35)' : 'rgba(255,59,92,0.35)';
+            const g = ctx.createRadialGradient(last.sx, last.sy, 0, last.sx, last.sy, 16);
+            g.addColorStop(0, glowRgba); g.addColorStop(1, 'transparent');
+            ctx.beginPath(); ctx.arc(last.sx, last.sy, 16, 0, Math.PI * 2);
+            ctx.fillStyle = g; ctx.fill();
+
+            ctx.beginPath(); ctx.arc(last.sx, last.sy, 5, 0, Math.PI * 2);
+            ctx.fillStyle = dotColor; ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+            ctx.lineWidth = 1.5; ctx.stroke();
+        }
+
+        function setStatus(type, text) {
+            const el = document.getElementById('statusBadge');
+            el.className = 'status-badge status-' + type;
+            el.textContent = text;
+        }
+
+        function setMultDisplay(val, state) {
+            const el = document.getElementById('multValue');
+            el.className = 'mult-value' + (state ? ' ' + state : '');
+            el.textContent = val.toFixed(2) + '×';
+        }
+
+        window.setBet = v => document.getElementById('betInput').value = v;
+        window.halfBet = () => { };
+
+        window.startCrash = () => {
+            document.dispatchEvent(new CustomEvent('jc-crash-start', { detail: { bet: parseInt(document.getElementById('betInput').value) } }));
+        };
+
+        window.cashOut = () => {
+            if (!running || cashed) return;
+            cashed = true;
+            document.dispatchEvent(new CustomEvent('jc-crash-cash', { detail: { mult: currentMult, bet: activeBet } }));
+            running = false;
+            cancelAnimationFrame(animFrame);
+            setStatus('cashed', `💰 SAQUE — ${currentMult.toFixed(2)}×`);
+            setMultDisplay(currentMult, 'cashed');
+            document.getElementById('cashBtn').style.display = 'none';
+            document.getElementById('betBtn').style.display = 'flex';
+            document.getElementById('betSection').style.display = 'block';
+        };
+
+        function doRun(bet) {
+            activeBet = bet;
+            points = [];
+            currentMult = 0.1;
+            cashed = false;
+            running = true;
+            crashPoint = generateCrashPoint();
+            startTime = null;
+            noiseVal = 0; noiseTarget = 0; noiseChangeTime = 0;
+
+            document.getElementById('betBtn').style.display = 'none';
+            document.getElementById('cashBtn').style.display = 'flex';
+            document.getElementById('betSection').style.display = 'none';
+            setStatus('running', '🚀 VOANDO...');
+            setMultDisplay(0.1, '');
+            document.getElementById('multLabel').textContent = 'Saque quando quiser!';
+
+            function tick(ts) {
+                if (!startTime) startTime = ts;
+                const elapsed = (ts - startTime) / 1000;
+                const baseMult = Math.max(0.1, 0.1 * Math.exp(elapsed * 0.7));
+                currentMult = baseMult;
+
+                if (baseMult >= crashPoint) {
+                    currentMult = crashPoint;
+                    running = false;
+                    setMultDisplay(crashPoint, 'crashed');
+                    setStatus('crashed', `💥 CRASH — ${crashPoint.toFixed(2)}×`);
+                    document.getElementById('multLabel').textContent = 'Crashed!';
+                    document.getElementById('cashBtn').style.display = 'none';
+                    document.getElementById('betBtn').style.display = 'flex';
+                    document.getElementById('betSection').style.display = 'block';
+                    // Final point: sharp drop to simulate crash
+                    const prev = points[points.length - 1];
+                    if (prev) points.push({ x: elapsed, base: crashPoint, y: crashPoint * 0.3 });
+                    drawChart();
+                    document.dispatchEvent(new CustomEvent('jc-crash-crashed', { detail: { bet } }));
+                    return;
+                }
+
+                // Apply oscillation: noisy y stays above 0.1 and below base
+                const noise = stepNoise(elapsed);
+                const noisyY = Math.max(0.1, baseMult * (1 + noise));
+                points.push({ x: elapsed, base: baseMult, y: noisyY });
+                setMultDisplay(baseMult, '');
+                drawChart();
+                animFrame = requestAnimationFrame(tick);
+            }
+
+            animFrame = requestAnimationFrame(tick);
+        }
+
+        document.addEventListener('jc-crash-start-validated', e => doRun(e.detail.bet));
+
+        window.addEventListener('resize', drawChart);
+        drawChart();
+    </script>
+
+    <script type="module">
+        import { guardPage, db, doc, getDoc, applyResult, formatBC, showToast } from "./js/main.js";
+
+        const { user } = await guardPage();
+        const uid = user.uid;
+
+        async function refreshSaldo() {
+            const snap = await getDoc(doc(db, "users", uid));
+            const bal = snap.data()?.brunobetBalance ?? 0;
+            document.getElementById("saldoChip").textContent = `🪙 ${formatBC(bal)}`;
+            return bal;
+        }
+
+        await refreshSaldo();
+
+        window.halfBet = async () => {
+            const bal = await refreshSaldo();
+            document.getElementById("betInput").value = Math.max(10, Math.floor(bal / 2));
+        };
+
+        function showResult(type, msg) {
+            const el = document.getElementById('resultPanel');
+            el.className = 'result-panel ' + type + ' show';
+            el.textContent = msg;
+        }
+
+        document.addEventListener('jc-crash-start', async (e) => {
+            const bet = e.detail.bet;
+            if (!bet || bet < 10) { showResult('err', '⚠️ Aposta mínima: 10 BC'); return; }
+            const bal = await refreshSaldo();
+            if (bet > bal) { showResult('err', '⚠️ Saldo insuficiente!'); return; }
+            // Deduct bet immediately
+            await applyResult(uid, -bet, "JC Crash (aposta)", { bet });
+            await refreshSaldo();
+            document.getElementById('resultPanel').className = 'result-panel';
+            document.dispatchEvent(new CustomEvent('jc-crash-start-validated', { detail: { bet } }));
+        });
+
+        document.addEventListener('jc-crash-cash', async (e) => {
+            const { mult, bet } = e.detail;
+            const gain = Math.floor(bet * mult);
+            await applyResult(uid, gain, "JC Crash (saque)", { bet, mult, gain });
+            await refreshSaldo();
+            showResult('win', `💰 Sacou em ${mult.toFixed(2)}×! Ganhou ${gain} BC (aposta: ${bet} BC)`);
+            showToast(`📉 +${gain - bet} BC lucro!`, 'gold');
+        });
+
+        document.addEventListener('jc-crash-crashed', async (e) => {
+            await refreshSaldo();
+            showResult('lose', `💥 Crash! Você perdeu ${e.detail.bet} BC`);
+        });
+    </script>
+    <script type="module" src="js/bloqueio-firebase.js"></script>
+</body>
+
+</html>

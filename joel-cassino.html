@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Joel Cassino × BrunoBet</title>
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <style>
+        /* ══════════════════════════════════
+           JOEL CASSINO PAGE — ESTILOS
+        ══════════════════════════════════ */
+
+        body {
+            min-height: 100vh;
+            background: var(--surface);
+            overflow-x: hidden;
+        }
+
+        /* ── Hero Header ───────────────── */
+        .jc-hero {
+            position: relative;
+            overflow: hidden;
+            padding: 36px 20px 28px;
+            text-align: center;
+            background: linear-gradient(180deg, #0a0800 0%, var(--surface) 100%);
+        }
+
+        /* Partículas de fundo */
+        .jc-hero::before {
+            content: '♠   ♣   ♥   ♦';
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            color: rgba(184, 134, 11, 0.18);
+            letter-spacing: 14px;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        /* Glow de fundo */
+        .jc-hero::after {
+            content: '';
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 160px;
+            background: radial-gradient(ellipse, rgba(184, 134, 11, 0.18) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .jc-back-btn {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 6px 12px;
+            color: var(--muted);
+            font-size: 13px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            z-index: 10;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .jc-back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+        }
+
+        .jc-saldo-chip {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(0, 229, 255, 0.08);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 13px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            color: var(--neon);
+            z-index: 10;
+        }
+
+        .jc-badges {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .jc-badge {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .jc-badge-gold {
+            background: rgba(184, 134, 11, 0.2);
+            border: 1px solid rgba(184, 134, 11, 0.45);
+            color: #f5c842;
+        }
+
+        .jc-badge-purple {
+            background: rgba(123, 47, 247, 0.2);
+            border: 1px solid rgba(123, 47, 247, 0.45);
+            color: #a66fff;
+        }
+
+        .jc-badge-neon {
+            background: rgba(0, 229, 255, 0.1);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            color: var(--neon);
+        }
+
+        .jc-title-main {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 42px;
+            letter-spacing: 4px;
+            color: #f5c842;
+            text-shadow:
+                0 0 20px rgba(245, 200, 66, 0.6),
+                0 0 60px rgba(245, 200, 66, 0.2);
+            line-height: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .jc-title-x {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.25);
+            letter-spacing: 6px;
+            margin: 4px 0;
+        }
+
+        .jc-title-sub {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            letter-spacing: 5px;
+            color: var(--neon);
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.45);
+            line-height: 1;
+        }
+
+        .jc-desc {
+            margin-top: 14px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.4);
+            line-height: 1.6;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .jc-divider {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #b8860b, transparent);
+            margin: 18px auto 0;
+        }
+
+        /* ── Section Title ─────────────── */
+        .jc-section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 15px;
+            letter-spacing: 3px;
+            color: rgba(255, 255, 255, 0.35);
+            text-transform: uppercase;
+            padding: 0 20px;
+            margin: 24px 0 12px;
+        }
+
+        /* ── Game Cards Grid ───────────── */
+        .jc-games-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 16px;
+        }
+
+        .jc-game-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 14px;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: transform 0.18s, box-shadow 0.2s, border-color 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .jc-game-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .jc-game-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .jc-game-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Cores temáticas por jogo */
+        .jc-card-dado {
+            --gc: #f5c842;
+            --gcs: rgba(245, 200, 66, 0.12);
+        }
+
+        .jc-card-roleta {
+            --gc: #ff2df7;
+            --gcs: rgba(255, 45, 247, 0.12);
+        }
+
+        .jc-card-conjuntos {
+            --gc: #00e5ff;
+            --gcs: rgba(0, 229, 255, 0.12);
+        }
+
+        .jc-card-crash {
+            --gc: #ff4d4d;
+            --gcs: rgba(255, 77, 77, 0.12);
+        }
+
+        .jc-card-quiz {
+            --gc: #00e676;
+            --gcs: rgba(0, 230, 118, 0.12);
+        }
+
+        .jc-game-card:hover {
+            border-color: var(--gc);
+            box-shadow: 0 8px 30px var(--gcs), 0 0 0 1px var(--gc);
+        }
+
+        .jc-game-card::before {
+            background: radial-gradient(ellipse at center, var(--gcs) 0%, transparent 70%);
+        }
+
+        .jc-game-icon {
+            font-size: 36px;
+            filter: drop-shadow(0 0 8px var(--gc));
+            transition: transform 0.2s;
+        }
+
+        .jc-game-card:hover .jc-game-icon {
+            transform: scale(1.12);
+        }
+
+        .jc-game-name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 17px;
+            letter-spacing: 2px;
+            color: var(--gc);
+            line-height: 1;
+        }
+
+        .jc-game-math {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 0.4px;
+            line-height: 1.4;
+        }
+
+        .jc-game-multi {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 0.5px;
+        }
+
+        /* Card de destaque (crash — ocupa full width) */
+        .jc-game-card-full {
+            grid-column: 1 / -1;
+            flex-direction: row;
+            text-align: left;
+            padding: 16px 20px;
+            gap: 16px;
+        }
+
+        .jc-game-card-full .jc-game-icon {
+            font-size: 44px;
+        }
+
+        .jc-game-card-full .jc-game-name {
+            font-size: 24px;
+        }
+
+        .jc-card-full-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* ── Info Cards ────────────────── */
+        .jc-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            padding: 0 16px;
+        }
+
+        .jc-info-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .jc-info-val {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            color: #f5c842;
+            letter-spacing: 1px;
+        }
+
+        .jc-info-label {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 2px;
+            letter-spacing: 0.3px;
+        }
+
+        /* ── Footer ────────────────────── */
+        .jc-footer {
+            margin: 28px 16px 40px;
+            background: var(--card);
+            border: 1px solid rgba(184, 134, 11, 0.2);
+            border-radius: 16px;
+            padding: 18px;
+            text-align: center;
+        }
+
+        .jc-footer-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 14px;
+            letter-spacing: 2px;
+            color: #f5c842;
+            margin-bottom: 6px;
+        }
+
+        .jc-footer-text {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.35);
+            line-height: 1.6;
+        }
+
+        .jc-footer-seal {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            background: rgba(184, 134, 11, 0.1);
+            border: 1px solid rgba(184, 134, 11, 0.3);
+            font-size: 11px;
+            color: #f5c842;
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── Header ── -->
+    <a href="dashboard.html" class="jc-back-btn">← Voltar</a>
+    <div class="jc-saldo-chip" id="saldoChip">🪙 —</div>
+
+    <!-- ── Hero ── -->
+    <div class="jc-hero">
+        <div class="jc-badges">
+            <span class="jc-badge jc-badge-gold">Edição Limitada</span>
+            <span class="jc-badge jc-badge-purple">Feira de Ciências</span>
+            <span class="jc-badge jc-badge-neon">Educacional</span>
+        </div>
+
+        <div class="jc-title-main">JOEL CASSINO</div>
+        <div class="jc-title-x">✕</div>
+        <div class="jc-title-sub">BRUNOBET</div>
+
+        <p class="jc-desc">
+            Uma parceria educativa comemorativa. Jogue, aprenda probabilidade,
+            estatística e teoria dos conjuntos — tudo com BrunoCoins reais.
+        </p>
+
+        <div class="jc-divider"></div>
+    </div>
+
+    <!-- ── Regras rápidas ── -->
+    <div class="jc-info-grid">
+        <div class="jc-info-box">
+            <div class="jc-info-val">10</div>
+            <div class="jc-info-label">🪙 Aposta mín.</div>
+        </div>
+        <div class="jc-info-box">
+            <div class="jc-info-val">5</div>
+            <div class="jc-info-label">🎮 Jogos</div>
+        </div>
+        <div class="jc-info-box">
+            <div class="jc-info-val">8×</div>
+            <div class="jc-info-label">📈 Mult. máx.</div>
+        </div>
+    </div>
+
+    <!-- ── Jogos ── -->
+    <div class="jc-section-title">🎮 Escolha o Jogo</div>
+    <div class="jc-games-grid">
+
+        <!-- Dado -->
+        <a href="jc-dado.html" class="jc-game-card jc-card-dado">
+            <div class="jc-game-icon">🎲</div>
+            <div class="jc-game-name">Dado</div>
+            <div class="jc-game-math">Probabilidade simples</div>
+            <div class="jc-game-multi">Acerto → 5×</div>
+        </a>
+
+        <!-- Roleta -->
+        <a href="jc-roleta.html" class="jc-game-card jc-card-roleta">
+            <div class="jc-game-icon">🎡</div>
+            <div class="jc-game-name">Roleta</div>
+            <div class="jc-game-math">Prob. ponderada</div>
+            <div class="jc-game-multi">Até 5× na cor</div>
+        </a>
+
+        <!-- Conjuntos -->
+        <a href="jc-conjuntos.html" class="jc-game-card jc-card-conjuntos">
+            <div class="jc-game-icon">🧩</div>
+            <div class="jc-game-name">Conjuntos</div>
+            <div class="jc-game-math">Teoria dos conjuntos</div>
+            <div class="jc-game-multi">União · Interseção</div>
+        </a>
+
+        <!-- Quiz -->
+        <a href="jc-quiz.html" class="jc-game-card jc-card-quiz">
+            <div class="jc-game-icon">📊</div>
+            <div class="jc-game-name">Quiz</div>
+            <div class="jc-game-math">Estatística descritiva</div>
+            <div class="jc-game-multi">Acerto = lucro</div>
+        </a>
+
+        <!-- Crash — card full width -->
+        <a href="jc-crash.html" class="jc-game-card jc-card-crash jc-game-card-full">
+            <div class="jc-game-icon">📉</div>
+            <div class="jc-card-full-info">
+                <div class="jc-game-name">Crash</div>
+                <div class="jc-game-math">Funções · Risco · Valor esperado</div>
+                <div class="jc-game-multi" style="align-self:flex-start;margin-top:4px;">
+                    0.1× → até 8× · Saque quando quiser
+                </div>
+            </div>
+        </a>
+
+    </div>
+
+    <!-- ── Footer informativo ── -->
+    <div class="jc-footer">
+        <div class="jc-footer-title">🎓 Objetivo Pedagógico</div>
+        <div class="jc-footer-text">
+            Esta edição utiliza a estrutura de jogos de cassino como ferramenta de ensino,
+            promovendo a compreensão de probabilidade, estatística e tomada de decisão sob
+            risco — com regras controladas e foco educacional.
+        </div>
+        <div class="jc-footer-seal">🏆 JOEL CASSINO EDITION · BRUNOBET 2025</div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module">
+        import { guardPage, db, doc, getDoc, formatBC } from "./js/main.js";
+
+        (async () => {
+            const { user } = await guardPage();
+            const uid = user.uid;
+
+            // Verifica se está desbloqueado
+            try {
+                const snap = await getDoc(doc(db, 'config', 'joelCassino'));
+                if (!snap.exists() || snap.data()?.unlocked !== true) {
+                    window.location.href = 'dashboard.html';
+                    return;
+                }
+            } catch (e) {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            // Carrega saldo
+            try {
+                const snap = await getDoc(doc(db, 'users', uid));
+                const d = snap.data() || {};
+                const saldo = d.brunobetBalance ?? d.balance ?? d.coins ?? 0;
+                document.getElementById('saldoChip').textContent = `🪙 ${saldo.toLocaleString('pt-BR')}`;
+            } catch (e) { /* não crítico */ }
+        })();
+    </script>
+
+    <script type="module" src="js/bloqueio-firebase.js"></script>
+
+</body>
+
+</html>
