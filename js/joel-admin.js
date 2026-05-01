@@ -12,7 +12,7 @@ import { db, doc, setDoc } from "./firebase.js";
 
 /**
  * Desbloqueia a edição Joel Cassino para todos os usuários.
- * Chame isso no dia da Feira de Ciências.
+ * Chame isso no dia da Feira de Conhecimentos.
  */
 export async function unlockJoelCassino() {
   await setDoc(doc(db, "config", "joelCassino"), { unlocked: true });

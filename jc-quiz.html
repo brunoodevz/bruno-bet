@@ -18,8 +18,68 @@
             inset: 0;
             pointer-events: none;
             background:
-                radial-gradient(ellipse 70% 50% at 10% 100%, rgba(0, 230, 118, 0.07) 0%, transparent 60%),
-                radial-gradient(ellipse 50% 40% at 90% 0%, rgba(123, 47, 247, 0.1) 0%, transparent 60%);
+                radial-gradient(ellipse 70% 50% at 10% 100%, rgba(0, 230, 118, .07) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 90% 0%, rgba(123, 47, 247, .1) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 50% 0%, rgba(245, 200, 66, .04) 0%, transparent 70%);
+        }
+
+        .feira-confetti {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .confetti-dot {
+            position: absolute;
+            border-radius: 50%;
+            animation: confettiFall linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: .6;
+            }
+
+            90% {
+                opacity: .3;
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .feira-banner {
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(90deg, rgba(123, 47, 247, .18), rgba(245, 200, 66, .14), rgba(0, 230, 118, .12), rgba(123, 47, 247, .18));
+            border-bottom: 1px solid rgba(245, 200, 66, .25);
+            padding: 7px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: rgba(245, 200, 66, .85);
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .feira-banner::before,
+        .feira-banner::after {
+            content: '🎓';
+            font-size: 14px;
         }
 
         .jc-top-bar {
@@ -30,7 +90,7 @@
             position: sticky;
             top: 0;
             z-index: 50;
-            background: rgba(9, 13, 28, .95);
+            background: rgba(9, 13, 28, .97);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border);
         }
@@ -74,6 +134,8 @@
 
         .jc-game-wrap {
             padding: 16px 16px 40px;
+            position: relative;
+            z-index: 1;
         }
 
         .jc-hero-badge {
@@ -104,6 +166,25 @@
             color: var(--green);
         }
 
+        .jc-badge-feira {
+            background: linear-gradient(90deg, rgba(123, 47, 247, .2), rgba(245, 200, 66, .15));
+            border: 1px solid rgba(245, 200, 66, .35);
+            color: #f5c842;
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes badgePulse {
+
+            0%,
+            100% {
+                box-shadow: none;
+            }
+
+            50% {
+                box-shadow: 0 0 8px rgba(245, 200, 66, .3);
+            }
+        }
+
         .jc-game-title {
             font-family: 'Bebas Neue', sans-serif;
             font-size: 38px;
@@ -122,6 +203,160 @@
             margin-bottom: 20px;
         }
 
+        .feira-deco {
+            background: linear-gradient(135deg, rgba(123, 47, 247, .08), rgba(245, 200, 66, .06));
+            border: 1px solid rgba(245, 200, 66, .2);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .feira-deco-icon {
+            font-size: 28px;
+        }
+
+        .feira-deco-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: #f5c842;
+            margin-bottom: 2px;
+        }
+
+        .feira-deco-sub {
+            font-size: 11px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        /* ── About card ── */
+        .about-card {
+            background: rgba(0, 230, 118, .04);
+            border: 1px solid rgba(0, 230, 118, .18);
+            border-radius: 16px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .about-header {
+            padding: 14px 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .about-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--green);
+        }
+
+        .about-desc {
+            padding: 8px 16px 14px;
+            font-size: 12px;
+            color: var(--text2);
+            line-height: 1.65;
+        }
+
+        .about-desc strong {
+            color: #ccc;
+        }
+
+        .about-desc .hl {
+            color: #f5c842;
+            font-weight: 700;
+        }
+
+        .formulas-section {
+            margin-top: 6px;
+            border-top: 1px solid rgba(0, 230, 118, .1);
+        }
+
+        .formula-toggle {
+            width: 100%;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            text-align: left;
+        }
+
+        .formula-toggle:hover {
+            color: var(--green);
+        }
+
+        .formula-toggle .arrow {
+            transition: transform .2s;
+        }
+
+        .formula-toggle.open .arrow {
+            transform: rotate(180deg);
+        }
+
+        .formula-body {
+            display: none;
+            padding: 0 16px 16px;
+        }
+
+        .formula-body.show {
+            display: block;
+        }
+
+        .formula-group {
+            margin-bottom: 14px;
+        }
+
+        .formula-group-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: var(--green);
+            margin-bottom: 6px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid rgba(0, 230, 118, .12);
+        }
+
+        .formula-item {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .formula-math {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            color: #f5c842;
+            background: rgba(245, 200, 66, .07);
+            border: 1px solid rgba(245, 200, 66, .2);
+            border-radius: 6px;
+            padding: 3px 8px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .formula-explain {
+            font-size: 11px;
+            color: var(--text2);
+            line-height: 1.5;
+        }
+
+        .formula-explain strong {
+            color: #ccc;
+        }
+
+        /* ── Game Panel ── */
         .game-panel {
             background: var(--card);
             border: 1px solid var(--border2);
@@ -142,7 +377,6 @@
             background: linear-gradient(90deg, var(--green), rgba(0, 230, 118, .2), transparent);
         }
 
-        /* ── Progress ── */
         .quiz-progress {
             display: flex;
             align-items: center;
@@ -172,7 +406,6 @@
             transition: width .4s;
         }
 
-        /* ── Category badge ── */
         .q-cat {
             display: inline-block;
             padding: 3px 10px;
@@ -187,7 +420,6 @@
             margin-bottom: 10px;
         }
 
-        /* ── Question ── */
         .q-text {
             font-family: 'Rajdhani', sans-serif;
             font-size: 17px;
@@ -197,7 +429,6 @@
             margin-bottom: 8px;
         }
 
-        /* ── Data display ── */
         .data-display {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -211,7 +442,6 @@
             letter-spacing: 1px;
         }
 
-        /* ── Answer options ── */
         .ans-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -231,7 +461,6 @@
             color: var(--text2);
             transition: all .2s;
             text-align: center;
-            position: relative;
         }
 
         .ans-btn:hover {
@@ -261,7 +490,6 @@
             cursor: not-allowed;
         }
 
-        /* ── Bet ── */
         .bet-section {
             background: var(--surface);
             border: 1px solid var(--border);
@@ -428,40 +656,51 @@
             background: rgba(0, 230, 118, .12);
         }
 
-        .math-box {
-            background: rgba(0, 229, 255, .05);
-            border: 1px solid rgba(0, 229, 255, .15);
-            border-radius: 16px;
-            padding: 18px;
-            margin-top: 14px;
+        .jc-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(9, 13, 28, .97);
+            backdrop-filter: blur(16px);
+            border-top: 1px solid var(--border2);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 4px 12px;
+            z-index: 100;
         }
 
-        .math-box-title {
-            font-family: 'Bebas Neue', sans-serif;
-            font-size: 13px;
-            letter-spacing: 2px;
-            color: var(--neon);
-            margin-bottom: 10px;
+        .jc-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 4px 6px;
+            border-radius: 8px;
+            transition: all .2s;
         }
 
-        .math-box p,
-        .math-box li {
-            font-size: 13px;
-            color: var(--text2);
-            line-height: 1.6;
+        .jc-nav-item:hover,
+        .jc-nav-item.active {
+            color: #a855f7;
+            background: rgba(168, 85, 247, .1);
         }
 
-        .math-box ul {
-            padding-left: 16px;
-        }
-
-        .math-box strong {
-            color: var(--text);
+        .jc-game-wrap {
+            padding-bottom: 90px !important;
         }
     </style>
 </head>
 
 <body>
+
+    <div class="feira-confetti" id="feiraConfetti"></div>
+    <div class="feira-banner">🎪 FEIRA DE CONHECIMENTO — JOEL CASSINO EDITION 🎪</div>
 
     <div class="jc-top-bar">
         <a href="joel-cassino.html" class="jc-back">← Voltar</a>
@@ -472,14 +711,125 @@
     <div class="jc-game-wrap">
 
         <div class="jc-hero-badge">
+            <span class="jc-badge jc-badge-feira">🎓 Feira de Conhecimento</span>
             <span class="jc-badge jc-badge-gold">Joel Cassino Edition</span>
-            <span class="jc-badge jc-badge-green">Estatística Descritiva</span>
+            <span class="jc-badge jc-badge-green">Matemática</span>
         </div>
         <div class="jc-game-title">📊 QUIZ</div>
         <div class="jc-game-sub">Responda · Acerte · Ganhe BrunoCoins</div>
 
-        <div class="game-panel">
+        <div class="feira-deco">
+            <div class="feira-deco-icon">🏆</div>
+            <div>
+                <div class="feira-deco-title">Feira de Conhecimento 2025</div>
+                <div class="feira-deco-sub">Questões de álgebra, probabilidade, conjuntos e equações — todos os temas da
+                    feira!</div>
+            </div>
+        </div>
 
+        <!-- About card com Sobre + Fórmulas -->
+        <div class="about-card">
+            <div class="about-header">
+                <span>📚</span>
+                <div class="about-title">SOBRE O JOGO</div>
+            </div>
+            <div class="about-desc">
+                O <strong>Quiz Matemático</strong> testa seus conhecimentos em 4 temas da <strong>Feira de
+                    Conhecimento</strong>: <span class="hl">Equações de 1º Grau</span>, <span
+                    class="hl">Probabilidade</span>, <span class="hl">Álgebra Teórica</span> e <span class="hl">União e
+                    Interseção de Conjuntos</span>. São 45 questões embaralhadas — rápidas, para fazer de
+                cabeça!<br><br>
+                Aposte antes de responder. Aposta é <strong>descontada imediatamente</strong>. Acertou? Recebe
+                <strong>2× o valor apostado</strong> (lucro = aposta). Errou? Perde. Boa sorte!
+            </div>
+            <div class="formulas-section">
+                <button class="formula-toggle" id="formulaToggle" onclick="toggleFormulas()">
+                    <span>📐 VER FÓRMULAS E EXPLICAÇÕES</span>
+                    <span class="arrow">▼</span>
+                </button>
+                <div class="formula-body" id="formulaBody">
+                    <div class="formula-group">
+                        <div class="formula-group-title">📘 EQUAÇÕES DE 1º GRAU</div>
+                        <div class="formula-item">
+                            <div class="formula-math">ax + b = 0</div>
+                            <div class="formula-explain">Forma geral. <strong>a ≠ 0</strong>. Solução: isole x passando
+                                termos para o outro lado.</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">x = −b/a</div>
+                            <div class="formula-explain">Solução direta. Passe o número para o outro lado mudando sinal,
+                                divida pelo coeficiente.</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">2x+4=10</div>
+                            <div class="formula-explain">2x = 10−4 = 6 → x = 3. Resolva passo a passo: primeiro
+                                soma/subtração, depois divisão.</div>
+                        </div>
+                    </div>
+                    <div class="formula-group">
+                        <div class="formula-group-title">🎲 PROBABILIDADE</div>
+                        <div class="formula-item">
+                            <div class="formula-math">P(A)=n(A)/n(Ω)</div>
+                            <div class="formula-explain"><strong>n(A)</strong> = casos favoráveis. <strong>n(Ω)</strong>
+                                = total de casos possíveis. Resultado entre 0 e 1.</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">P(Aᶜ)=1−P(A)</div>
+                            <div class="formula-explain">Probabilidade complementar: chance de A NÃO ocorrer. Ex: P(não
+                                sair 6) = 1 − 1/6 = 5/6.</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">0 ≤ P ≤ 1</div>
+                            <div class="formula-explain">Impossível = 0. Certo = 1. Pode ser fração, decimal ou
+                                porcentagem.</div>
+                        </div>
+                    </div>
+                    <div class="formula-group">
+                        <div class="formula-group-title">🔢 ÁLGEBRA TEÓRICA</div>
+                        <div class="formula-item">
+                            <div class="formula-math">Incógnita</div>
+                            <div class="formula-explain">Variável desconhecida (x, y, z...) cujo valor queremos
+                                descobrir.</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">Coef. / Const.</div>
+                            <div class="formula-explain">Em <strong>ax+b</strong>: "a" = coeficiente (multiplica x), "b"
+                                = termo independente (sem variável).</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">1 Raiz Real</div>
+                            <div class="formula-explain">Toda equação de 1º grau (a≠0) tem exatamente <strong>1
+                                    raiz</strong>. Raiz = valor que torna a equação verdadeira.</div>
+                        </div>
+                    </div>
+                    <div class="formula-group">
+                        <div class="formula-group-title">🧩 CONJUNTOS — UNIÃO E INTERSEÇÃO</div>
+                        <div class="formula-item">
+                            <div class="formula-math">A ∪ B</div>
+                            <div class="formula-explain"><strong>União</strong>: todos os elementos de A, de B, ou de
+                                ambos, sem repetir.</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">A ∩ B</div>
+                            <div class="formula-explain"><strong>Interseção</strong>: só os elementos que estão em A
+                                <em>e</em> em B ao mesmo tempo.</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">n(A∪B)</div>
+                            <div class="formula-explain">n(A) + n(B) − n(A∩B). Subtrai a interseção para não contar dois
+                                vezes.</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">∅ = disjuntos</div>
+                            <div class="formula-explain">Se A∩B = ∅, conjuntos disjuntos: nenhum elemento em comum.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-panel">
             <div class="quiz-progress">
                 <span class="progress-label" id="qNum">Q 1</span>
                 <div class="progress-bar-wrap">
@@ -487,13 +837,10 @@
                 </div>
                 <span class="progress-label" id="qScore">0 ✓</span>
             </div>
-
-            <div class="q-cat" id="qCat">Estatística</div>
+            <div class="q-cat" id="qCat">Carregando...</div>
             <div class="q-text" id="qText">Carregando pergunta...</div>
             <div class="data-display" id="qData" style="display:none"></div>
-
             <div class="ans-grid" id="ansGrid"></div>
-
             <div class="bet-section">
                 <div class="bet-label">Valor da aposta (mín. 10 BC)</div>
                 <input type="number" class="bet-input" id="betInput" min="10" placeholder="Ex: 50">
@@ -505,144 +852,110 @@
                     <span class="preset" onclick="halfBet()">½</span>
                 </div>
             </div>
-
             <button class="btn-jc btn-jc-green" id="confirmBtn" onclick="confirmAnswer()">📊 CONFIRMAR RESPOSTA</button>
             <div class="result-panel" id="resultPanel"></div>
             <button class="new-q-btn" id="nextBtn" onclick="nextQuestion()" style="display:none">➡️ PRÓXIMA
                 PERGUNTA</button>
         </div>
 
-        <div class="math-box">
-            <div class="math-box-title">📐 CONCEITO MATEMÁTICO — ESTATÍSTICA DESCRITIVA</div>
-            <ul>
-                <li><strong>Média (x̄)</strong>: soma de todos os valores ÷ quantidade de valores</li>
-                <li><strong>Mediana</strong>: valor central quando os dados estão ordenados</li>
-                <li><strong>Moda</strong>: valor que aparece com maior frequência</li>
-                <li><strong>Amplitude</strong>: diferença entre o maior e o menor valor</li>
-            </ul>
-            <p style="margin-top:8px">Esses são os principais pilares da <em>estatística descritiva</em> — usados para
-                resumir e interpretar conjuntos de dados numéricos.</p>
-        </div>
-
     </div>
 
     <script>
+        // Confetti
+        const colors = ['#f5c842', '#a855f7', '#00e676', '#00e5ff', '#ff2df7', '#ff4d4d'];
+        const confEl = document.getElementById('feiraConfetti');
+        for (let i = 0; i < 18; i++) {
+            const d = document.createElement('div'); d.className = 'confetti-dot';
+            const sz = 4 + Math.random() * 6;
+            d.style.cssText = `left:${Math.random() * 100}%;width:${sz}px;height:${sz}px;background:${colors[Math.floor(Math.random() * 6)]};animation-duration:${8 + Math.random() * 12}s;animation-delay:${-Math.random() * 15}s;`;
+            confEl.appendChild(d);
+        }
+
+        window.toggleFormulas = () => {
+            document.getElementById('formulaToggle').classList.toggle('open');
+            document.getElementById('formulaBody').classList.toggle('show');
+        };
+
         const questions = [
-            {
-                cat: 'Média',
-                text: 'Qual é a média dos valores abaixo?',
-                data: '4, 8, 6, 10, 2',
-                options: ['5', '6', '7', '8'],
-                answer: '6',
-                explain: 'Soma = 30 · n = 5 · Média = 30/5 = 6'
-            },
-            {
-                cat: 'Mediana',
-                text: 'Qual é a mediana dos valores abaixo (já ordenados)?',
-                data: '1, 3, 5, 7, 9',
-                options: ['3', '5', '7', '9'],
-                answer: '5',
-                explain: 'Com 5 elementos, o central é o 3º → 5'
-            },
-            {
-                cat: 'Moda',
-                text: 'Qual é a moda do conjunto abaixo?',
-                data: '2, 4, 4, 6, 8, 4, 6',
-                options: ['2', '4', '6', '8'],
-                answer: '4',
-                explain: 'O número 4 aparece 3 vezes — maior frequência'
-            },
-            {
-                cat: 'Amplitude',
-                text: 'Qual é a amplitude do conjunto abaixo?',
-                data: '3, 7, 12, 5, 19, 1',
-                options: ['18', '19', '16', '20'],
-                answer: '18',
-                explain: 'Amplitude = máximo − mínimo = 19 − 1 = 18'
-            },
-            {
-                cat: 'Média',
-                text: 'A média de 5 provas foi 7. Qual é a soma total das notas?',
-                data: 'Média = 7 · n = 5',
-                options: ['30', '35', '40', '45'],
-                answer: '35',
-                explain: 'Média = Soma/n → Soma = 7 × 5 = 35'
-            },
-            {
-                cat: 'Mediana',
-                text: 'Qual é a mediana do conjunto com 6 elementos (já ordenado)?',
-                data: '2, 4, 6, 8, 10, 12',
-                options: ['6', '7', '8', '9'],
-                answer: '7',
-                explain: 'Com n par, mediana = (6+8)/2 = 7'
-            },
-            {
-                cat: 'Probabilidade',
-                text: 'Qual a probabilidade de tirar cara ao lançar uma moeda?',
-                data: 'Moeda honesta · 2 faces',
-                options: ['1/4', '1/3', '1/2', '2/3'],
-                answer: '1/2',
-                explain: 'P = casos favoráveis / total = 1/2 = 50%'
-            },
-            {
-                cat: 'Probabilidade',
-                text: 'Em um dado, qual a probabilidade de sair número par?',
-                data: 'Dado: {1, 2, 3, 4, 5, 6}',
-                options: ['1/6', '1/3', '1/2', '2/3'],
-                answer: '1/2',
-                explain: 'Pares: {2, 4, 6} → P = 3/6 = 1/2'
-            },
-            {
-                cat: 'Média',
-                text: 'Qual é a média aritmética de 10, 20 e 30?',
-                data: '10, 20, 30',
-                options: ['15', '18', '20', '25'],
-                answer: '20',
-                explain: 'Média = (10+20+30)/3 = 60/3 = 20'
-            },
-            {
-                cat: 'Moda',
-                text: 'O conjunto abaixo tem moda?',
-                data: '1, 2, 3, 4, 5',
-                options: ['1', '3', '5', 'Amodal'],
-                answer: 'Amodal',
-                explain: 'Todos os elementos aparecem 1 vez → sem moda (amodal)'
-            }
+            // ── Equações de 1º Grau (12) ──
+            { cat: 'Equação 1º Grau', text: 'Resolva: 2x + 4 = 10', data: '2x + 4 = 10', options: ['x = 2', 'x = 3', 'x = 4', 'x = 7'], answer: 'x = 3', explain: '2x=6 → x=3' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: 5x − 10 = 0', data: '5x − 10 = 0', options: ['x = 0', 'x = 1', 'x = 2', 'x = 5'], answer: 'x = 2', explain: '5x=10 → x=2' },
+            { cat: 'Equação 1º Grau', text: 'Qual o valor de x: 3x = 21?', data: '3x = 21', options: ['x = 6', 'x = 7', 'x = 8', 'x = 9'], answer: 'x = 7', explain: 'x=21÷3=7' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: x + 15 = 30', data: 'x + 15 = 30', options: ['x = 10', 'x = 12', 'x = 15', 'x = 45'], answer: 'x = 15', explain: 'x=30−15=15' },
+            { cat: 'Equação 1º Grau', text: 'Se 4x − 8 = 16, então x vale:', data: '4x − 8 = 16', options: ['x = 4', 'x = 5', 'x = 6', 'x = 7'], answer: 'x = 6', explain: '4x=24 → x=6' },
+            { cat: 'Equação 1º Grau', text: 'Qual é x em: x/2 = 9?', data: 'x/2 = 9', options: ['x = 4,5', 'x = 11', 'x = 18', 'x = 27'], answer: 'x = 18', explain: 'x=9×2=18' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: 6x + 6 = 30', data: '6x + 6 = 30', options: ['x = 3', 'x = 4', 'x = 5', 'x = 6'], answer: 'x = 4', explain: '6x=24 → x=4' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: 2x − 3 = 7', data: '2x − 3 = 7', options: ['x = 2', 'x = 4', 'x = 5', 'x = 7'], answer: 'x = 5', explain: '2x=10 → x=5' },
+            { cat: 'Equação 1º Grau', text: 'Qual o valor de x: x + 7 = 20?', data: 'x + 7 = 20', options: ['x = 10', 'x = 13', 'x = 14', 'x = 27'], answer: 'x = 13', explain: 'x=20−7=13' },
+            { cat: 'Equação 1º Grau', text: 'Se 3x + 3 = 18, x é:', data: '3x + 3 = 18', options: ['x = 4', 'x = 5', 'x = 6', 'x = 7'], answer: 'x = 5', explain: '3x=15 → x=5' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: 10x = 100', data: '10x = 100', options: ['x = 1', 'x = 5', 'x = 10', 'x = 100'], answer: 'x = 10', explain: 'x=100÷10=10' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: x − 9 = 6', data: 'x − 9 = 6', options: ['x = 3', 'x = 13', 'x = 15', 'x = 54'], answer: 'x = 15', explain: 'x=6+9=15' },
+
+            // ── Probabilidade (12) ──
+            { cat: 'Probabilidade', text: 'Qual a probabilidade de tirar cara em uma moeda honesta?', data: 'Moeda: {cara, coroa}', options: ['1/4', '1/3', '1/2', '2/3'], answer: '1/2', explain: 'P=1÷2=1/2=50%' },
+            { cat: 'Probabilidade', text: 'Em um dado de 6 faces, P de sair número par?', data: 'Pares: {2,4,6}', options: ['1/6', '1/3', '1/2', '2/3'], answer: '1/2', explain: 'P=3÷6=1/2' },
+            { cat: 'Probabilidade', text: 'P de sair número maior que 4 em um dado?', data: 'Favoráveis: {5, 6}', options: ['1/6', '1/3', '1/2', '2/3'], answer: '1/3', explain: 'P=2÷6=1/3≈33%' },
+            { cat: 'Probabilidade', text: 'Quantos resultados possíveis ao lançar 2 dados?', data: '6 faces × 6 faces', options: ['12', '24', '36', '48'], answer: '36', explain: '6×6=36 pares ordenados' },
+            { cat: 'Probabilidade', text: 'Num baralho de 52 cartas, P de pegar um Ás?', data: '52 cartas · 4 Ases', options: ['1/13', '1/4', '1/52', '4/52'], answer: '1/13', explain: 'P=4÷52=1/13' },
+            { cat: 'Probabilidade', text: 'P de sair número ímpar em um dado honesto?', data: 'Ímpares: {1, 3, 5}', options: ['1/6', '1/3', '1/2', '2/3'], answer: '1/2', explain: 'P=3÷6=1/2' },
+            { cat: 'Probabilidade', text: 'Qual a probabilidade de um evento impossível?', data: null, options: ['0', '1/2', '1', 'Infinito'], answer: '0', explain: 'Evento impossível → P=0' },
+            { cat: 'Probabilidade', text: 'Qual a probabilidade de um evento certo?', data: null, options: ['0', '0,5', '1', '2'], answer: '1', explain: 'Evento certo → P=1 (100%)' },
+            { cat: 'Probabilidade', text: 'Numa urna com 3 vermelhas e 2 azuis, P de pegar azul?', data: '3 vermelhas + 2 azuis = 5 total', options: ['1/5', '2/5', '3/5', '2/3'], answer: '2/5', explain: 'P=2÷5=40%' },
+            { cat: 'Probabilidade', text: 'P de sair 6 em um dado honesto?', data: 'Dado: {1,2,3,4,5,6}', options: ['1/6', '1/3', '1/2', '1'], answer: '1/6', explain: '1 caso favorável em 6 possíveis' },
+            { cat: 'Probabilidade', text: 'P complementar de P(A) = 1/4 é:', data: "P(Aᶜ) = 1 − P(A)", options: ['1/4', '1/2', '3/4', '1'], answer: '3/4', explain: 'P(Aᶜ)=1−1/4=3/4' },
+            { cat: 'Probabilidade', text: 'Ao lançar um dado, P de sair múltiplo de 3?', data: 'Múltiplos de 3: {3, 6}', options: ['1/6', '1/3', '1/2', '2/3'], answer: '1/3', explain: 'P=2÷6=1/3' },
+
+            // ── Álgebra Teórica (11) ──
+            { cat: 'Álgebra', text: 'Como se chama o "b" em ax + b = 0?', data: 'Equação: ax + b = 0', options: ['Coeficiente', 'Variável', 'Termo independente', 'Raiz'], answer: 'Termo independente', explain: '"b" não multiplica nenhuma variável' },
+            { cat: 'Álgebra', text: 'A solução de uma equação é chamada de:', data: null, options: ['Coeficiente', 'Raiz', 'Incógnita', 'Base'], answer: 'Raiz', explain: 'Valor que torna a equação verdadeira = raiz' },
+            { cat: 'Álgebra', text: 'Uma equação de 1º grau tem no máximo quantas raízes?', data: 'ax + b = 0, a ≠ 0', options: ['0', '1', '2', 'Infinitas'], answer: '1', explain: 'Sempre exatamente 1 raiz real: x=−b/a' },
+            { cat: 'Álgebra', text: 'Em 5x + 3 = 18, o "5" é chamado de:', data: '5x + 3 = 18', options: ['Raiz', 'Coeficiente de x', 'Termo independente', 'Constante'], answer: 'Coeficiente de x', explain: '"5" multiplica a variável x → coeficiente de x' },
+            { cat: 'Álgebra', text: 'O que é uma incógnita em uma equação?', data: null, options: ['Um número conhecido', 'A resposta final', 'Uma variável desconhecida', 'Um expoente'], answer: 'Uma variável desconhecida', explain: 'Incógnita = variável cujo valor queremos descobrir' },
+            { cat: 'Álgebra', text: 'Qual dessas é uma equação de 1º grau?', data: null, options: ['x² + 1 = 0', '3x + 2 = 0', 'x³ = 8', '√x = 4'], answer: '3x + 2 = 0', explain: 'Grau 1 = maior expoente da variável é 1' },
+            { cat: 'Álgebra', text: 'O princípio ao passar um número de lado é:', data: null, options: ['Distributividade', 'Adição/subtração de membros', 'Fatoração', 'Potenciação'], answer: 'Adição/subtração de membros', explain: 'Soma/subtrai o mesmo valor em ambos os lados' },
+            { cat: 'Álgebra', text: '"Isolar a incógnita" significa:', data: null, options: ['Encontrar o coeficiente', 'Deixar x sozinho de um lado', 'Somar todos os termos', 'Fatorar'], answer: 'Deixar x sozinho de um lado', explain: 'Isolamos x até x = valor numérico' },
+            { cat: 'Álgebra', text: 'Se ax + b = 0 e a = 0, b ≠ 0, então:', data: 'a = 0, b ≠ 0', options: ['x = 0', 'x = b', 'Não tem solução', 'Infinitas soluções'], answer: 'Não tem solução', explain: '0·x=−b → 0=−b → contradição → sem solução' },
+            { cat: 'Álgebra', text: 'Qual operação inversa da multiplicação?', data: null, options: ['Adição', 'Subtração', 'Divisão', 'Potência'], answer: 'Divisão', explain: 'Para eliminar 3x, dividimos por 3 (operação inversa)' },
+            { cat: 'Álgebra', text: 'Em 7x = 35, qual o valor de x?', data: '7x = 35', options: ['x = 4', 'x = 5', 'x = 6', 'x = 7'], answer: 'x = 5', explain: 'x = 35÷7 = 5' },
+
+            // ── Conjuntos (12) ──
+            { cat: 'Conjuntos', text: 'Se A = {1,2,3} e B = {3,4,5}, qual é A ∩ B?', data: 'A = {1,2,3}  ·  B = {3,4,5}', options: ['{1,2,3,4,5}', '{3}', '{1,2}', '∅'], answer: '{3}', explain: 'A∩B = elementos em A E em B = {3}' },
+            { cat: 'Conjuntos', text: 'Se A = {2,4,6} e B = {1,2,3}, qual é A ∪ B?', data: 'A = {2,4,6}  ·  B = {1,2,3}', options: ['{2}', '{1,2,3,4,6}', '{1,2,3,4,5,6}', '{4,6}'], answer: '{1,2,3,4,6}', explain: 'A∪B = todos sem repetição = {1,2,3,4,6}' },
+            { cat: 'Conjuntos', text: 'Quantos elementos tem A∩B se A={1,2} e B={3,4}?', data: 'A = {1,2}  ·  B = {3,4}', options: ['0', '1', '2', '4'], answer: '0', explain: 'A e B não têm nada em comum → A∩B = ∅' },
+            { cat: 'Conjuntos', text: 'O símbolo ∪ representa:', data: null, options: ['Interseção', 'União', 'Pertencimento', 'Complementar'], answer: 'União', explain: '∪ = União (todos os elementos de A e B juntos)' },
+            { cat: 'Conjuntos', text: 'O símbolo ∩ representa:', data: null, options: ['União', 'Pertencimento', 'Interseção', 'Conjunto vazio'], answer: 'Interseção', explain: '∩ = Interseção (elementos comuns a A e B)' },
+            { cat: 'Conjuntos', text: 'Se A = B = {1,2,3,4,5}, qual é A ∩ B?', data: 'A = B = {1,2,3,4,5}', options: ['∅', '{1,2,3}', '{1,2,3,4,5}', 'Não existe'], answer: '{1,2,3,4,5}', explain: 'Conjuntos iguais → interseção é o próprio conjunto' },
+            { cat: 'Conjuntos', text: 'A ∩ ∅ é sempre:', data: '∅ = conjunto vazio', options: ['A', '∅', '1', 'Infinito'], answer: '∅', explain: 'Nenhum elemento pertence ao vazio → A∩∅=∅' },
+            { cat: 'Conjuntos', text: 'Se n(A)=5, n(B)=4 e n(A∩B)=2, então n(A∪B)=?', data: 'n(A∪B) = n(A)+n(B)−n(A∩B)', options: ['7', '9', '11', '6'], answer: '7', explain: '5+4−2=7' },
+            { cat: 'Conjuntos', text: 'A={vogais}={a,e,i,o,u} e B={a,e}. Qual A∩B?', data: 'A={a,e,i,o,u}  ·  B={a,e}', options: ['{a,e,i,o,u}', '{a,e}', '{i,o,u}', '∅'], answer: '{a,e}', explain: '{a,e}⊂A → A∩B={a,e}' },
+            { cat: 'Conjuntos', text: 'Dois conjuntos disjuntos têm interseção igual a:', data: null, options: ['O conjunto universo', 'Igual a A', 'Igual a B', '∅ (vazio)'], answer: '∅ (vazio)', explain: 'Disjuntos = sem elementos em comum → A∩B=∅' },
+            { cat: 'Conjuntos', text: 'Se A={1,3,5,7} e B={1,3}, então A ∪ B é:', data: 'A={1,3,5,7}  ·  B={1,3}', options: ['{1,3}', '{5,7}', '{1,3,5,7}', '{1,3,5,7,1,3}'], answer: '{1,3,5,7}', explain: 'B⊂A, logo A∪B=A={1,3,5,7}' },
+            { cat: 'Conjuntos', text: 'Em "x ∈ A", o símbolo ∈ significa:', data: null, options: ['Diferente de', 'Pertence a', 'Contém', 'Vazio'], answer: 'Pertence a', explain: '∈ = "pertence a". x∈A → x é elemento de A' },
         ];
 
-        let qIndex = 0;
-        let correctCount = 0;
-        let selectedAns = null;
-        let answered = false;
+        let qIndex = 0, correctCount = 0, selectedAns = null, answered = false;
         const shuffled = [...questions].sort(() => Math.random() - .5);
         window.shuffled = shuffled;
 
         function loadQuestion() {
             const q = shuffled[qIndex % shuffled.length];
-            selectedAns = null;
-            answered = false;
-
+            selectedAns = null; answered = false;
             document.getElementById('qNum').textContent = `Q ${qIndex + 1}`;
-            document.getElementById('progressBar').style.width = `${(qIndex / 10) * 100}%`;
+            document.getElementById('progressBar').style.width = `${(qIndex / shuffled.length) * 100}%`;
             document.getElementById('qScore').textContent = `${correctCount} ✓`;
             document.getElementById('qCat').textContent = q.cat;
             document.getElementById('qText').textContent = q.text;
-
             const dataEl = document.getElementById('qData');
             if (q.data) { dataEl.textContent = q.data; dataEl.style.display = 'block'; }
             else { dataEl.style.display = 'none'; }
-
             const grid = document.getElementById('ansGrid');
             grid.innerHTML = '';
-            const opts = [...q.options].sort(() => Math.random() - .5);
-            opts.forEach(opt => {
+            [...q.options].sort(() => Math.random() - .5).forEach(opt => {
                 const btn = document.createElement('button');
-                btn.className = 'ans-btn';
-                btn.textContent = opt;
+                btn.className = 'ans-btn'; btn.textContent = opt;
                 btn.onclick = () => selectAns(opt, btn);
                 grid.appendChild(btn);
             });
-
             document.getElementById('resultPanel').className = 'result-panel';
             document.getElementById('nextBtn').style.display = 'none';
             document.getElementById('confirmBtn').style.display = 'flex';
@@ -666,10 +979,7 @@
             document.dispatchEvent(new CustomEvent('jc-quiz-answer', { detail: { bet, answer: selectedAns, qIdx: qIndex % shuffled.length } }));
         };
 
-        window.nextQuestion = () => {
-            qIndex++;
-            loadQuestion();
-        };
+        window.nextQuestion = () => { qIndex++; loadQuestion(); };
 
         function showResult(type, msg) {
             const el = document.getElementById('resultPanel');
@@ -691,61 +1001,57 @@
 
     <script type="module">
         import { guardPage, db, doc, getDoc, applyResult, formatBC, showToast } from "./js/main.js";
-
         const { user } = await guardPage();
         const uid = user.uid;
-
         async function refreshSaldo() {
             const snap = await getDoc(doc(db, "users", uid));
             const bal = snap.data()?.brunobetBalance ?? 0;
             document.getElementById("saldoChip").textContent = `🪙 ${formatBC(bal)}`;
             return bal;
         }
-
         await refreshSaldo();
-
         window.halfBet = async () => {
             const bal = await refreshSaldo();
             document.getElementById("betInput").value = Math.max(10, Math.floor(bal / 2));
         };
-
         function showResult(type, msg) {
             const el = document.getElementById('resultPanel');
             el.className = 'result-panel ' + type + ' show';
             el.textContent = msg;
         }
-
         document.addEventListener('jc-quiz-answer', async (e) => {
             const { bet, answer, qIdx } = e.detail;
-
             const bal = await refreshSaldo();
             if (bet > bal) { document.getElementById('resultPanel').className = 'result-panel err show'; document.getElementById('resultPanel').textContent = '⚠️ Saldo insuficiente!'; return; }
-
             document.getElementById('confirmBtn').disabled = true;
-
             const correct = window.shuffled[qIdx].answer;
             const explain = window.shuffled[qIdx].explain;
             const win = answer === correct;
-
             window.revealAnswers(correct);
-
-            const netChange = win ? bet : -bet;
-            await applyResult(uid, netChange, "JC Quiz", { bet, answer, correct, win });
+            await applyResult(uid, -bet, "JC Quiz (aposta)", { bet });
+            if (win) { await applyResult(uid, bet * 2, "JC Quiz (ganhou)", { bet, answer, correct }); }
             await refreshSaldo();
-
+            document.getElementById('betInput').value = '';
             if (win) {
-                showResult('win', `✅ Correto! ${explain} · +${bet} BC`);
-                showToast(`📊 +${bet} BC!`, 'gold');
+                showResult('win', `✅ Correto! ${explain} · +${formatBC(bet)} BC de lucro`);
+                showToast(`📊 +${formatBC(bet)} BC!`, 'gold');
                 window.correctCount++;
                 document.getElementById('qScore').textContent = `${window.correctCount} ✓`;
             } else {
-                showResult('lose', `❌ Errado! ${explain} · −${bet} BC`);
+                showResult('lose', `❌ Errado! Resposta: ${correct} · ${explain} · −${formatBC(bet)} BC`);
             }
-
             document.getElementById('nextBtn').style.display = 'flex';
             document.getElementById('confirmBtn').style.display = 'none';
         });
     </script>
+    <nav class="jc-bottom-nav">
+        <a href="joel-cassino.html" class="jc-nav-item">🎰 Hub</a>
+        <a href="jc-dado.html" class="jc-nav-item">🎲 Dado</a>
+        <a href="jc-roleta.html" class="jc-nav-item">🎡 Roleta</a>
+        <a href="jc-conjuntos.html" class="jc-nav-item">🧩 Conjuntos</a>
+        <a href="jc-quiz.html" class="jc-nav-item active">📚 Quiz</a>
+        <a href="jc-crash.html" class="jc-nav-item">📉 Crash</a>
+    </nav>
     <script type="module" src="js/bloqueio-firebase.js"></script>
 </body>
 

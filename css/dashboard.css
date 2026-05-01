@@ -1169,3 +1169,98 @@
   opacity: 0.9;
   transform: translateY(-1px);
 }
+
+/* ═══════════════════════════════════════
+   MISSÕES DO DIA — Responsive Fix
+═══════════════════════════════════════ */
+.mission-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+  flex-wrap: nowrap;
+}
+.mission-item:last-child { border-bottom: none; }
+
+.mission-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.mission-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.mission-progress-text {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 2px 0 5px;
+}
+
+.mission-bar-wrap {
+  width: 100%;
+  height: 5px;
+  background: rgba(255,255,255,.08);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.mission-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--neon2));
+  border-radius: 99px;
+  transition: width 0.4s ease;
+  min-width: 4px;
+}
+
+.mission-reward {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+  font-family: 'Orbitron', sans-serif;
+  white-space: nowrap;
+}
+
+.mission-claim-btn {
+  padding: 5px 10px;
+  background: var(--gold);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: 'Orbitron', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+  transition: opacity 0.2s;
+}
+.mission-claim-btn:hover { opacity: 0.85; }
+
+.mission-claimed {
+  font-size: 18px;
+}
+
+/* Quick actions - 3 colunas em tela pequena, 6 em maior */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 0 16px;
+  margin: 0 0 8px;
+}
+
+@media (min-width: 480px) {
+  .quick-actions {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}

@@ -76,34 +76,6 @@
             </a>
         </div>
 
-        <!-- Streak de Login -->
-        <div class="section-title">🔥 Streak de Login</div>
-        <div class="card streak-card-v2">
-            <div class="streak-header">
-                <div class="streak-title-row">
-                    <span class="streak-fire">🔥</span>
-                    <span class="streak-label">Streak de presença</span>
-                    <span class="streak-badge">Dia <span id="streakCount">1</span> de 7</span>
-                </div>
-                <p class="streak-hint">Confirme presença todo dia para não quebrar a sequência.</p>
-            </div>
-            <!-- Gráfico de barras 7 dias -->
-            <div class="streak-chart-wrapper">
-                <div class="streak-chart" id="streakBars"></div>
-                <div class="streak-days-row" id="streakDays"></div>
-            </div>
-            <!-- Rodapé: próxima recompensa + botão -->
-            <div class="streak-footer">
-                <div class="streak-next-reward">
-                    <span class="streak-next-label">Próxima recompensa</span>
-                    <span class="streak-next-val" id="streakNextReward">+ 2 💎</span>
-                </div>
-                <button class="streak-confirm-btn" id="confirmPresenceBtn" onclick="confirmPresenceClick()">
-                    📍 Confirmar Presença
-                </button>
-            </div>
-        </div>
-
         <!-- Quick Actions -->
         <div class="quick-actions">
             <a href="games.html" class="quick-btn quick-games">
@@ -130,12 +102,12 @@
             <div class="joel-lock-overlay" id="joelLockOverlay">
                 <div class="joel-lock-icon">🔒</div>
                 <div class="joel-lock-text">Edição Comemorativa Bloqueada</div>
-                <div class="joel-lock-sub">Disponível em breve na Feira de Ciências</div>
+                <div class="joel-lock-sub">Disponível em breve na Feira de Conhecimentos</div>
             </div>
             <div class="joel-card-inner">
                 <div class="joel-badge-row">
                     <span class="joel-badge">EDIÇÃO LIMITADA</span>
-                    <span class="joel-badge joel-badge-event">FEIRA DE CIÊNCIAS</span>
+                    <span class="joel-badge joel-badge-event">FEIRA DE CONHECIMENTOS</span>
                 </div>
                 <div class="joel-card-title">🎰 JOEL CASSINO</div>
                 <div class="joel-card-x">✕</div>
@@ -143,6 +115,34 @@
                 <div class="joel-card-desc">5 jogos matemáticos exclusivos · Probabilidade · Estatística · Conjuntos</div>
                 <button class="joel-enter-btn" id="joelEnterBtn" onclick="window.location.href='joel-cassino.html'">
                     🎟️ ENTRAR NA EDIÇÃO JOEL CASSINO
+                </button>
+            </div>
+        </div>
+
+        <!-- Streak de Login -->
+        <div class="section-title">🔥 Streak de Login</div>
+        <div class="card streak-card-v2">
+            <div class="streak-header">
+                <div class="streak-title-row">
+                    <span class="streak-fire">🔥</span>
+                    <span class="streak-label">Streak de presença</span>
+                    <span class="streak-badge">Dia <span id="streakCount">1</span> de 7</span>
+                </div>
+                <p class="streak-hint">Confirme presença todo dia para não quebrar a sequência.</p>
+            </div>
+            <!-- Gráfico de barras 7 dias -->
+            <div class="streak-chart-wrapper">
+                <div class="streak-chart" id="streakBars"></div>
+                <div class="streak-days-row" id="streakDays"></div>
+            </div>
+            <!-- Rodapé: próxima recompensa + botão -->
+            <div class="streak-footer">
+                <div class="streak-next-reward">
+                    <span class="streak-next-label">Próxima recompensa</span>
+                    <span class="streak-next-val" id="streakNextReward">+ 2 💎</span>
+                </div>
+                <button class="streak-confirm-btn" id="confirmPresenceBtn" onclick="confirmPresenceClick()">
+                    📍 Confirmar Presença
                 </button>
             </div>
         </div>
@@ -207,11 +207,11 @@
 
     </div>
 
-    <nav class="bottom-nav">
+        <nav class="bottom-nav">
         <a href="dashboard.html" class="nav-item active"><span class="nav-icon">🏠</span>Home</a>
         <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
         <a href="games.html" class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>
-        <a href="pets.html" class="nav-item"><span class="nav-icon">🐾</span>Pets</a>
+        <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
         <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
     </nav>
 

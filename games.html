@@ -23,7 +23,10 @@
 
     <div class="page-header">
         <div class="page-title">🎮 Jogos</div>
-        <div class="balance-chip" id="headerBal">🪙 —</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+            <div class="balance-chip ticket-chip" id="headerTickets">🎟️ —</div>
+            <div class="balance-chip" id="headerBal">🪙 —</div>
+        </div>
     </div>
 
     <!-- ===== BANCA GLOBAL DOS GAMES ===== -->
@@ -45,6 +48,10 @@
             style="display:none;width:100%;margin-top:8px">💸 Retirar Banca</button>
         <div style="font-size:11px;color:var(--text-muted);margin-top:8px;opacity:.7">
             💡 Uma banca única serve para todos os jogos abaixo.
+        </div>
+        <div style="margin-top:10px;padding:10px 12px;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.15);border-radius:12px;display:flex;align-items:center;justify-content:space-between;">
+            <div style="font-size:12px;color:var(--muted);font-family:'Rajdhani',sans-serif;font-weight:700;">🎟️ BRUNOTICKETS — 1 por rodada</div>
+            <div id="ticketDisplayGame" style="font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:#00e5ff;">🎟️ — BT</div>
         </div>
     </div>
 
@@ -223,11 +230,11 @@
         </div>
     </div>
 
-    <nav class="bottom-nav">
+        <nav class="bottom-nav">
         <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
         <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
         <a href="games.html" class="nav-item active"><span class="nav-icon">🎮</span>Jogos</a>
-        <a href="pets.html" class="nav-item"><span class="nav-icon">🐾</span>Pets</a>
+        <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
         <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
     </nav>
 

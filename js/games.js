@@ -25,9 +25,16 @@ let globalBank = null;
 async function refreshBal() {
   try {
     const snap = await getDoc(doc(db, "users", uid));
-    currentBalance = snap.data()?.brunobetBalance ?? 0;
+    const data = snap.data() || {};
+    currentBalance = data?.brunobetBalance ?? 0;
     const headerBal = document.getElementById("headerBal");
     if (headerBal) headerBal.textContent = `🪙 ${formatBC(currentBalance)}`;
+    // Update ticket display
+    const tickets = data?.ticketBalance ?? 0;
+    const headerTickets = document.getElementById("headerTickets");
+    if (headerTickets) headerTickets.textContent = `🎟️ ${tickets}`;
+    const ticketDisplay = document.getElementById("ticketDisplayGame");
+    if (ticketDisplay) ticketDisplay.textContent = `🎟️ ${tickets} BT`;
     updateGlobalBankDisplay();
   } catch (e) {
     console.error("[games.js] Erro ao carregar saldo:", e);

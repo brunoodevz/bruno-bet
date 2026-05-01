@@ -1237,3 +1237,13 @@ select {
   min-width: 0;
   flex: 1;
 }
+
+.balance-chip.ticket-chip {
+  border-color: rgba(0, 229, 255, .25);
+  color: #00e5ff;
+}
+
+.balance-chip.gems-chip {
+  border-color: rgba(180, 122, 255, .25);
+  color: #b47aff;
+}

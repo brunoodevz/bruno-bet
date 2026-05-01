@@ -408,6 +408,21 @@
         .math-box strong {
             color: var(--text);
         }
+        .jc-bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(9,13,28,0.97); backdrop-filter: blur(16px);
+            border-top: 1px solid var(--border2);
+            display: flex; justify-content: space-around;
+            padding: 8px 4px 12px; z-index: 100;
+        }
+        .jc-nav-item {
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+            font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+            color: var(--muted); text-decoration: none;
+            padding: 4px 6px; border-radius: 8px; transition: all .2s;
+        }
+        .jc-nav-item:hover, .jc-nav-item.active { color: var(--gold); background: rgba(245,200,66,.1); }
+        .jc-game-wrap { padding-bottom: 90px !important; }
     </style>
 </head>
 
@@ -518,6 +533,10 @@
             const bal = await refreshSaldo();
             if (bet > bal) { showResult("err", "⚠️ Saldo insuficiente!"); return; }
 
+            // Descontar aposta antes de rolar
+            await applyResult(uid, -bet, "JC Dado (aposta)", { bet });
+            await refreshSaldo();
+
             playing = true;
             document.getElementById("rollBtn").disabled = true;
 
@@ -533,15 +552,17 @@
             face.textContent = emojis[result - 1];
 
             const win = result === selectedNum;
-            const netChange = win ? bet * 4 : -bet;
-
-            await applyResult(uid, netChange, "JC Dado", { bet, result, chosen: selectedNum });
-            await refreshSaldo();
 
             if (win) {
-                showResult("win", `✅ Saiu ${result}! Você acertou! +${bet * 4} BC`);
-                showToast(`🎲 +${bet * 4} BC!`, "gold");
+                // Aposta já foi descontada, devolver aposta + lucro (5x total)
+                const profit = bet * 4;
+                await applyResult(uid, bet * 5, "JC Dado", { bet, result, chosen: selectedNum });
+                await refreshSaldo();
+                showResult("win", `✅ Saiu ${result}! Você acertou! Lucro: +${profit} BC`);
+                showToast(`🎲 +${profit} BC!`, "gold");
             } else {
+                // Aposta já descontada, só atualizar tela
+                await refreshSaldo();
                 showResult("lose", `❌ Saiu ${result}. Você apostou no ${selectedNum}. −${bet} BC`);
             }
 
@@ -555,6 +576,14 @@
             el.textContent = msg;
         }
     </script>
+    <nav class="jc-bottom-nav">
+        <a href="joel-cassino.html" class="jc-nav-item">🎰 Hub</a>
+        <a href="jc-dado.html" class="jc-nav-item active">🎲 Dado</a>
+        <a href="jc-roleta.html" class="jc-nav-item">🎡 Roleta</a>
+        <a href="jc-conjuntos.html" class="jc-nav-item">🧩 Conjuntos</a>
+        <a href="jc-quiz.html" class="jc-nav-item">📚 Quiz</a>
+        <a href="jc-crash.html" class="jc-nav-item">📉 Crash</a>
+    </nav>
     <script type="module" src="js/bloqueio-firebase.js"></script>
 </body>
 

@@ -23,7 +23,10 @@
 
     <div class="page-header">
         <div class="page-title">⚽ Futebol</div>
-        <div class="balance-chip" id="headerBal">🪙 —</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+            <div class="balance-chip ticket-chip" id="headerTickets">🎟️ —</div>
+            <div class="balance-chip" id="headerBal">🪙 —</div>
+        </div>
     </div>
 
     <!-- Top Tabs -->
@@ -103,6 +106,10 @@
             <button class="modal-close" onclick="closeModal('betModal')">✕</button>
             <div class="modal-title" id="modalTitle">⚽ Apostar</div>
             <div class="modal-match-info" id="modalInfo"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:8px 10px;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.15);border-radius:10px;">
+                <span style="font-size:11px;color:var(--muted);font-family:'Rajdhani',sans-serif;font-weight:700;">🎟️ Esta aposta usa 1 BrunoTicket</span>
+                <span id="ticketDisplayGame" style="font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;color:#00e5ff;">🎟️ — BT</span>
+            </div>
             <div class="input-group">
                 <label>Valor da Aposta (BC)</label>
                 <input type="number" id="betAmount" value="50" min="1" />
@@ -140,7 +147,7 @@
         </div>
     </div>
 
-    <nav class="bottom-nav">
+        <nav class="bottom-nav">
         <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
         <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
         <a href="games.html" class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>

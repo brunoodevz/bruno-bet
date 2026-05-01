@@ -1246,10 +1246,18 @@ export async function consumeTicket(uid) {
 
 export async function requireTicket(uid) {
   try {
-    return await consumeTicket(uid);
+    const newBalance = await consumeTicket(uid);
+    // Show -1 BrunoTicket feedback
+    showToast(`🎟️ -1 BrunoTicket | Saldo: ${newBalance} BT`, "info");
+    // Update any ticket display elements on the page
+    const headerTickets = document.getElementById("headerTickets");
+    if (headerTickets) headerTickets.textContent = `🎟️ ${newBalance}`;
+    const ticketDisplay = document.getElementById("ticketDisplayGame");
+    if (ticketDisplay) ticketDisplay.textContent = `🎟️ ${newBalance} BT`;
+    return newBalance;
   } catch (e) {
     if (e?.message === "SEM_TICKETS") {
-      showToast("Sem BrunoTickets! Você precisa de 1 BT para jogar.", "lose");
+      showToast("🎟️ Saldo de BrunoTickets insuficiente! Ganhe mais tickets.", "lose");
       return null;
     }
     throw e;
