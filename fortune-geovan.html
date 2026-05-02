@@ -948,7 +948,8 @@
             <a href="games.html" class="back-btn">←</a>
             <div class="page-title">🎰 Fortune Geovan</div>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
+            <div class="balance-chip" id="headerBank" style="font-size:11px;color:var(--gold);background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.25);">🏦 —</div>
             <div class="balance-chip ticket-chip" id="headerTickets" style="font-size:11px;color:#00e676;background:rgba(0,230,118,0.1);border:1px solid rgba(0,230,118,0.3);">🎟️ —</div>
             <div class="balance-chip" id="headerBal">🪙 —</div>
         </div>
@@ -1093,11 +1094,10 @@
         import {
             guardPage,
             formatBC,
-            applyResult,
             db,
             doc,
             getDoc,
-            setDoc,
+            runTransaction,
             requireTicket,
         } from "./js/main.js";
 
@@ -1143,9 +1143,26 @@
         // ===== LOAD BALANCE =====
         async function loadBalance() {
             const snap = await getDoc(doc(db, "users", uid));
-            currentBalance = snap.data()?.brunobetBalance ?? 0;
+            const data = snap.data() || {};
+            currentBalance = data?.brunobetBalance ?? 0;
             const headerBal = document.getElementById("headerBal");
             if (headerBal) headerBal.textContent = `🪙 ${formatBC(currentBalance)}`;
+            // Tickets
+            const tickets = data?.ticketBalance ?? 0;
+            const headerTickets = document.getElementById("headerTickets");
+            if (headerTickets) headerTickets.textContent = `🎟️ ${tickets}`;
+            // Banca global
+            const bankData = data?.gameBankData ?? null;
+            const headerBank = document.getElementById("headerBank");
+            if (headerBank) {
+                if (bankData && bankData.remaining > 0) {
+                    headerBank.textContent = `🏦 ${formatBC(bankData.remaining)} BC`;
+                    headerBank.style.color = bankData.remaining / bankData.allocated < 0.3 ? "#ff3b5c" : "var(--gold)";
+                } else {
+                    headerBank.textContent = "🏦 Sem banca";
+                    headerBank.style.color = "var(--muted)";
+                }
+            }
 
             window.setBet = (v) => { document.getElementById("slotsBet").value = v; };
             // ===== SPIN FUNCTION =====
@@ -1154,9 +1171,9 @@
                 const bet = Math.floor(parseFloat(document.getElementById("slotsBet").value));
                 if (!bet || bet <= 0) { showToast("Aposta inválida!", "lose"); return; }
 
-                // Carrega banca geral dos games
-                const bankSnap = await getDoc(doc(db, "gameBanks", uid));
-                const bankData = bankSnap.exists() ? bankSnap.data()?.globalGames : null;
+                // Carrega banca global (users/{uid}.gameBankData — mesma estrutura de games.js)
+                const userSnap = await getDoc(doc(db, "users", uid));
+                const bankData = userSnap.exists() ? userSnap.data()?.gameBankData : null;
                 if (!bankData || bankData.remaining <= 0) {
                     showToast("Sem banca! Aloque uma banca na página de Jogos.", "lose"); return;
                 }
@@ -1170,6 +1187,9 @@
                     document.getElementById("spinBtn").disabled = false;
                     return;
                 }
+                // Atualiza ticket no header
+                const headerTk = document.getElementById("headerTickets");
+                if (headerTk) headerTk.textContent = `🎟️ ${remainingTickets}`;
 
                 isSpinning = true;
                 document.getElementById("spinBtn").disabled = true;
@@ -1222,10 +1242,28 @@
                     showToast("Banca esgotada! Aloque uma nova banca na página de Jogos.", "lose");
                 }
 
-                // Salva banca geral de volta ao Firestore
-                await setDoc(doc(db, "gameBanks", uid), {
-                    globalGames: slotsBank ? { allocated: slotsBank.allocated, remaining: slotsBank.remaining, updatedAt: Date.now() } : null
-                }, { merge: true });
+                // Salva banca global de volta ao Firestore (users/{uid}.gameBankData)
+                const newBankData = slotsBank
+                    ? { allocated: slotsBank.allocated, remaining: slotsBank.remaining, updatedAt: Date.now() }
+                    : null;
+                await runTransaction(db, async (transaction) => {
+                    const userRef = doc(db, "users", uid);
+                    const snap = await transaction.get(userRef);
+                    if (!snap.exists()) throw new Error("Usuário não encontrado");
+                    transaction.update(userRef, { gameBankData: newBankData });
+                });
+                // Atualiza banca no header
+                const headerBank = document.getElementById("headerBank");
+                if (headerBank) {
+                    if (slotsBank && slotsBank.remaining > 0) {
+                        const pct = slotsBank.remaining / slotsBank.allocated;
+                        headerBank.textContent = `🏦 ${formatBC(slotsBank.remaining)} BC`;
+                        headerBank.style.color = pct < 0.3 ? "#ff3b5c" : "var(--gold)";
+                    } else {
+                        headerBank.textContent = "🏦 Sem banca";
+                        headerBank.style.color = "var(--muted)";
+                    }
+                }
                 setResult(msg, type);
 
                 isSpinning = false;

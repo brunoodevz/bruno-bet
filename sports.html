@@ -88,9 +88,14 @@
             <button class="multi-subtab active" id="mSubReal" onclick="setMultiSub('real')">🌐 Real</button>
             <button class="multi-subtab" id="mSubFic" onclick="setMultiSub('fic')">🎮 Fictício</button>
         </div>
-        <div class="multi-create-bar">
-            <button class="btn btn-gold" onclick="openCreateRoom()">➕ Criar Sala</button>
-            <button class="btn btn-outline" onclick="loadRooms()">🔄 Atualizar</button>
+        <div class="multi-create-bar" style="flex-direction:column;align-items:stretch;gap:8px;">
+            <div style="display:flex;gap:8px;">
+                <button class="btn btn-gold" style="flex:1" onclick="openCreateRoom()">➕ Criar Sala</button>
+                <button class="btn btn-outline" onclick="loadRooms()">🔄</button>
+            </div>
+            <div style="font-size:11px;color:var(--muted);padding:0 2px;line-height:1.5;">
+                💡 O criador define o valor fixo de aposta e a data/hora de início. Todos pagam o mesmo valor.
+            </div>
         </div>
         <div id="multiRoomList">
             <div class="loading-placeholder">

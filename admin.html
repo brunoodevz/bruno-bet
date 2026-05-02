@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BrunoBet — 🛡️ Painel ADM</title>
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <style>
+        body {
+            background: #04060f;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 70% 50% at 0% 30%, rgba(255, 30, 30, .1) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 100% 10%, rgba(123, 47, 247, .12) 0%, transparent 60%);
+            z-index: 0;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+            padding-bottom: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        .adm-header {
+            background: linear-gradient(160deg, #1a0505 0%, #0d0818 60%, #08101f 100%);
+            border-bottom: 1px solid rgba(255, 50, 50, .3);
+            padding: 20px 20px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .adm-back {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            text-decoration: none;
+            color: var(--text);
+            transition: all .2s;
+        }
+
+        .adm-back:hover {
+            background: rgba(255, 255, 255, .1);
+        }
+
+        .adm-title-wrap {
+            flex: 1;
+        }
+
+        .adm-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 15px;
+            font-weight: 900;
+            color: #ff4040;
+            letter-spacing: .08em;
+        }
+
+        .adm-subtitle {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .adm-badge {
+            background: rgba(255, 50, 50, .15);
+            border: 1px solid rgba(255, 50, 50, .4);
+            color: #ff6060;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            letter-spacing: .1em;
+        }
+
+        /* STATS */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            padding: 16px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: 16px;
+            padding: 16px 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card.accent-red {
+            border-color: rgba(255, 50, 50, .2);
+        }
+
+        .stat-card.accent-gold {
+            border-color: rgba(245, 200, 66, .2);
+        }
+
+        .stat-card.accent-green {
+            border-color: rgba(0, 230, 118, .2);
+        }
+
+        .stat-card.accent-neon {
+            border-color: rgba(0, 229, 255, .2);
+        }
+
+        .stat-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 9px;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 30px;
+            line-height: 1;
+            color: var(--text);
+        }
+
+        .stat-value.red {
+            color: #ff4040;
+        }
+
+        .stat-value.gold {
+            color: var(--gold);
+        }
+
+        .stat-value.green {
+            color: var(--green);
+        }
+
+        .stat-value.neon {
+            color: var(--neon);
+        }
+
+        .stat-sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* NOTIF BELL no card de saldo */
+        .stat-card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .stat-card-header .stat-label {
+            margin-bottom: 0;
+        }
+
+        .notif-bell-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(0, 229, 255, .12);
+            border: 1px solid rgba(0, 229, 255, .25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all .2s;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .notif-bell-btn:hover {
+            background: rgba(0, 229, 255, .22);
+            transform: scale(1.08);
+        }
+
+        .notif-bell-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #ff4040;
+            border: 2px solid #04060f;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 8px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            display: none;
+        }
+
+        .notif-bell-badge.show {
+            display: flex;
+        }
+
+        /* SECTION */
+        .sec-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .14em;
+            color: var(--muted);
+            padding: 8px 16px 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sec-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, .06);
+        }
+
+        /* ACTION CARDS */
+        .action-list {
+            padding: 0 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .action-card {
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid rgba(255, 255, 255, .07);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .action-card:hover {
+            background: rgba(255, 255, 255, .06);
+            border-color: rgba(255, 255, 255, .13);
+        }
+
+        .action-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .icon-red {
+            background: rgba(255, 50, 50, .12);
+        }
+
+        .icon-gold {
+            background: rgba(245, 200, 66, .12);
+        }
+
+        .icon-green {
+            background: rgba(0, 230, 118, .12);
+        }
+
+        .icon-neon {
+            background: rgba(0, 229, 255, .12);
+        }
+
+        .icon-purple {
+            background: rgba(123, 47, 247, .12);
+        }
+
+        .icon-orange {
+            background: rgba(255, 140, 0, .12);
+        }
+
+        .action-info {
+            flex: 1;
+        }
+
+        .action-name {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .action-desc {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .action-arrow {
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        /* MODALS */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .75);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: #0e1526;
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-bottom: none;
+            border-radius: 24px 24px 0 0;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+            padding-bottom: 40px;
+        }
+
+        .modal-overlay.open .modal {
+            transform: translateY(0);
+        }
+
+        .modal-handle {
+            width: 40px;
+            height: 4px;
+            background: rgba(255, 255, 255, .12);
+            border-radius: 2px;
+            margin: 14px auto 0;
+        }
+
+        .modal-header {
+            padding: 16px 20px 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .modal-close {
+            margin-left: auto;
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, .06);
+            border: none;
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            padding: 16px 20px;
+        }
+
+        /* FORM */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            letter-spacing: .1em;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 7px;
+            display: block;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 11px 14px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            outline: none;
+            transition: border-color .2s;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            border-color: rgba(123, 47, 247, .5);
+        }
+
+        .form-select option {
+            background: #0e1526;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* BUTTONS */
+        .btn-adm {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 14px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .06em;
+            cursor: pointer;
+            transition: all .2s;
+            margin-top: 8px;
+        }
+
+        .btn-adm:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .btn-red {
+            background: linear-gradient(135deg, #c81010, #ff3030);
+            color: #fff;
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, #00803d, #00e676);
+            color: #0a1a10;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #c8860a, #f5c842);
+            color: #1a0a00;
+        }
+
+        .btn-neon {
+            background: linear-gradient(135deg, #008099, #00e5ff);
+            color: #00101a;
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, #5b12c8, #9b50ff);
+            color: #fff;
+        }
+
+        /* USERS TABLE */
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .users-table th {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 9px;
+            letter-spacing: .1em;
+            color: var(--muted);
+            text-transform: uppercase;
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, .06);
+        }
+
+        .users-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, .04);
+            vertical-align: middle;
+        }
+
+        .users-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .users-table tr:hover td {
+            background: rgba(255, 255, 255, .03);
+        }
+
+        .user-row-name {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .user-row-uid {
+            font-size: 10px;
+            color: var(--muted);
+            font-family: monospace;
+        }
+
+        .user-bal {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 16px;
+            color: var(--gold);
+        }
+
+        .user-action-btn {
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, .1);
+            background: rgba(255, 255, 255, .05);
+            color: var(--text);
+            font-size: 12px;
+            cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            transition: all .2s;
+        }
+
+        .user-action-btn:hover {
+            background: rgba(255, 255, 255, .1);
+        }
+
+        /* LOGS */
+        .log-item {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+        }
+
+        .log-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-top: 5px;
+            flex-shrink: 0;
+        }
+
+        .log-dot.green {
+            background: var(--green);
+        }
+
+        .log-dot.red {
+            background: var(--red);
+        }
+
+        .log-dot.gold {
+            background: var(--gold);
+        }
+
+        .log-dot.neon {
+            background: var(--neon);
+        }
+
+        .log-text {
+            flex: 1;
+            font-size: 13px;
+            color: var(--text2);
+            line-height: 1.4;
+        }
+
+        .log-time {
+            font-size: 11px;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        /* TOGGLE */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+        }
+
+        .toggle-row:last-child {
+            border-bottom: none;
+        }
+
+        .toggle-info {
+            flex: 1;
+        }
+
+        .toggle-name {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        .toggle-desc {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-track {
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .1);
+            border: 1px solid rgba(255, 255, 255, .12);
+            cursor: pointer;
+            transition: background .3s;
+        }
+
+        .toggle-track::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            top: 3px;
+            left: 3px;
+            transition: transform .3s;
+        }
+
+        .toggle-switch input:checked+.toggle-track {
+            background: linear-gradient(135deg, #00803d, #00e676);
+            border-color: rgba(0, 230, 118, .4);
+        }
+
+        .toggle-switch input:checked+.toggle-track::after {
+            transform: translateX(22px);
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            opacity: 0;
+            pointer-events: none;
+            background: #0e1526;
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 14px;
+            padding: 12px 20px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            z-index: 9999;
+            transition: transform .3s cubic-bezier(.22, 1, .36, 1), opacity .3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, .5);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .toast.success {
+            border-color: rgba(0, 230, 118, .3);
+        }
+
+        .toast.error {
+            border-color: rgba(255, 50, 50, .3);
+        }
+
+        /* TABS */
+        .tab-nav {
+            display: flex;
+            gap: 6px;
+            padding: 12px 16px 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tab-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, .08);
+            background: rgba(255, 255, 255, .03);
+            color: var(--muted);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all .2s;
+        }
+
+        .tab-btn.active {
+            background: rgba(123, 47, 247, .2);
+            border-color: rgba(123, 47, 247, .5);
+            color: #b47aff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* SEARCH */
+        .search-wrap {
+            padding: 12px 16px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 11px 14px 11px 40px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 12px;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 28px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+        }
+
+        /* LOADER */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #04060f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #loader.hidden {
+            display: none;
+        }
+
+        .loader-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            color: #ff4040;
+            letter-spacing: .1em;
+        }
+
+        .spinner {
+            width: 28px;
+            height: 28px;
+            border: 3px solid rgba(255, 255, 255, .08);
+            border-top-color: #ff4040;
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* TABLE WRAP */
+        .table-wrap {
+            overflow-x: auto;
+            padding: 0 16px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 32px 20px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* CHIP */
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+        }
+
+        .chip-green {
+            background: rgba(0, 230, 118, .12);
+            color: var(--green);
+        }
+
+        .chip-red {
+            background: rgba(255, 50, 50, .12);
+            color: var(--red);
+        }
+
+        .chip-gold {
+            background: rgba(245, 200, 66, .12);
+            color: var(--gold);
+        }
+
+        /* NOTIF PANEL (dropdown do sininho) */
+        .notif-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: min(360px, 100vw);
+            background: #0a1020;
+            border-left: 1px solid rgba(255, 255, 255, .08);
+            z-index: 500;
+            transform: translateX(100%);
+            transition: transform .3s cubic-bezier(.22, 1, .36, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .notif-panel.open {
+            transform: translateX(0);
+        }
+
+        .notif-panel-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .5);
+            z-index: 499;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .3s;
+        }
+
+        .notif-panel-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .notif-panel-header {
+            padding: 20px 18px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, .07);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .notif-panel-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text);
+            flex: 1;
+        }
+
+        .notif-panel-close {
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, .06);
+            border: none;
+            border-radius: 8px;
+            color: var(--muted);
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notif-compose {
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, .07);
+            flex-shrink: 0;
+        }
+
+        .notif-compose .form-input,
+        .notif-compose .form-textarea,
+        .notif-compose .form-select {
+            margin-bottom: 8px;
+        }
+
+        .notif-compose .form-textarea {
+            min-height: 64px;
+        }
+
+        .notif-send-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .notif-send-btn {
+            flex: 1;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .06em;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .notif-send-btn.global {
+            background: linear-gradient(135deg, #008099, #00e5ff);
+            color: #00101a;
+        }
+
+        .notif-send-btn.user {
+            background: rgba(123, 47, 247, .3);
+            border: 1px solid rgba(123, 47, 247, .5);
+            color: #b47aff;
+        }
+
+        .notif-uid-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .notif-uid-row .form-input {
+            margin-bottom: 0;
+            flex: 1;
+        }
+
+        .notif-history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 14px 18px;
+        }
+
+        .notif-history-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            color: var(--muted);
+            margin-bottom: 12px;
+        }
+
+        .notif-item {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .05);
+        }
+
+        .notif-item:last-child {
+            border-bottom: none;
+        }
+
+        .notif-item-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .notif-item-meta {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loader">
+        <div class="loader-logo">🛡️ ADM</div>
+        <div class="spinner"></div>
+    </div>
+
+    <div class="content" id="mainContent" style="display:none">
+        <!-- HEADER -->
+        <div class="adm-header">
+            <a href="profile.html" class="adm-back">←</a>
+            <div class="adm-title-wrap">
+                <div class="adm-title">🛡️ Painel ADM</div>
+                <div class="adm-subtitle" id="admSubtitle">BrunoBet — Controle total</div>
+            </div>
+            <div class="adm-badge">ADM</div>
+        </div>
+
+        <!-- TABS NAV -->
+        <div class="tab-nav" id="tabNav">
+            <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+            <button class="tab-btn" data-tab="usuarios">👥 Usuários</button>
+            <button class="tab-btn" data-tab="financeiro">💰 Financeiro</button>
+            <button class="tab-btn" data-tab="notifs">📢 Notificações</button>
+            <button class="tab-btn" data-tab="sistema">⚙️ Sistema</button>
+            <button class="tab-btn" data-tab="logs">📋 Logs</button>
+        </div>
+
+        <!-- TAB: DASHBOARD -->
+        <div class="tab-content active" id="tab-dashboard">
+            <div class="stats-row">
+                <div class="stat-card accent-neon">
+                    <div class="stat-label">Usuários</div>
+                    <div class="stat-value neon" id="statUsers">—</div>
+                    <div class="stat-sub">total cadastrados</div>
+                </div>
+                <div class="stat-card accent-gold">
+                    <div class="stat-card-header">
+                        <div class="stat-label">Saldo total</div>
+                        <button class="notif-bell-btn" id="notifBellBtn" title="Enviar notificação">
+                            🔔
+                            <span class="notif-bell-badge" id="notifBellBadge">0</span>
+                        </button>
+                    </div>
+                    <div class="stat-value gold" id="statTotalBC">—</div>
+                    <div class="stat-sub">BrunoCoins em circulação</div>
+                </div>
+                <div class="stat-card accent-green">
+                    <div class="stat-label">Online hoje</div>
+                    <div class="stat-value green" id="statOnline">—</div>
+                    <div class="stat-sub">usuários ativos</div>
+                </div>
+                <div class="stat-card accent-red">
+                    <div class="stat-label">Apostas hoje</div>
+                    <div class="stat-value red" id="statBets">—</div>
+                    <div class="stat-sub">no BrunoBet</div>
+                </div>
+            </div>
+
+            <div class="sec-title">Ações rápidas</div>
+            <div class="action-list">
+                <div class="action-card" id="btnOpenMint">
+                    <div class="action-icon icon-gold">🪙</div>
+                    <div class="action-info">
+                        <div class="action-name">Cunhar BrunoCoins</div>
+                        <div class="action-desc">Adicionar BC para qualquer usuário</div>
+                    </div>
+                    <div class="action-arrow">›</div>
+                </div>
+                <div class="action-card" id="btnOpenBurn">
+                    <div class="action-icon icon-red">🔥</div>
+                    <div class="action-info">
+                        <div class="action-name">Queimar BrunoCoins</div>
+                        <div class="action-desc">Remover BC de um usuário</div>
+                    </div>
+                    <div class="action-arrow">›</div>
+                </div>
+                <div class="action-card" id="btnOpenNotifPanel">
+                    <div class="action-icon icon-neon">📢</div>
+                    <div class="action-info">
+                        <div class="action-name">Enviar Notificação</div>
+                        <div class="action-desc">Global ou para usuário específico</div>
+                    </div>
+                    <div class="action-arrow">›</div>
+                </div>
+                <div class="action-card" id="btnOpenBan">
+                    <div class="action-icon icon-red">🚫</div>
+                    <div class="action-info">
+                        <div class="action-name">Banir Usuário</div>
+                        <div class="action-desc">Bloquear acesso à plataforma</div>
+                    </div>
+                    <div class="action-arrow">›</div>
+                </div>
+                <div class="action-card" id="btnOpenReset">
+                    <div class="action-icon icon-orange">🔄</div>
+                    <div class="action-info">
+                        <div class="action-name">Reset de Saldo</div>
+                        <div class="action-desc">Zerar BrunoBet ou BrunoBank</div>
+                    </div>
+                    <div class="action-arrow">›</div>
+                </div>
+                <div class="action-card" id="btnGoSistema">
+                    <div class="action-icon icon-purple">⚙️</div>
+                    <div class="action-info">
+                        <div class="action-name">Configurações do Sistema</div>
+                        <div class="action-desc">Manutenção, jogos, multiplicadores</div>
+                    </div>
+                    <div class="action-arrow">›</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: USUÁRIOS -->
+        <div class="tab-content" id="tab-usuarios">
+            <div class="search-wrap">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="userSearch" placeholder="Buscar por username ou UID..." />
+            </div>
+            <div class="table-wrap">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>Usuário</th>
+                            <th>BC Bet</th>
+                            <th>BC Bank</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                <div class="spinner"
+                                    style="margin:0 auto 8px;width:20px;height:20px;border-top-color:var(--neon)"></div>
+                                Carregando...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB: FINANCEIRO -->
+        <div class="tab-content" id="tab-financeiro">
+            <div class="stats-row">
+                <div class="stat-card accent-gold">
+                    <div class="stat-label">Total cunhado</div>
+                    <div class="stat-value gold" id="statMinted">—</div>
+                    <div class="stat-sub">BC emitidos</div>
+                </div>
+                <div class="stat-card accent-red">
+                    <div class="stat-label">Total queimado</div>
+                    <div class="stat-value red" id="statBurned">—</div>
+                    <div class="stat-sub">BC destruídos</div>
+                </div>
+            </div>
+            <div class="sec-title">Transferências recentes</div>
+            <div class="table-wrap">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>De</th>
+                            <th>Para</th>
+                            <th>Valor</th>
+                            <th>Data</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transfersBody">
+                        <tr>
+                            <td colspan="4" class="empty-state">Carregando...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="sec-title">Mint / Burn log</div>
+            <div style="padding:0 16px" id="mintLogList">
+                <div class="empty-state">Carregando...</div>
+            </div>
+        </div>
+
+        <!-- TAB: NOTIFICAÇÕES -->
+        <div class="tab-content" id="tab-notifs">
+            <div style="padding:16px">
+                <div class="form-group">
+                    <label class="form-label">Destino</label>
+                    <select class="form-select" id="notifTarget">
+                        <option value="global">📢 Todos os usuários</option>
+                        <option value="user">👤 Usuário específico</option>
+                    </select>
+                </div>
+                <div class="form-group" id="notifUserGroup" style="display:none">
+                    <label class="form-label">UID do usuário</label>
+                    <input class="form-input" id="notifUserUid" placeholder="Cole o UID aqui..." />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Título</label>
+                    <input class="form-input" id="notifTitle" placeholder="Ex: 🎉 Promoção especial!" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mensagem</label>
+                    <textarea class="form-textarea" id="notifMsg" placeholder="Texto da notificação..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tipo</label>
+                    <select class="form-select" id="notifType">
+                        <option value="info">ℹ️ Informação</option>
+                        <option value="promo">🎁 Promoção</option>
+                        <option value="aviso">⚠️ Aviso</option>
+                        <option value="sistema">⚙️ Sistema</option>
+                    </select>
+                </div>
+                <button class="btn-adm btn-neon" id="btnSendNotif">📤 Enviar Notificação</button>
+            </div>
+            <div class="sec-title">Histórico enviadas</div>
+            <div style="padding:0 16px" id="notifSentList">
+                <div class="empty-state">Carregando...</div>
+            </div>
+        </div>
+
+        <!-- TAB: SISTEMA -->
+        <div class="tab-content" id="tab-sistema">
+            <div style="padding:0 16px 16px">
+                <div class="sec-title" style="padding-left:0">Status dos Jogos</div>
+                <div id="gameToggles">
+                    <div class="empty-state">Carregando configurações...</div>
+                </div>
+                <div class="sec-title" style="padding-left:0;margin-top:8px">Manutenção Geral</div>
+                <div class="toggle-row">
+                    <div class="toggle-info">
+                        <div class="toggle-name">🚧 Modo Manutenção</div>
+                        <div class="toggle-desc">Bloqueia acesso para todos os usuários</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="toggleMaintenance" />
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+                <div class="sec-title" style="padding-left:0;margin-top:8px">Crash — Multiplicadores</div>
+                <div class="form-group" style="margin-top:12px">
+                    <label class="form-label">Multiplicador mínimo</label>
+                    <input type="number" class="form-input" id="crashMin" placeholder="Ex: 1.01" step="0.01"
+                        min="1.01" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Multiplicador máximo (raridade)</label>
+                    <input type="number" class="form-input" id="crashMax" placeholder="Ex: 100" step="1" min="2" />
+                </div>
+                <button class="btn-adm btn-purple" id="btnSaveCrash">💾 Salvar configuração</button>
+                <div class="sec-title" style="padding-left:0;margin-top:20px">BrunoCoins — Limites</div>
+                <div class="form-group" style="margin-top:12px">
+                    <label class="form-label">Saldo máximo por usuário</label>
+                    <input type="number" class="form-input" id="maxBalance" placeholder="Ex: 9999999" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Bônus de indicação (BC)</label>
+                    <input type="number" class="form-input" id="referralBonus" placeholder="Ex: 500" />
+                </div>
+                <button class="btn-adm btn-gold" id="btnSaveSystem">💾 Salvar limites</button>
+            </div>
+        </div>
+
+        <!-- TAB: LOGS -->
+        <div class="tab-content" id="tab-logs">
+            <div style="padding:16px">
+                <div class="tab-nav" style="padding:0 0 12px 0;gap:4px" id="logTabNav">
+                    <button class="tab-btn active" data-logtab="adm">ADM</button>
+                    <button class="tab-btn" data-logtab="mint">Mint</button>
+                    <button class="tab-btn" data-logtab="notif">Notif</button>
+                </div>
+                <div id="logContent">
+                    <div class="empty-state">Carregando logs...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAIS -->
+    <div class="modal-overlay" id="modalMint">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <div class="modal-header"><span>🪙</span><span class="modal-title">Cunhar BrunoCoins</span><button
+                    class="modal-close" data-close="modalMint">✕</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label class="form-label">UID do usuário</label><input class="form-input"
+                        id="mintUid" placeholder="Cole o UID..." /></div>
+                <div class="form-group"><label class="form-label">Tipo de saldo</label>
+                    <select class="form-select" id="mintType">
+                        <option value="brunobetBalance">BrunoBet</option>
+                        <option value="brunobankBalance">BrunoBank</option>
+                        <option value="brunoGemsBalance">BrunoGems</option>
+                        <option value="ticketBalance">Tickets</option>
+                    </select>
+                </div>
+                <div class="form-group"><label class="form-label">Quantidade</label><input type="number"
+                        class="form-input" id="mintAmount" placeholder="Ex: 1000" min="1" /></div>
+                <div class="form-group"><label class="form-label">Motivo (log)</label><input class="form-input"
+                        id="mintReason" placeholder="Ex: Bônus evento..." /></div>
+                <button class="btn-adm btn-gold" id="btnDoMint">🪙 Cunhar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalBurn">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <div class="modal-header"><span>🔥</span><span class="modal-title">Queimar BrunoCoins</span><button
+                    class="modal-close" data-close="modalBurn">✕</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label class="form-label">UID do usuário</label><input class="form-input"
+                        id="burnUid" placeholder="Cole o UID..." /></div>
+                <div class="form-group"><label class="form-label">Tipo de saldo</label>
+                    <select class="form-select" id="burnType">
+                        <option value="brunobetBalance">BrunoBet</option>
+                        <option value="brunobankBalance">BrunoBank</option>
+                        <option value="brunoGemsBalance">BrunoGems</option>
+                        <option value="ticketBalance">Tickets</option>
+                    </select>
+                </div>
+                <div class="form-group"><label class="form-label">Quantidade</label><input type="number"
+                        class="form-input" id="burnAmount" placeholder="Ex: 500" min="1" /></div>
+                <div class="form-group"><label class="form-label">Motivo (log)</label><input class="form-input"
+                        id="burnReason" placeholder="Ex: Penalidade..." /></div>
+                <button class="btn-adm btn-red" id="btnDoBurn">🔥 Queimar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalBan">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <div class="modal-header"><span>🚫</span><span class="modal-title">Banir Usuário</span><button
+                    class="modal-close" data-close="modalBan">✕</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label class="form-label">UID do usuário</label><input class="form-input"
+                        id="banUid" placeholder="Cole o UID..." /></div>
+                <div class="form-group"><label class="form-label">Motivo</label><textarea class="form-textarea"
+                        id="banReason" placeholder="Motivo do banimento..."></textarea></div>
+                <div class="form-group"><label class="form-label">Ação</label>
+                    <select class="form-select" id="banAction">
+                        <option value="ban">🚫 Banir (bloquear acesso)</option>
+                        <option value="unban">✅ Desbanir</option>
+                    </select>
+                </div>
+                <button class="btn-adm btn-red" id="btnDoBan">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalReset">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <div class="modal-header"><span>🔄</span><span class="modal-title">Reset de Saldo</span><button
+                    class="modal-close" data-close="modalReset">✕</button></div>
+            <div class="modal-body">
+                <div class="form-group"><label class="form-label">UID do usuário</label><input class="form-input"
+                        id="resetUid" placeholder="Cole o UID..." /></div>
+                <div class="form-group"><label class="form-label">Tipo de saldo para zerar</label>
+                    <select class="form-select" id="resetType">
+                        <option value="brunobetBalance">BrunoBet</option>
+                        <option value="brunobankBalance">BrunoBank</option>
+                        <option value="brunoGemsBalance">BrunoGems</option>
+                        <option value="ticketBalance">Tickets</option>
+                    </select>
+                </div>
+                <div
+                    style="background:rgba(255,50,50,.1);border:1px solid rgba(255,50,50,.25);border-radius:12px;padding:12px;margin-bottom:12px;font-size:13px;color:#ff8080">
+                    ⚠️ Esta ação é irreversível. O saldo será zerado permanentemente.
+                </div>
+                <button class="btn-adm btn-red" id="btnDoReset">🔄 Confirmar Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalEditUser">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <div class="modal-header"><span>✏️</span><span class="modal-title">Editar Usuário</span><button
+                    class="modal-close" data-close="modalEditUser">✕</button></div>
+            <div class="modal-body" id="editUserBody"></div>
+        </div>
+    </div>
+
+    <!-- PAINEL DE NOTIFICAÇÃO (sininho) -->
+    <div class="notif-panel-overlay" id="notifPanelOverlay"></div>
+    <div class="notif-panel" id="notifPanel">
+        <div class="notif-panel-header">
+            <span>🔔</span>
+            <span class="notif-panel-title">Enviar Notificação</span>
+            <button class="notif-panel-close" id="notifPanelClose">✕</button>
+        </div>
+        <div class="notif-compose">
+            <input class="form-input" id="bellNotifTitle" placeholder="Título da notificação..." />
+            <textarea class="form-textarea" id="bellNotifMsg" placeholder="Mensagem..."></textarea>
+            <div class="notif-uid-row">
+                <input class="form-input" id="bellNotifUid" placeholder="UID (deixe vazio = global)" />
+            </div>
+            <div class="notif-send-row">
+                <button class="notif-send-btn global" id="btnBellSendGlobal">📢 Enviar Global</button>
+                <button class="notif-send-btn user" id="btnBellSendUser">👤 Enviar ao UID</button>
+            </div>
+        </div>
+        <div class="notif-history">
+            <div class="notif-history-title">Histórico recente</div>
+            <div id="bellNotifHistory">
+                <div class="empty-state" style="padding:20px 0">Carregando...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <span id="toastIcon">✅</span>
+        <span id="toastMsg"></span>
+    </div>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+        import {
+            getFirestore, collection, doc, getDoc, getDocs, updateDoc, addDoc, setDoc,
+            query, orderBy, limit, where, serverTimestamp, increment, onSnapshot
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+        // ── FIREBASE INIT (único, sem duplicar instância) ──
+        const firebaseConfig = {
+            apiKey: "AIzaSyAj7Rb7YHKk7uWf-_G-thBfDoF_HUtapOM",
+            authDomain: "brunosystem-15a53.firebaseapp.com",
+            projectId: "brunosystem-15a53",
+            storageBucket: "brunosystem-15a53.appspot.com",
+            messagingSenderId: "340072955798",
+            appId: "1:340072955798:web:7b91816508b73bc852a7b7",
+        };
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const ADMIN_UID = "7G74TfIcLXPieUF3nwL8y1CFVH03";
+        let allUsers = [];
+        let currentAdminUid = '';
+
+        // ── BLOQUEIO MANUTENÇÃO ────────────────────────────
+        onSnapshot(doc(db, 'system_config', 'site_status'), snap => {
+            if (snap.exists() && snap.data().brunobet === true)
+                window.location.replace('/manutencao.html?app=BrunoBet');
+        }, () => { });
+
+        // ── AUTH GUARD ────────────────────────────────────
+        onAuthStateChanged(auth, async user => {
+            if (!user || user.uid !== ADMIN_UID) {
+                window.location.replace('index.html');
+                return;
+            }
+            currentAdminUid = user.uid;
+            document.getElementById('admSubtitle').textContent = user.email || 'Administrador';
+            document.getElementById('loader').classList.add('hidden');
+            document.getElementById('mainContent').style.display = 'block';
+            await Promise.all([
+                loadDashboard(), loadUsers(), loadFinanceiro(),
+                loadLogs('adm'), loadNotifLog(), loadSystemConfig(), loadBellHistory()
+            ]);
+        });
+
+        // ── UTILS ─────────────────────────────────────────
+        function fmtN(n) {
+            if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+            if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+            return String(Math.floor(n));
+        }
+        function fmtDate(d) {
+            if (!d) return '—';
+            return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        }
+        function esc(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // ── TOAST ─────────────────────────────────────────
+        let toastTimer;
+        function showToast(msg, type = 'info') {
+            const t = document.getElementById('toast');
+            document.getElementById('toastIcon').textContent = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+            document.getElementById('toastMsg').textContent = msg;
+            clearTimeout(toastTimer);
+            t.className = `toast ${type} show`;
+            toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // ── MODAIS ────────────────────────────────────────
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        // fechar clicando fora
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', e => {
+                if (e.target === overlay) overlay.classList.remove('open');
+            });
+        });
+        // fechar pelo botão ✕
+        document.querySelectorAll('.modal-close').forEach(btn => {
+            btn.addEventListener('click', () => closeModal(btn.dataset.close));
+        });
+
+        // ── TABS ──────────────────────────────────────────
+        const TABS = ['dashboard', 'usuarios', 'financeiro', 'notifs', 'sistema', 'logs'];
+        function switchTab(name) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('#tabNav .tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            document.querySelector(`#tabNav [data-tab="${name}"]`).classList.add('active');
+        }
+        document.getElementById('tabNav').addEventListener('click', e => {
+            const btn = e.target.closest('[data-tab]');
+            if (btn) switchTab(btn.dataset.tab);
+        });
+
+        // ── DASHBOARD ACTION CARDS ────────────────────────
+        document.getElementById('btnOpenMint').addEventListener('click', () => openModal('modalMint'));
+        document.getElementById('btnOpenBurn').addEventListener('click', () => openModal('modalBurn'));
+        document.getElementById('btnOpenBan').addEventListener('click', () => openModal('modalBan'));
+        document.getElementById('btnOpenReset').addEventListener('click', () => openModal('modalReset'));
+        document.getElementById('btnGoSistema').addEventListener('click', () => switchTab('sistema'));
+        document.getElementById('btnOpenNotifPanel').addEventListener('click', openNotifPanel);
+
+        // ── NOTIF BELL (no card de saldo) ─────────────────
+        document.getElementById('notifBellBtn').addEventListener('click', openNotifPanel);
+        document.getElementById('notifPanelClose').addEventListener('click', closeNotifPanel);
+        document.getElementById('notifPanelOverlay').addEventListener('click', closeNotifPanel);
+
+        function openNotifPanel() {
+            document.getElementById('notifPanel').classList.add('open');
+            document.getElementById('notifPanelOverlay').classList.add('open');
+            loadBellHistory();
+        }
+        function closeNotifPanel() {
+            document.getElementById('notifPanel').classList.remove('open');
+            document.getElementById('notifPanelOverlay').classList.remove('open');
+        }
+
+        document.getElementById('btnBellSendGlobal').addEventListener('click', async () => {
+            const title = document.getElementById('bellNotifTitle').value.trim();
+            const msg = document.getElementById('bellNotifMsg').value.trim();
+            if (!title || !msg) return showToast('❌ Preencha título e mensagem', 'error');
+            try {
+                const snap = await getDocs(collection(db, 'users'));
+                const batch = [];
+                snap.forEach(d => batch.push(addDoc(collection(db, 'notifications'), {
+                    toUid: d.id, title, msg, type: 'info',
+                    read: false, createdAt: serverTimestamp(), from: 'adm'
+                })));
+                await Promise.all(batch);
+                await addDoc(collection(db, 'notifSentLog'), {
+                    target: 'global', title, msg, type: 'info', by: currentAdminUid, ts: serverTimestamp()
+                });
+                await admLog('notif', `Global: "${title}"`);
+                showToast(`📢 Enviado para ${batch.length} usuários!`, 'success');
+                document.getElementById('bellNotifTitle').value = '';
+                document.getElementById('bellNotifMsg').value = '';
+                loadBellHistory();
+                loadNotifLog();
+            } catch (e) { showToast('❌ ' + e.message, 'error'); }
+        });
+
+        document.getElementById('btnBellSendUser').addEventListener('click', async () => {
+            const title = document.getElementById('bellNotifTitle').value.trim();
+            const msg = document.getElementById('bellNotifMsg').value.trim();
+            const uid = document.getElementById('bellNotifUid').value.trim();
+            if (!title || !msg) return showToast('❌ Preencha título e mensagem', 'error');
+            if (!uid) return showToast('❌ Informe o UID do usuário', 'error');
+            try {
+                await addDoc(collection(db, 'notifications'), {
+                    toUid: uid, title, msg, type: 'info',
+                    read: false, createdAt: serverTimestamp(), from: 'adm'
+                });
+                await addDoc(collection(db, 'notifSentLog'), {
+                    target: uid, title, msg, type: 'info', by: currentAdminUid, ts: serverTimestamp()
+                });
+                await admLog('notif', `Para ${uid}: "${title}"`);
+                showToast('✅ Notificação enviada!', 'success');
+                document.getElementById('bellNotifTitle').value = '';
+                document.getElementById('bellNotifMsg').value = '';
+                document.getElementById('bellNotifUid').value = '';
+                loadBellHistory();
+                loadNotifLog();
+            } catch (e) { showToast('❌ ' + e.message, 'error'); }
+        });
+
+        async function loadBellHistory() {
+            try {
+                const snap = await getDocs(query(collection(db, 'notifSentLog'), orderBy('ts', 'desc'), limit(10)));
+                const el = document.getElementById('bellNotifHistory');
+                if (snap.empty) { el.innerHTML = '<div class="empty-state" style="padding:20px 0">Nenhuma enviada ainda</div>'; return; }
+                el.innerHTML = snap.docs.map(d => {
+                    const l = d.data();
+                    const when = l.ts ? fmtDate(l.ts.toDate()) : '—';
+                    const dest = l.target === 'global' ? '👥 Global' : '👤 ' + esc(l.target?.slice(0, 14) || '');
+                    return `<div class="notif-item">
+                        <div class="notif-item-title">${esc(l.title || '—')}</div>
+                        <div class="notif-item-meta">${dest} · ${when}</div>
+                    </div>`;
+                }).join('');
+                // badge: notifs não lidas (últimas 24h)
+                const dayAgo = new Date(Date.now() - 86400000);
+                const recent = snap.docs.filter(d => d.data().ts?.toDate?.() > dayAgo).length;
+                const badge = document.getElementById('notifBellBadge');
+                badge.textContent = recent;
+                badge.classList.toggle('show', recent > 0);
+            } catch (e) { console.warn(e); }
+        }
+
+        // ── DASHBOARD ────────────────────────────────────
+        async function loadDashboard() {
+            try {
+                const snap = await getDocs(collection(db, 'users'));
+                let total = 0, totalBC = 0, online = 0;
+                const today = new Date(); today.setHours(0, 0, 0, 0);
+                snap.forEach(d => {
+                    const dt = d.data(); total++;
+                    totalBC += (dt.brunobetBalance || 0) + (dt.brunobankBalance || 0);
+                    if (dt.lastSeen?.toDate?.() >= today) online++;
+                });
+                document.getElementById('statUsers').textContent = total;
+                document.getElementById('statTotalBC').textContent = fmtN(totalBC);
+                document.getElementById('statOnline').textContent = online || '—';
+                const betsSnap = await getDocs(query(collection(db, 'brunobetHistory'), where('ts', '>=', today), limit(200)));
+                document.getElementById('statBets').textContent = betsSnap.size;
+            } catch (e) { console.warn('dashboard', e); }
+        }
+
+        // ── USERS ─────────────────────────────────────────
+        async function loadUsers() {
+            try {
+                const snap = await getDocs(query(collection(db, 'users'), orderBy('brunobetBalance', 'desc'), limit(100)));
+                allUsers = [];
+                snap.forEach(d => allUsers.push({ uid: d.id, ...d.data() }));
+                renderUsersTable(allUsers);
+            } catch (e) { console.warn('loadUsers', e); }
+        }
+
+        function renderUsersTable(users) {
+            const tbody = document.getElementById('usersTableBody');
+            if (!users.length) { tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Nenhum usuário encontrado</td></tr>'; return; }
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td>
+                        <div class="user-row-name">${esc(u.username || 'Sem nome')}</div>
+                        <div class="user-row-uid">${u.uid.slice(0, 16)}…</div>
+                        ${u.banned ? '<span class="chip chip-red">BANIDO</span>' : ''}
+                    </td>
+                    <td><span class="user-bal">${fmtN(u.brunobetBalance || 0)}</span></td>
+                    <td><span class="user-bal" style="color:var(--neon)">${fmtN(u.brunobankBalance || 0)}</span></td>
+                    <td><button class="user-action-btn" data-edituid="${u.uid}">✏️</button></td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('userSearch').addEventListener('input', e => {
+            const q = e.target.value.toLowerCase();
+            renderUsersTable(allUsers.filter(u => (u.username || '').toLowerCase().includes(q) || u.uid.includes(q)));
+        });
+
+        document.getElementById('usersTableBody').addEventListener('click', e => {
+            const btn = e.target.closest('[data-edituid]');
+            if (btn) openEditUser(btn.dataset.edituid);
+        });
+
+        function openEditUser(uid) {
+            const u = allUsers.find(x => x.uid === uid);
+            if (!u) return;
+            document.getElementById('editUserBody').innerHTML = `
+                <div class="form-group"><label class="form-label">Username</label><input class="form-input" id="editUsername" value="${esc(u.username || '')}" /></div>
+                <div class="form-group"><label class="form-label">BrunoBet Balance</label><input type="number" class="form-input" id="editBetBal" value="${u.brunobetBalance || 0}" /></div>
+                <div class="form-group"><label class="form-label">BrunoBank Balance</label><input type="number" class="form-input" id="editBankBal" value="${u.brunobankBalance || 0}" /></div>
+                <div class="form-group"><label class="form-label">BrunoGems</label><input type="number" class="form-input" id="editGems" value="${u.brunoGemsBalance || 0}" /></div>
+                <div class="form-group"><label class="form-label">Tickets</label><input type="number" class="form-input" id="editTickets" value="${u.ticketBalance || 0}" /></div>
+                <div class="form-group"><label class="form-label">XP</label><input type="number" class="form-input" id="editXP" value="${u.xp || 0}" /></div>
+                <div style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px;margin-bottom:12px;font-size:12px;color:var(--muted)">
+                    UID: ${u.uid}<br>Email: ${u.email || '—'}<br>Status: ${u.banned ? '🚫 Banido' : '✅ Ativo'}
+                </div>
+                <button class="btn-adm btn-green" id="btnSaveEditUser" data-uid="${uid}">💾 Salvar alterações</button>
+                ${u.banned
+                    ? `<button class="btn-adm" style="background:rgba(0,230,118,.2);color:var(--green);border:1px solid rgba(0,230,118,.3)" id="btnQuickUnban" data-uid="${uid}">✅ Desbanir</button>`
+                    : `<button class="btn-adm" style="background:rgba(255,50,50,.15);color:var(--red);border:1px solid rgba(255,50,50,.3)" id="btnQuickBan" data-uid="${uid}">🚫 Banir</button>`
+                }
+            `;
+            openModal('modalEditUser');
+        }
+
+        document.getElementById('editUserBody').addEventListener('click', async e => {
+            const saveBtn = e.target.closest('#btnSaveEditUser');
+            const banBtn = e.target.closest('#btnQuickBan');
+            const unbanBtn = e.target.closest('#btnQuickUnban');
+            if (saveBtn) {
+                const uid = saveBtn.dataset.uid;
+                try {
+                    const updates = {
+                        username: document.getElementById('editUsername').value.trim(),
+                        brunobetBalance: Number(document.getElementById('editBetBal').value),
+                        brunobankBalance: Number(document.getElementById('editBankBal').value),
+                        brunoGemsBalance: Number(document.getElementById('editGems').value),
+                        ticketBalance: Number(document.getElementById('editTickets').value),
+                        xp: Number(document.getElementById('editXP').value),
+                    };
+                    await updateDoc(doc(db, 'users', uid), updates);
+                    await admLog('edit_user', `Editou ${uid}: ${JSON.stringify(updates)}`);
+                    showToast('✅ Usuário atualizado!', 'success');
+                    closeModal('modalEditUser');
+                    await loadUsers();
+                } catch (e) { showToast('❌ ' + e.message, 'error'); }
+            }
+            if (banBtn) {
+                if (!confirm('Banir este usuário?')) return;
+                const uid = banBtn.dataset.uid;
+                await updateDoc(doc(db, 'users', uid), { banned: true });
+                await admLog('ban', `Baniu ${uid}`);
+                showToast('🚫 Usuário banido', 'success');
+                closeModal('modalEditUser');
+                await loadUsers();
+            }
+            if (unbanBtn) {
+                const uid = unbanBtn.dataset.uid;
+                await updateDoc(doc(db, 'users', uid), { banned: false });
+                await admLog('unban', `Desbanou ${uid}`);
+                showToast('✅ Usuário desbanido', 'success');
+                closeModal('modalEditUser');
+                await loadUsers();
+            }
+        });
+
+        // ── MINT ─────────────────────────────────────────
+        document.getElementById('btnDoMint').addEventListener('click', async () => {
+            const uid = document.getElementById('mintUid').value.trim();
+            const type = document.getElementById('mintType').value;
+            const amount = Number(document.getElementById('mintAmount').value);
+            const reason = document.getElementById('mintReason').value.trim();
+            if (!uid || !amount || amount <= 0) return showToast('❌ Preencha todos os campos', 'error');
+            try {
+                await updateDoc(doc(db, 'users', uid), { [type]: increment(amount) });
+                await addDoc(collection(db, 'mintLog'), { action: 'mint', uid, amount, type, reason, by: currentAdminUid, ts: serverTimestamp() });
+                await admLog('mint', `+${amount} ${type} → ${uid}. ${reason}`);
+                showToast(`🪙 +${fmtN(amount)} adicionado!`, 'success');
+                closeModal('modalMint');
+                loadFinanceiro();
+            } catch (e) { showToast('❌ ' + e.message, 'error'); }
+        });
+
+        // ── BURN ─────────────────────────────────────────
+        document.getElementById('btnDoBurn').addEventListener('click', async () => {
+            const uid = document.getElementById('burnUid').value.trim();
+            const type = document.getElementById('burnType').value;
+            const amount = Number(document.getElementById('burnAmount').value);
+            const reason = document.getElementById('burnReason').value.trim();
+            if (!uid || !amount || amount <= 0) return showToast('❌ Preencha todos os campos', 'error');
+            try {
+                await updateDoc(doc(db, 'users', uid), { [type]: increment(-amount) });
+                await addDoc(collection(db, 'mintLog'), { action: 'burn', uid, amount, type, reason, by: currentAdminUid, ts: serverTimestamp() });
+                await admLog('burn', `-${amount} ${type} de ${uid}. ${reason}`);
+                showToast(`🔥 -${fmtN(amount)} removido!`, 'success');
+                closeModal('modalBurn');
+                loadFinanceiro();
+            } catch (e) { showToast('❌ ' + e.message, 'error'); }
+        });
+
+        // ── RESET ─────────────────────────────────────────
+        document.getElementById('btnDoReset').addEventListener('click', async () => {
+            const uid = document.getElementById('resetUid').value.trim();
+            const type = document.getElementById('resetType').value;
+            if (!uid) return showToast('❌ Informe o UID', 'error');
+            if (!confirm(`Zerar ${type} do usuário ${uid}?`)) return;
+            try {
+                await updateDoc(doc(db, 'users', uid), { [type]: 0 });
+                await admLog('reset', `Zerou ${type} de ${uid}`);
+                showToast('✅ Saldo zerado!', 'success');
+                closeModal('modalReset');
+                loadUsers();
+            } catch (e) { showToast('❌ ' + e.message, 'error'); }
+        });
+
+        // ── BAN ──────────────────────────────────────────
+        document.getElementById('btnDoBan').addEventListener('click', async () => {
+            const uid = document.getElementById('banUid').value.trim();
+            const action = document.getElementById('banAction').value;
+            const reason = document.getElementById('banReason').value.trim();
+            if (!uid) return showToast('❌ Informe o UID', 'error');
+            try {
+                await updateDoc(doc(db, 'users', uid), { banned: action === 'ban' });
+                await admLog(action, `${action === 'ban' ? 'Baniu' : 'Desbanou'} ${uid}. ${reason}`);
+                showToast(action === 'ban' ? '🚫 Usuário banido!' : '✅ Usuário desbanido!', 'success');
+                closeModal('modalBan');
+                loadUsers();
+            } catch (e) { showToast('❌ ' + e.message, 'error'); }
+        });
+
+        // ── FINANCEIRO ────────────────────────────────────
+        async function loadFinanceiro() {
+            try {
+                const snap = await getDocs(query(collection(db, 'transfers'), orderBy('createdAt', 'desc'), limit(30)));
+                const tbody = document.getElementById('transfersBody');
+                if (snap.empty) { tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Sem transferências</td></tr>'; }
+                else tbody.innerHTML = snap.docs.map(d => {
+                    const t = d.data(), dt = t.createdAt?.toDate?.() || new Date();
+                    return `<tr>
+                        <td style="font-size:12px;color:var(--text2)">${esc((t.fromUsername || t.from || '—').slice(0, 12))}</td>
+                        <td style="font-size:12px;color:var(--text2)">${esc((t.toUsername || t.to || '—').slice(0, 12))}</td>
+                        <td><span class="user-bal">${fmtN(t.amount || 0)}</span></td>
+                        <td style="font-size:11px;color:var(--muted)">${fmtDate(dt)}</td>
+                    </tr>`;
+                }).join('');
+            } catch (e) { console.warn(e); }
+            try {
+                const snap = await getDocs(query(collection(db, 'mintLog'), orderBy('ts', 'desc'), limit(20)));
+                const list = document.getElementById('mintLogList');
+                if (snap.empty) { list.innerHTML = '<div class="empty-state">Nenhum registro</div>'; return; }
+                let tm = 0, tb = 0;
+                list.innerHTML = snap.docs.map(d => {
+                    const l = d.data(), isMint = l.action === 'mint';
+                    if (isMint) tm += l.amount || 0; else tb += l.amount || 0;
+                    return `<div class="log-item">
+                        <div class="log-dot ${isMint ? 'gold' : 'red'}"></div>
+                        <div class="log-text"><strong>${isMint ? '🪙 Cunhado' : '🔥 Queimado'}</strong> ${fmtN(l.amount || 0)}<br>
+                            <span style="font-size:11px;color:var(--muted)">${esc(l.reason || '—')} · ${l.uid?.slice(0, 12) || '—'}</span>
+                        </div>
+                        <div class="log-time">${l.ts ? fmtDate(l.ts.toDate()) : '—'}</div>
+                    </div>`;
+                }).join('');
+                document.getElementById('statMinted').textContent = fmtN(tm);
+                document.getElementById('statBurned').textContent = fmtN(tb);
+            } catch (e) { console.warn(e); }
+        }
+
+        // ── NOTIFICAÇÕES (tab) ────────────────────────────
+        document.getElementById('notifTarget').addEventListener('change', e => {
+            document.getElementById('notifUserGroup').style.display = e.target.value === 'user' ? 'block' : 'none';
+        });
+
+        document.getElementById('btnSendNotif').addEventListener('click', async () => {
+            const target = document.getElementById('notifTarget').value;
+            const title = document.getElementById('notifTitle').value.trim();
+            const msg = document.getElementById('notifMsg').value.trim();
+            const type = document.getElementById('notifType').value;
+            if (!title || !msg) return showToast('❌ Preencha título e mensagem', 'error');
+            try {
+                if (target === 'global') {
+                    const snap = await getDocs(collection(db, 'users'));
+                    const batch = [];
+                    snap.forEach(d => batch.push(addDoc(collection(db, 'notifications'), { toUid: d.id, title, msg, type, read: false, createdAt: serverTimestamp(), from: 'adm' })));
+                    await Promise.all(batch);
+                    await addDoc(collection(db, 'notifSentLog'), { target: 'global', title, msg, type, by: currentAdminUid, ts: serverTimestamp() });
+                    showToast(`📢 Enviado para ${batch.length} usuários!`, 'success');
+                } else {
+                    const uid = document.getElementById('notifUserUid').value.trim();
+                    if (!uid) return showToast('❌ Informe o UID', 'error');
+                    await addDoc(collection(db, 'notifications'), { toUid: uid, title, msg, type, read: false, createdAt: serverTimestamp(), from: 'adm' });
+                    await addDoc(collection(db, 'notifSentLog'), { target: uid, title, msg, type, by: currentAdminUid, ts: serverTimestamp() });
+                    showToast('✅ Notificação enviada!', 'success');
+                }
+                await admLog('notif', `"${title}" → ${target}`);
+                document.getElementById('notifTitle').value = '';
+                document.getElementById('notifMsg').value = '';
+                loadNotifLog(); loadBellHistory();
+            } catch (e) { showToast('❌ ' + e.message, 'error'); }
+        });
+
+        async function loadNotifLog() {
+            try {
+                const snap = await getDocs(query(collection(db, 'notifSentLog'), orderBy('ts', 'desc'), limit(20)));
+                const list = document.getElementById('notifSentList');
+                if (snap.empty) { list.innerHTML = '<div class="empty-state">Nenhuma notificação enviada ainda</div>'; return; }
+                list.innerHTML = snap.docs.map(d => {
+                    const l = d.data();
+                    return `<div class="log-item">
+                        <div class="log-dot neon"></div>
+                        <div class="log-text"><strong>${esc(l.title || '—')}</strong><br>
+                            <span style="font-size:11px;color:var(--muted)">${l.target === 'global' ? '👥 Global' : '👤 ' + esc(l.target?.slice(0, 14) || '')} · ${l.type || ''}</span>
+                        </div>
+                        <div class="log-time">${l.ts ? fmtDate(l.ts.toDate()) : '—'}</div>
+                    </div>`;
+                }).join('');
+            } catch (e) { console.warn(e); }
+        }
+
+        // ── SISTEMA ───────────────────────────────────────
+        async function loadSystemConfig() {
+            try {
+                const cfgDoc = await getDoc(doc(db, 'system_config', 'main'));
+                const cfg = cfgDoc.exists() ? cfgDoc.data() : {};
+                document.getElementById('toggleMaintenance').checked = cfg.maintenance || false;
+                document.getElementById('crashMin').value = cfg.crashMin || 1.01;
+                document.getElementById('crashMax').value = cfg.crashMax || 100;
+                document.getElementById('maxBalance').value = cfg.maxBalance || 9999999;
+                document.getElementById('referralBonus').value = cfg.referralBonus || 500;
+                const games = [
+                    { key: 'crash', name: '💥 Crash', desc: 'Jogo do multiplicador' },
+                    { key: 'dice', name: '🎲 Dado', desc: 'Jogo do dado' },
+                    { key: 'fortune', name: '🎡 Fortune Wheel', desc: 'Roleta da fortuna' },
+                    { key: 'sports', name: '⚽ Futebol', desc: 'Apostas esportivas' },
+                    { key: 'sala', name: '🏠 Sala', desc: 'Sala multiplayer' },
+                ];
+                document.getElementById('gameToggles').innerHTML = games.map(g => `
+                    <div class="toggle-row">
+                        <div class="toggle-info">
+                            <div class="toggle-name">${g.name}</div>
+                            <div class="toggle-desc">${g.desc}</div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" class="game-toggle" data-game="${g.key}" ${cfg['game_' + g.key] !== false ? 'checked' : ''} />
+                            <span class="toggle-track"></span>
+                        </label>
+                    </div>
+                `).join('');
+            } catch (e) { console.warn('sys cfg', e); }
+        }
+
+        document.getElementById('toggleMaintenance').addEventListener('change', async e => {
+            try {
+                await setDoc(doc(db, 'system_config', 'main'), { maintenance: e.target.checked }, { merge: true });
+                await admLog('config', `Manutenção: ${e.target.checked}`);
+                showToast(e.target.checked ? '🚧 Manutenção ativada' : '✅ Manutenção desativada', 'success');
+            } catch (err) { showToast('❌ ' + err.message, 'error'); }
+        });
+
+        document.getElementById('gameToggles').addEventListener('change', async e => {
+            const toggle = e.target.closest('.game-toggle');
+            if (!toggle) return;
+            const game = toggle.dataset.game, val = toggle.checked;
+            try {
+                await setDoc(doc(db, 'system_config', 'main'), { ['game_' + game]: val }, { merge: true });
+                await admLog('config', `Jogo ${game}: ${val ? 'ativado' : 'desativado'}`);
+                showToast(`${val ? '✅' : '❌'} ${game} ${val ? 'ativado' : 'desativado'}`, 'success');
+            } catch (err) { showToast('❌ ' + err.message, 'error'); }
+        });
+
+        document.getElementById('btnSaveCrash').addEventListener('click', async () => {
+            const min = parseFloat(document.getElementById('crashMin').value);
+            const max = parseFloat(document.getElementById('crashMax').value);
+            if (isNaN(min) || isNaN(max)) return showToast('❌ Valores inválidos', 'error');
+            try {
+                await setDoc(doc(db, 'system_config', 'main'), { crashMin: min, crashMax: max }, { merge: true });
+                await admLog('config', `Crash: min=${min} max=${max}`);
+                showToast('💾 Configuração salva!', 'success');
+            } catch (e) { showToast('❌ ' + e.message, 'error'); }
+        });
+
+        document.getElementById('btnSaveSystem').addEventListener('click', async () => {
+            const maxBal = Number(document.getElementById('maxBalance').value);
+            const refBonus = Number(document.getElementById('referralBonus').value);
+            try {
+                await setDoc(doc(db, 'system_config', 'main'), { maxBalance: maxBal, referralBonus: refBonus }, { merge: true });
+                await admLog('config', `Limites: maxBalance=${maxBal} referralBonus=${refBonus}`);
+                showToast('💾 Limites salvos!', 'success');
+            } catch (e) { showToast('❌ ' + e.message, 'error'); }
+        });
+
+        // ── LOGS ─────────────────────────────────────────
+        async function loadLogs(tab) {
+            const colMap = { adm: 'admLog', mint: 'mintLog', notif: 'notifSentLog' };
+            const colName = colMap[tab] || 'admLog';
+            const list = document.getElementById('logContent');
+            list.innerHTML = '<div class="empty-state">Carregando...</div>';
+            try {
+                const snap = await getDocs(query(collection(db, colName), orderBy('ts', 'desc'), limit(50)));
+                if (snap.empty) { list.innerHTML = '<div class="empty-state">Nenhum registro</div>'; return; }
+                const colorMap = { mint: 'gold', burn: 'red', ban: 'red', unban: 'green', edit_user: 'neon', config: 'neon', notif: 'neon', reset: 'red' };
+                list.innerHTML = snap.docs.map(d => {
+                    const l = d.data();
+                    const color = colorMap[l.action || l.type] || 'neon';
+                    const text = l.description || l.msg || l.title || l.action || l.type || '—';
+                    return `<div class="log-item">
+                        <div class="log-dot ${color}"></div>
+                        <div class="log-text">${esc(text)}</div>
+                        <div class="log-time">${l.ts ? fmtDate(l.ts.toDate()) : '—'}</div>
+                    </div>`;
+                }).join('');
+            } catch (e) { list.innerHTML = `<div class="empty-state">Erro: ${e.message}</div>`; }
+        }
+
+        document.getElementById('logTabNav').addEventListener('click', e => {
+            const btn = e.target.closest('[data-logtab]');
+            if (!btn) return;
+            document.querySelectorAll('#logTabNav .tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            loadLogs(btn.dataset.logtab);
+        });
+
+        // ── ADM LOG ───────────────────────────────────────
+        async function admLog(action, description) {
+            try {
+                await addDoc(collection(db, 'admLog'), { action, description, by: currentAdminUid, ts: serverTimestamp() });
+            } catch (e) { console.warn('admLog', e); }
+        }
+    </script>
+</body>
+
+</html>

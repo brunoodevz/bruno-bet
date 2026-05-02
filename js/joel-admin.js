@@ -1,4 +1,4 @@
-// ═══════════════════════════════════════════════════════
+ // ═══════════════════════════════════════════════════════
 //  joel-admin.js — BrunoBet
 //  Script para DESBLOQUEAR / BLOQUEAR a edição Joel Cassino
 //

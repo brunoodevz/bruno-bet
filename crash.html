@@ -553,7 +553,11 @@
                 Voltar</a>
             <div class="page-title">📈 Crash</div>
         </div>
-        <div class="balance-chip" id="headerBal">🪙 —</div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+            <div class="balance-chip" id="headerBank" style="font-size:11px;color:var(--gold);background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.25);">🏦 —</div>
+            <div class="balance-chip" id="headerTickets" style="font-size:11px;color:#00e676;background:rgba(0,230,118,0.1);border:1px solid rgba(0,230,118,0.3);">🎟️ —</div>
+            <div class="balance-chip" id="headerBal">🪙 —</div>
+        </div>
     </div>
 
     <!-- History strip (last rounds) -->
@@ -647,17 +651,30 @@
     </nav>
 
     <script type="module">
-        import { guardPage, formatBC, showToast, applyResult, db, doc, getDoc, requireTicket } from "./js/main.js";
+        import { guardPage, formatBC, showToast, db, doc, getDoc, runTransaction, requireTicket } from "./js/main.js";
 
         // ── Auth ──────────────────────────────────────────────────
         const { user } = await guardPage();
         const uid = user.uid;
         let currentBalance = 0;
+        let crashGlobalBank = null;
 
         async function refreshBal() {
             const snap = await getDoc(doc(db, "users", uid));
-            currentBalance = snap.data()?.brunobetBalance ?? 0;
+            const data = snap.data() || {};
+            currentBalance = data?.brunobetBalance ?? 0;
             document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
+            // Tickets no header
+            const tickets = data?.ticketBalance ?? 0;
+            const headerTickets = document.getElementById("headerTickets");
+            if (headerTickets) headerTickets.textContent = `🎟️ ${tickets}`;
+            // Carrega banca global (users/{uid}.gameBankData)
+            const bankData = data?.gameBankData ?? null;
+            if (bankData && bankData.remaining > 0) {
+                crashGlobalBank = { ...bankData };
+            } else {
+                crashGlobalBank = null;
+            }
         }
         await refreshBal();
         document.getElementById("loader").style.display = "none";
@@ -980,9 +997,30 @@
             // User lost if bet and didn't cash out
             if (betPlaced && !cashedOut) {
                 showResult(`💥 Crashou em ${mult.toFixed(2)}× — Perdeu BC ${formatBC(userBet)}`, "lose");
-                applyResult(uid, -userBet, "Crash", { bet: userBet, mult: mult.toFixed(2), won: false })
-                    .then(bal => { currentBalance = bal; document.getElementById("headerBal").textContent = `🪙 ${formatBC(bal)}`; });
                 showToast(`CRASH ${mult.toFixed(2)}× — Perdeu BC ${formatBC(userBet)}`, "lose");
+                // Deduz da banca global
+                if (crashGlobalBank) {
+                    const newRemaining = Math.max(0, crashGlobalBank.remaining - userBet);
+                    runTransaction(db, async (transaction) => {
+                        const userRef = doc(db, "users", uid);
+                        const snap = await transaction.get(userRef);
+                        if (!snap.exists()) return;
+                        const bankData = snap.data().gameBankData;
+                        transaction.update(userRef, {
+                            gameBankData: bankData ? {
+                                allocated: bankData.allocated,
+                                remaining: newRemaining,
+                                updatedAt: Date.now(),
+                            } : null
+                        });
+                    }).catch(e => console.warn("crash doCrash bank save:", e));
+                    crashGlobalBank.remaining = newRemaining;
+                    if (crashGlobalBank.remaining <= 0) {
+                        crashGlobalBank = null;
+                        showToast("Banca esgotada! Aloque uma nova banca em Jogos.", "lose");
+                    }
+                    updateCrashBankDisplay();
+                }
             }
 
             pushHistory(mult);
@@ -997,16 +1035,34 @@
             if (!betPlaced || cashedOut || phase !== PHASES.RUNNING) return;
             cashedOut = true;
 
-            const winnings = +(userBet * mult).toFixed(2);
-            const net = +(winnings - userBet).toFixed(2);
+            const winnings = Math.floor(userBet * mult);
+            const net = winnings - userBet;
 
             showResult(`✅ Sacou em ${mult.toFixed(2)}× — +BC ${formatBC(net)}`, "win");
             showToast(`Sacou ${mult.toFixed(2)}× ! +BC ${formatBC(net)}`, "win");
 
-            currentBalance = await applyResult(uid, net, "Crash", {
-                bet: userBet, mult: mult.toFixed(2), won: true,
-            });
-            document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)}`;
+            // Deduz aposta e credita ganhos na banca global
+            if (crashGlobalBank) {
+                const newRemaining = Math.max(0, crashGlobalBank.remaining - userBet + winnings);
+                try {
+                    await runTransaction(db, async (transaction) => {
+                        const userRef = doc(db, "users", uid);
+                        const snap = await transaction.get(userRef);
+                        if (!snap.exists()) return;
+                        const bankData = snap.data().gameBankData;
+                        if (!bankData) return;
+                        transaction.update(userRef, {
+                            gameBankData: {
+                                allocated: bankData.allocated,
+                                remaining: newRemaining <= 0 ? 0 : newRemaining,
+                                updatedAt: Date.now(),
+                            }
+                        });
+                    });
+                    crashGlobalBank.remaining = newRemaining;
+                } catch(e) { console.warn("crash doCashout bank save:", e); }
+                updateCrashBankDisplay();
+            }
             updateActionBtn();
         }
 
@@ -1018,12 +1074,12 @@
                 return;
             }
 
-            // Relê saldo real do Firestore para garantir que está atualizado
-            const { getDoc, doc: firestoreDoc } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
-            const snap = await getDoc(firestoreDoc(db, "users", uid));
-            const realBalance = snap.data()?.brunobetBalance ?? 0;
-            if (betVal > realBalance) {
-                showToast("Saldo insuficiente!", "lose");
+            if (!crashGlobalBank) {
+                showToast("Aloque uma banca em Jogos primeiro!", "lose");
+                return;
+            }
+            if (betVal > crashGlobalBank.remaining) {
+                showToast(`Aposta maior que a banca! (${formatBC(crashGlobalBank.remaining)} BC restantes)`, "lose");
                 return;
             }
 
@@ -1031,16 +1087,30 @@
             if (remainingTickets === null) {
                 return;
             }
+            // Atualiza ticket display
+            const headerTickets = document.getElementById("headerTickets");
+            if (headerTickets) headerTickets.textContent = `🎟️ ${remainingTickets}`;
 
-            // Atualiza saldo local e reserva a aposta — NÃO mexe no Firestore ainda.
-            // applyResult() no fim do jogo (ganhou ou perdeu) é quem deduz/credita tudo.
-            currentBalance = realBalance;
             betPlaced = true;
             userBet = betVal;
-            document.getElementById("headerBal").textContent = `🪙 ${formatBC(currentBalance)} (apostando ${formatBC(betVal)})`;
-
+            updateCrashBankDisplay();
             updateActionBtn();
             showToast(`Apostou BC ${formatBC(betVal)} — Boa sorte!`, "info");
+        }
+
+        // ── Banca Global dos Games ────────────────────────────────
+        function updateCrashBankDisplay() {
+            const el = document.getElementById("crashBankInfo");
+            const headerBank = document.getElementById("headerBank");
+            if (crashGlobalBank && crashGlobalBank.remaining > 0) {
+                const pct = crashGlobalBank.remaining / crashGlobalBank.allocated;
+                const color = pct < 0.3 ? "#ff3b5c" : pct < 0.6 ? "#f5c842" : "#00e676";
+                if (el) el.innerHTML = `<span style="color:${color}">💰 Banca: <strong>${formatBC(crashGlobalBank.remaining)}</strong> <span style="opacity:.6">/ ${formatBC(crashGlobalBank.allocated)} BC</span></span>`;
+                if (headerBank) { headerBank.textContent = `🏦 ${formatBC(crashGlobalBank.remaining)} BC`; headerBank.style.color = pct < 0.3 ? "#ff3b5c" : "var(--gold)"; }
+            } else {
+                if (el) el.innerHTML = `💰 Banca: — <span style="opacity:.6">(<a href="games.html" style="color:var(--gold)">aloque em Jogos</a>)</span>`;
+                if (headerBank) { headerBank.textContent = "🏦 Sem banca"; headerBank.style.color = "var(--muted)"; }
+            }
         }
 
         // ── Action button logic ───────────────────────────────────
@@ -1086,15 +1156,6 @@
             }
         }, 100);
 
-        // ── Crash action dispatch ────────────────────────────────
-        window.crashAction = async function () {
-            if (phase === PHASES.WAITING && !betPlaced) {
-                await placeBet();
-            } else if (phase === PHASES.RUNNING && betPlaced && !cashedOut) {
-                await doCashout();
-            }
-        };
-
         // ── Result banner ─────────────────────────────────────────
         function showResult(text, type) {
             const el = document.getElementById("resultBanner");
@@ -1119,88 +1180,18 @@
             autoVal = parseFloat(e.target.value) || 2.0;
         });
 
-        // ── Banca Global dos Games ────────────────────────────────
-        // A banca é gerenciada em games.html (gameBanks/{uid}.globalGames)
-        // Aqui apenas lemos e exibimos
-
-        let crashGlobalBank = null;
-
-        async function loadCrashGlobalBank() {
-            try {
-                const snap = await getDoc(doc(db, "gameBanks", uid));
-                if (snap.exists() && snap.data().globalGames && snap.data().globalGames.remaining > 0) {
-                    crashGlobalBank = { ...snap.data().globalGames };
-                }
-            } catch(e) {}
-            updateCrashBankDisplay();
-        }
-
-        async function saveCrashGlobalBank() {
-            if (!crashGlobalBank) return;
-            try {
-                await setDoc(doc(db, "gameBanks", uid), {
-                    globalGames: { allocated: crashGlobalBank.allocated, remaining: crashGlobalBank.remaining, updatedAt: Date.now() }
-                }, { merge: true });
-            } catch(e) {}
-        }
-
-        function updateCrashBankDisplay() {
-            const el = document.getElementById("crashBankInfo");
-            if (!el) return;
-            if (crashGlobalBank) {
-                const pct = crashGlobalBank.remaining / crashGlobalBank.allocated;
-                const color = pct < 0.3 ? "#ff3b5c" : pct < 0.6 ? "#f5c842" : "#00e676";
-                el.innerHTML = `<span style="color:${color}">💰 Banca: <strong>${formatBC(crashGlobalBank.remaining)}</strong> <span style="opacity:.6">/ ${formatBC(crashGlobalBank.allocated)} BC</span></span>`;
-            } else {
-                el.innerHTML = `💰 Banca: — <span style="opacity:.6">(<a href="games.html" style="color:var(--gold)">aloque em Jogos</a>)</span>`;
-            }
-        }
-
-        await loadCrashGlobalBank();
-
-        // Sobrescreve crashAction para validar banca global
-        const _origCrashAction = window.crashAction;
+        // ── Crash action dispatch ────────────────────────────────
         window.crashAction = async function () {
             if (phase === PHASES.WAITING && !betPlaced) {
-                if (!crashGlobalBank) { showToast("Aloque uma banca em Jogos primeiro!", "lose"); return; }
-                const betVal = Math.floor(parseFloat(document.getElementById("crashBet").value));
-                if (betVal > crashGlobalBank.remaining) {
-                    showToast(`Aposta maior que a banca! (${formatBC(crashGlobalBank.remaining)} BC restantes)`, "lose");
-                    return;
-                }
-            }
-            await _origCrashAction();
-        };
-
-        // Atualiza banca após cashout
-        const _origDoCashout = doCashout;
-        doCashout = async function () {
-            const multBefore = mult;
-            const betBefore = userBet;
-            await _origDoCashout();
-            if (crashGlobalBank) {
-                const net = Math.floor(betBefore * multBefore - betBefore);
-                crashGlobalBank.remaining = Math.max(0, crashGlobalBank.remaining + net);
-                await saveCrashGlobalBank();
-                updateCrashBankDisplay();
-            }
-        };
-
-        // Atualiza banca após crash (perda)
-        const _origDoCrash = doCrash;
-        doCrash = function (elapsed) {
-            const hadBet = betPlaced;
-            const betAmt = userBet;
-            _origDoCrash(elapsed);
-            if (crashGlobalBank && hadBet) {
-                crashGlobalBank.remaining = Math.max(0, crashGlobalBank.remaining - betAmt);
-                saveCrashGlobalBank();
-                updateCrashBankDisplay();
+                await placeBet();
+            } else if (phase === PHASES.RUNNING && betPlaced && !cashedOut) {
+                await doCashout();
             }
         };
 
         // ── Start ─────────────────────────────────────────────────
         startWaiting();
+        updateCrashBankDisplay();
     </script>
     <script type="module" src="js/bloqueio-firebase.js"></script>
 </body>

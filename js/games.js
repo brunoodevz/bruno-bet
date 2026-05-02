@@ -434,6 +434,7 @@ let selectedHorse = null,
 
 // Gera odds com margem da casa: odd real = odd_justa * (1 - house_edge)
 // house_edge ~18% → RTP ~82%
+// Retorna { odds, probs } para que pickHorseWinner use as probabilidades reais
 function generateHorseOdds() {
   const HOUSE_EDGE = 0.18;
   // Probabilidades "justas" aleatórias que somam 1
@@ -441,21 +442,32 @@ function generateHorseOdds() {
   const total = rawProbs.reduce((s, v) => s + v, 0);
   const probs = rawProbs.map((p) => p / total);
   // Odds com margem: odd = (1 / prob) * (1 - house_edge), clampadas em [1.3, 3.5]
-  return probs.map((p) =>
+  const odds = probs.map((p) =>
     Math.min(3.5, Math.max(1.3, +((1 / p) * (1 - HOUSE_EDGE)).toFixed(2))),
   );
+  // Guarda probabilidades reais para uso no sorteio (sem house edge)
+  generateHorseOdds._lastProbs = probs;
+  return odds;
 }
 
-// Sorteia vencedor com probabilidade proporcional ao inverso das odds
+// Sorteia vencedor com as probabilidades REAIS (não com as odds pagas)
+// Isso garante justiça: se cavalo A tem 40% de chance real, ganha 40% das vezes
 function pickHorseWinner(odds) {
-  const weights = odds.map((o) => 1 / o);
-  const total = weights.reduce((s, w) => s + w, 0);
-  let roll = Math.random() * total;
-  for (let i = 0; i < weights.length; i++) {
-    roll -= weights[i];
+  const probs = generateHorseOdds._lastProbs;
+  if (!probs || probs.length !== odds.length) {
+    // fallback: usa inverso das odds
+    const weights = odds.map((o) => 1 / o);
+    const total = weights.reduce((s, w) => s + w, 0);
+    let roll = Math.random() * total;
+    for (let i = 0; i < weights.length; i++) { roll -= weights[i]; if (roll <= 0) return i; }
+    return weights.length - 1;
+  }
+  let roll = Math.random();
+  for (let i = 0; i < probs.length; i++) {
+    roll -= probs[i];
     if (roll <= 0) return i;
   }
-  return weights.length - 1;
+  return probs.length - 1;
 }
 
 function initHorse() {
@@ -919,6 +931,10 @@ window.startMines = async () => {
       `Aposta maior que a banca! (${formatBC(globalBank.remaining)} BC)`,
       "lose",
     );
+    return;
+  }
+  const remainingTickets = await requireTicket(uid);
+  if (remainingTickets === null) {
     return;
   }
   const mines = new Set();

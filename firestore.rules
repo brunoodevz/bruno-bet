@@ -15,7 +15,7 @@ service cloud.firestore {
     }
 
     function isAdm() {
-      return isLoggedIn() && request.auth.uid == "6jT6B1R7grNkzDrWt2yQh6YWodE3";
+      return isLoggedIn() && request.auth.uid == "7G74TfIcLXPieUF3nwL8y1CFVH03";
     }
 
     function hasUid(data) {
@@ -382,6 +382,7 @@ service cloud.firestore {
     // ════════════════════════════════════════
 
     match /missions/{id} {
+      allow read, write: if isAdm();
       allow read, write: if isLoggedIn()
         && resource.data.uid == request.auth.uid;
       allow create: if isLoggedIn()
@@ -399,6 +400,7 @@ service cloud.firestore {
     }
 
     match /inventario/{id} {
+      allow read, write: if isAdm();
       allow read, write: if isLoggedIn()
         && resource.data.uid == request.auth.uid;
       allow create: if isLoggedIn()
@@ -421,14 +423,15 @@ service cloud.firestore {
     // ════════════════════════════════════════
 
     match /brunobetHistory/{docId} {
-      allow read: if isLoggedIn()
-        && hasUid(resource.data)
-        && resource.data.uid == request.auth.uid;
+      allow read: if isAdm()
+        || (isLoggedIn()
+          && hasUid(resource.data)
+          && resource.data.uid == request.auth.uid);
 
       allow create: if isLoggedIn()
         && request.resource.data.uid == request.auth.uid;
 
-      allow update, delete: if false;
+      allow update, delete: if isAdm();
     }
 
     match /brunobetMissions/{missionId} {
@@ -457,13 +460,13 @@ service cloud.firestore {
 
     // ── gemsHistory: histórico imutável de BG ──────────────────
     match /gemsHistory/{docId} {
-      allow read: if isLoggedIn()
-        && resource.data.uid == request.auth.uid;
+      allow read: if isAdm()
+        || (isLoggedIn() && resource.data.uid == request.auth.uid);
 
       allow create: if isLoggedIn()
         && request.resource.data.uid == request.auth.uid;
 
-      allow update, delete: if false;
+      allow update, delete: if isAdm();
     }
 
 

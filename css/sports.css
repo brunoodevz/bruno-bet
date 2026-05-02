@@ -951,13 +951,32 @@ body::before {
 
 /* Live sim */
 .room-sim-live {
-  background: rgba(255, 59, 92, 0.06);
-  border: 1px solid rgba(255, 59, 92, 0.2);
-  border-radius: 14px;
-  padding: 14px;
-  margin-bottom: 12px;
+  background: rgba(255, 59, 48, 0.1);
+  border: 1px solid rgba(255, 59, 48, 0.3);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 8px 0;
+  font-size: 12px;
+  color: #ff3b30;
   text-align: center;
 }
+
+/* Responsive adjustments for mobile */
+@media (max-width: 480px) {
+  .multi-team-pick-row {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .multi-team-vs {
+    padding-top: 0;
+    padding-bottom: 8px;
+  }
+  .modal-box {
+    padding: 20px 16px 28px;
+  }
+}
+
+
 .multi-sim-score {
   font-family: "Orbitron", sans-serif;
   font-size: 22px;
@@ -977,3 +996,62 @@ body::before {
   border-radius: 4px;
   overflow: hidden;
 }
+
+/* ── Multi room: fixed bet amount line ── */
+.multi-room-meta span strong { color: var(--gold); }
+
+/* ── Datetime input ── */
+input[type="datetime-local"] {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: 'Rajdhani', sans-serif;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: dark;
+}
+input[type="datetime-local"]:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+/* ── Multi sim progress bar ── */
+.multi-sim-progress {
+  width: 100%;
+  height: 4px;
+  background: rgba(255,255,255,.08);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+/* ── Room modal fixed bet info ── */
+.room-fixed-bet-info {
+  text-align: center;
+  padding: 8px 12px;
+  margin: 8px 0;
+  background: rgba(245,200,66,.08);
+  border: 1px solid rgba(245,200,66,.2);
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--gold);
+  font-family: 'Orbitron', sans-serif;
+}
+
+/* ── Player row: highlight current user ── */
+.room-player-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  font-size: 13px;
+  gap: 8px;
+}
+.room-player-name { color: var(--text); font-weight: 600; font-family: 'Rajdhani', sans-serif; }
+.room-player-bet  { color: var(--muted); font-size: 11px; text-align: right; }
