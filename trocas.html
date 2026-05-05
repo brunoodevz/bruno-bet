@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BrunoBet — Stand de Trocas</title>
+  <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/shared.css" />
+  <style>
+    @keyframes floatUp {
+      0% {
+        transform: translateY(100%) scale(0);
+        opacity: .6;
+      }
+
+      100% {
+        transform: translateY(-120%) scale(1.5);
+        opacity: 0;
+      }
+    }
+
+    @keyframes tradePulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.3), 0 0 16px rgba(255, 140, 0, 0.15);
+      }
+
+      50% {
+        box-shadow: 0 0 0 3px rgba(255, 170, 0, 0.6), 0 0 28px rgba(255, 140, 0, 0.35);
+      }
+    }
+
+    @keyframes standGlow {
+
+      0%,
+      100% {
+        opacity: 0.5;
+      }
+
+      50% {
+        opacity: 0.9;
+      }
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(18px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes badgePop {
+      0% {
+        transform: scale(0.7);
+        opacity: 0;
+      }
+
+      70% {
+        transform: scale(1.1);
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes spin360 {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    body {
+      overflow-x: hidden;
+    }
+
+    #pageBg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(160deg, #100800 0%, #1c1000 40%, #120c00 70%, #0a0800 100%);
+      pointer-events: none;
+    }
+
+    #standParticles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .page-header,
+    .page-content,
+    nav {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Page header ─── */
+    .trade-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 16px 8px;
+      border-bottom: 1px solid rgba(255, 140, 0, 0.18);
+      background: linear-gradient(180deg, rgba(255, 120, 0, 0.07) 0%, transparent 100%);
+    }
+
+    .trade-header-icon {
+      font-size: 36px;
+      filter: drop-shadow(0 0 10px rgba(255, 165, 0, 0.7));
+    }
+
+    .trade-header-text h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 26px;
+      color: #ffc107;
+      letter-spacing: 2px;
+      line-height: 1;
+      text-shadow: 0 0 14px rgba(255, 193, 7, 0.5);
+      margin: 0;
+    }
+
+    .trade-header-text p {
+      font-size: 11px;
+      color: #8d6e37;
+      margin: 2px 0 0;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Info banner ─── */
+    .trade-info-banner {
+      margin: 14px 16px 0;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(255, 140, 0, 0.07);
+      border: 1px solid rgba(255, 140, 0, 0.22);
+      font-size: 12px;
+      color: #c9954a;
+      line-height: 1.6;
+      animation: slideIn 0.4s ease both;
+    }
+
+    .trade-info-banner strong {
+      color: #ffc107;
+    }
+
+    /* ── Tabs ─── */
+    .trade-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 14px 16px 0;
+    }
+
+    .trade-tab {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 140, 0, 0.18);
+      background: rgba(255, 140, 0, 0.04);
+      color: #8d6e37;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: 'Rajdhani', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .trade-tab.active {
+      border-color: rgba(255, 193, 7, 0.55);
+      background: rgba(255, 193, 7, 0.10);
+      color: #ffc107;
+      box-shadow: 0 0 10px rgba(255, 193, 7, 0.15);
+    }
+
+    .trade-tab:hover:not(.active) {
+      border-color: rgba(255, 140, 0, 0.35);
+      color: #c9954a;
+    }
+
+    /* ── Sections ─── */
+    .trade-section {
+      display: none;
+      padding: 14px 16px;
+      animation: slideIn 0.3s ease both;
+    }
+
+    .trade-section.active {
+      display: block;
+    }
+
+    /* ── My pets offer grid ─── */
+    .my-pets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 400px) {
+      .my-pets-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .pet-select-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 140, 0, 0.14);
+      background: rgba(20, 15, 5, 0.7);
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      text-align: center;
+    }
+
+    .pet-select-card:hover {
+      border-color: rgba(255, 165, 0, 0.4);
+      background: rgba(255, 120, 0, 0.06);
+      transform: translateY(-2px);
+    }
+
+    .pet-select-card.selected {
+      border-color: #ffc107;
+      background: rgba(255, 193, 7, 0.10);
+      box-shadow: 0 0 12px rgba(255, 193, 7, 0.25);
+      animation: tradePulse 2s ease-in-out infinite;
+    }
+
+    .pet-select-card.selected::after {
+      content: "✓";
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 11px;
+      color: #ffc107;
+      font-weight: 900;
+    }
+
+    .pet-select-img {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+    }
+
+    .pet-select-name {
+      font-size: 9px;
+      font-weight: 700;
+      color: #c9954a;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    .pet-select-rarity {
+      font-size: 8px;
+      color: #5a4020;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    /* Rarity color overrides */
+    .rarity-c-Raro {
+      color: #42a5f5 !important;
+    }
+
+    .rarity-c-Épico {
+      color: #ab47bc !important;
+    }
+
+    .rarity-c-Mítico {
+      color: #ffd740 !important;
+    }
+
+    /* ── Offer form ─── */
+    .offer-form {
+      background: rgba(255, 140, 0, 0.05);
+      border: 1px solid rgba(255, 140, 0, 0.18);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .offer-form-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffc107;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .offer-form label {
+      display: block;
+      font-size: 11px;
+      color: #8d6e37;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+
+    .offer-form textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 140, 0, 0.2);
+      border-radius: 8px;
+      color: #e2c98a;
+      font-size: 13px;
+      font-family: 'Rajdhani', sans-serif;
+      padding: 10px 12px;
+      resize: none;
+      outline: none;
+      margin-bottom: 12px;
+      box-sizing: border-box;
+    }
+
+    .offer-form textarea:focus {
+      border-color: rgba(255, 193, 7, 0.45);
+      box-shadow: 0 0 8px rgba(255, 193, 7, 0.12);
+    }
+
+    .offer-form textarea::placeholder {
+      color: #4a3a18;
+    }
+
+    .selected-pet-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 120, 0, 0.08);
+      border: 1px solid rgba(255, 140, 0, 0.25);
+      margin-bottom: 12px;
+      min-height: 56px;
+    }
+
+    .selected-pet-preview.empty {
+      justify-content: center;
+      color: #4a3a18;
+      font-size: 12px;
+      font-style: italic;
+    }
+
+    .preview-img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+    }
+
+    .preview-info {
+      flex: 1;
+    }
+
+    .preview-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffc107;
+    }
+
+    .preview-rarity {
+      font-size: 10px;
+      color: #8d6e37;
+      text-transform: uppercase;
+    }
+
+    .btn-publish {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 193, 7, 0.4);
+      background: linear-gradient(135deg, rgba(255, 140, 0, 0.2), rgba(255, 193, 7, 0.15));
+      color: #ffc107;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-publish:hover {
+      background: linear-gradient(135deg, rgba(255, 140, 0, 0.3), rgba(255, 193, 7, 0.25));
+      box-shadow: 0 0 16px rgba(255, 193, 7, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .btn-publish:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ── Active offers list ─── */
+    .section-label {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #5a4020;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-label::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 140, 0, 0.12);
+    }
+
+    .offer-card {
+      background: rgba(20, 12, 4, 0.85);
+      border: 1px solid rgba(255, 140, 0, 0.18);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+      animation: slideIn 0.35s ease both;
+    }
+
+    .offer-card:hover {
+      border-color: rgba(255, 165, 0, 0.35);
+    }
+
+    .offer-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .offer-owner-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 140, 0, 0.18);
+      border: 1px solid rgba(255, 140, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .offer-owner-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #c9954a;
+      font-family: 'Rajdhani', sans-serif;
+      text-transform: uppercase;
+    }
+
+    .offer-time {
+      font-size: 10px;
+      color: #4a3a18;
+      margin-left: auto;
+    }
+
+    .offer-pets-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .offer-pet-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 140, 0, 0.14);
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .offer-pet-box img {
+      width: 50px;
+      height: 50px;
+      object-fit: contain;
+    }
+
+    .offer-pet-box .pet-name {
+      font-size: 10px;
+      color: #c9954a;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .offer-pet-box .pet-rar {
+      font-size: 9px;
+      color: #5a4020;
+      text-transform: uppercase;
+    }
+
+    .offer-arrow {
+      font-size: 20px;
+      color: #8d6e37;
+      flex-shrink: 0;
+    }
+
+    .offer-wants-txt {
+      font-size: 12px;
+      color: #8d6e37;
+      font-style: italic;
+      line-height: 1.5;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 8px;
+      border-left: 2px solid rgba(255, 140, 0, 0.3);
+    }
+
+    .offer-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-propose {
+      flex: 1;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 193, 7, 0.35);
+      background: rgba(255, 193, 7, 0.10);
+      color: #ffc107;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-propose:hover {
+      background: rgba(255, 193, 7, 0.18);
+      box-shadow: 0 0 10px rgba(255, 193, 7, 0.2);
+    }
+
+    .btn-cancel-offer {
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid rgba(200, 50, 50, 0.3);
+      background: rgba(200, 50, 50, 0.07);
+      color: #e57373;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel-offer:hover {
+      background: rgba(200, 50, 50, 0.14);
+    }
+
+    /* ── My offers tab ─── */
+    .my-offer-card {
+      background: rgba(20, 12, 4, 0.85);
+      border: 1px dashed rgba(255, 140, 0, 0.22);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .my-offer-status {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      animation: badgePop 0.4s ease both;
+    }
+
+    .status-waiting {
+      background: rgba(255, 193, 7, 0.15);
+      color: #ffc107;
+      border: 1px solid rgba(255, 193, 7, 0.3);
+    }
+
+    .status-proposed {
+      background: rgba(0, 229, 255, 0.12);
+      color: #00e5ff;
+      border: 1px solid rgba(0, 229, 255, 0.3);
+    }
+
+    .status-done {
+      background: rgba(0, 230, 118, 0.12);
+      color: #00e676;
+      border: 1px solid rgba(0, 230, 118, 0.3);
+    }
+
+    /* ── Empty state ─── */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #4a3a18;
+    }
+
+    .empty-state .empty-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+    }
+
+    /* ── Propose modal ─── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 1000;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 500px;
+      background: #140d02;
+      border: 1px solid rgba(255, 140, 0, 0.3);
+      border-radius: 20px 20px 0 0;
+      padding: 20px 16px calc(16px + env(safe-area-inset-bottom));
+      animation: slideIn 0.3s ease both;
+    }
+
+    .modal-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      color: #ffc107;
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+    }
+
+    .modal-pet-select {
+      margin-bottom: 14px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-modal-confirm {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      background: rgba(0, 230, 118, 0.12);
+      color: #00e676;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-modal-confirm:hover {
+      background: rgba(0, 230, 118, 0.2);
+    }
+
+    .btn-modal-cancel {
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: #8d6e37;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: calc(var(--nav-h, 68px) + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2e7d32;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 9999;
+      opacity: 0;
+      transition: all 0.3s;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Loader */
+    #loader {
+      text-align: center;
+      padding: 60px 20px;
+      color: #5a4020;
+    }
+
+    #loader.hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="pageBg"></div>
+  <div id="standParticles"></div>
+
+  <!-- Header -->
+  <header class="trade-header">
+    <div class="trade-header-icon">🏪</div>
+    <div class="trade-header-text">
+      <h1>Stand de Trocas</h1>
+      <p>Troque seus pets com outros jogadores</p>
+    </div>
+  </header>
+
+  <!-- Info banner -->
+  <div class="trade-info-banner">
+    🔄 Publique uma <strong>oferta</strong> com o pet que você quer trocar e o que você deseja receber. Outros jogadores
+    podem fazer <strong>contra-propostas</strong>!
+  </div>
+
+  <!-- Tabs -->
+  <div class="trade-tabs">
+    <button class="trade-tab active" onclick="setTab('market')" id="tab-market">🏪 Mercado</button>
+    <button class="trade-tab" onclick="setTab('offer')" id="tab-offer">➕ Criar Oferta</button>
+    <button class="trade-tab" onclick="setTab('mine')" id="tab-mine">📋 Minhas Ofertas</button>
+  </div>
+
+  <!-- Loader -->
+  <div id="loader">
+    <div style="font-size:32px;margin-bottom:10px;animation:spin360 1.2s linear infinite">🔄</div>
+    <div>Carregando trocas...</div>
+  </div>
+
+  <!-- ════ MARKET TAB ════ -->
+  <div class="trade-section active" id="section-market">
+    <div class="section-label">Ofertas ativas</div>
+    <div id="marketList">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- ════ CREATE OFFER TAB ════ -->
+  <div class="trade-section" id="section-offer">
+    <div class="offer-form">
+      <div class="offer-form-title">📦 Pet que você oferece</div>
+      <div class="section-label">Selecione um pet seu</div>
+      <div class="my-pets-grid" id="selectOfferGrid">
+        <!-- pets will be rendered here -->
+      </div>
+
+      <div class="selected-pet-preview empty" id="offerPreview">
+        Nenhum pet selecionado
+      </div>
+    </div>
+
+    <div class="offer-form">
+      <div class="offer-form-title">🎯 O que você quer em troca</div>
+      <label>Descreva o pet que você procura</label>
+      <textarea id="wantsInput" rows="3" maxlength="200"
+        placeholder="Ex: Quero o Joel Matemático ou qualquer pet Mítico..."></textarea>
+    </div>
+
+    <button class="btn-publish" id="btnPublish" onclick="publishOffer()" disabled>
+      🔔 Publicar Oferta
+    </button>
+  </div>
+
+  <!-- ════ MY OFFERS TAB ════ -->
+  <div class="trade-section" id="section-mine">
+    <div class="section-label">Suas ofertas ativas</div>
+    <div id="myOffersList">
+      <!-- populated by JS -->
+    </div>
+  </div>
+
+  <!-- Propose modal -->
+  <div class="modal-overlay" id="proposeModal">
+    <div class="modal-box">
+      <div class="modal-title">💬 Fazer Proposta</div>
+      <p style="font-size:12px;color:#8d6e37;margin-bottom:12px">Escolha qual pet você vai oferecer em troca:</p>
+      <div class="modal-pet-select my-pets-grid" id="proposeGrid" style="max-height:200px;overflow-y:auto;"></div>
+      <div class="selected-pet-preview empty" id="proposePreview" style="margin-bottom:12px">Nenhum pet selecionado
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal-confirm" onclick="confirmProposal()">✅ Enviar Proposta</button>
+        <button class="btn-modal-cancel" onclick="closeModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
+    <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
+    <a href="games.html" class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>
+    <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
+    <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
+  </nav>
+
+  <script type="module">
+    import {
+      guardPage, formatBC,
+      db, doc, getDoc, collection, query, orderBy, limit,
+      getDocs, addDoc, updateDoc, where, serverTimestamp,
+      PETS_DEF
+    } from "./js/main.js";
+    import {
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    let uid, userData, myPets = [];
+    let selectedOfferPetId = null;
+    let selectedProposePetId = null;
+    let activeOfferId = null; // for proposal
+
+    // ── Particles ──────────────────────────────────────────
+    (function initParticles() {
+      const container = document.getElementById("standParticles");
+      const emojis = ["🔄", "🐾", "✨", "💫", "🪙", "🔄"];
+      let html = `<style>
+        @keyframes pFloat{0%{transform:translateY(100vh) rotate(0deg);opacity:0}10%{opacity:0.35}85%{opacity:0.2}100%{transform:translateY(-60px) rotate(360deg);opacity:0}}
+      </style>`;
+      for (let i = 0; i < 14; i++) {
+        const left = (3 + Math.random() * 94).toFixed(1);
+        const dur = (10 + Math.random() * 12).toFixed(2);
+        const delay = (Math.random() * 10).toFixed(2);
+        const size = (12 + Math.random() * 10).toFixed(0);
+        const em = emojis[i % emojis.length];
+        html += `<div style="position:absolute;left:${left}%;bottom:-30px;font-size:${size}px;animation:pFloat ${dur}s linear ${delay}s infinite;pointer-events:none">${em}</div>`;
+      }
+      container.innerHTML = html;
+    })();
+
+    // ── Toast ────────────────────────────────────────────────
+    function toast(msg, err = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.background = err ? "#c62828" : "#2e7d32";
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3500);
+    }
+
+    // ── Tab switching ────────────────────────────────────────
+    window.setTab = function (tab) {
+      ["market", "offer", "mine"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("active", t === tab);
+        document.getElementById("section-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "offer") renderOfferGrid();
+      if (tab === "mine") renderMyOffers();
+    };
+
+    // ── Helpers ──────────────────────────────────────────────
+    function timeAgo(ts) {
+      if (!ts) return "";
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      const diff = Date.now() - d.getTime();
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return "agora";
+      if (mins < 60) return `${mins}m atrás`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h atrás`;
+      return `${Math.floor(hrs / 24)}d atrás`;
+    }
+
+    function rarityColor(r) {
+      if (r === "Raro") return "#42a5f5";
+      if (r === "Épico") return "#ab47bc";
+      if (r === "Mítico") return "#ffd740";
+      return "#8d6e37";
+    }
+
+    function petCardHTML(petId, selVar, clickFn) {
+      const def = PETS_DEF[petId];
+      if (!def) return "";
+      return `<div class="pet-select-card ${selVar === petId ? 'selected' : ''}"
+        onclick="${clickFn}('${petId}')">
+        <img class="pet-select-img" src="${def.img || ''}" alt="${def.name}" onerror="this.style.display='none'">
+        <div class="pet-select-name">${def.name}</div>
+        <div class="pet-select-rarity" style="color:${rarityColor(def.rarity)}">${def.rarity}</div>
+      </div>`;
+    }
+
+    // ── Create offer pet grid ────────────────────────────────
+    function renderOfferGrid() {
+      const grid = document.getElementById("selectOfferGrid");
+      if (!myPets.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#4a3a18;font-size:12px;padding:20px">Você não tem pets. Abra ovos na lootbox!</div>`;
+        return;
+      }
+      grid.innerHTML = myPets.map(p => petCardHTML(p.id, selectedOfferPetId, "selectOfferPet")).join("");
+    }
+
+    window.selectOfferPet = function (petId) {
+      selectedOfferPetId = petId;
+      renderOfferGrid();
+      updateOfferPreview();
+      document.getElementById("btnPublish").disabled = !petId;
+    };
+
+    function updateOfferPreview() {
+      const preview = document.getElementById("offerPreview");
+      if (!selectedOfferPetId) {
+        preview.className = "selected-pet-preview empty";
+        preview.innerHTML = "Nenhum pet selecionado";
+        return;
+      }
+      const def = PETS_DEF[selectedOfferPetId];
+      preview.className = "selected-pet-preview";
+      preview.innerHTML = `
+        <img class="preview-img" src="${def?.img || ''}" alt="${def?.name || ''}" onerror="this.style.display='none'">
+        <div class="preview-info">
+          <div class="preview-name">${def?.emoji || '🐾'} ${def?.name || selectedOfferPetId}</div>
+          <div class="preview-rarity" style="color:${rarityColor(def?.rarity)}">${def?.rarity || ''}</div>
+        </div>`;
+    }
+
+    // ── Publish offer ────────────────────────────────────────
+    window.publishOffer = async function () {
+      if (!selectedOfferPetId) return;
+      const wants = document.getElementById("wantsInput").value.trim();
+      if (!wants) { toast("Descreva o que você quer em troca!", true); return; }
+
+      const btn = document.getElementById("btnPublish");
+      btn.disabled = true;
+      btn.textContent = "Publicando...";
+
+      try {
+        const petDef = PETS_DEF[selectedOfferPetId] || {};
+        await addDoc(collection(db, "petTrades"), {
+          ownerUid: uid,
+          ownerName: userData.displayName || userData.username || "Jogador",
+          offerPetId: selectedOfferPetId,
+          offerPetName: petDef.name || selectedOfferPetId,
+          offerPetRarity: petDef.rarity || "Raro",
+          wantsDesc: wants,
+          status: "open",
+          createdAt: serverTimestamp(),
+          proposals: []
+        });
+        toast("✅ Oferta publicada com sucesso!");
+        selectedOfferPetId = null;
+        document.getElementById("wantsInput").value = "";
+        setTab("market");
+        await loadMarket();
+      } catch (e) {
+        toast("Erro ao publicar: " + e.message, true);
+      }
+      btn.disabled = false;
+      btn.textContent = "🔔 Publicar Oferta";
+    };
+
+    // ── Market ────────────────────────────────────────────────
+    async function loadMarket() {
+      const list = document.getElementById("marketList");
+      try {
+        const q = query(collection(db, "petTrades"),
+          where("status", "==", "open"),
+          orderBy("createdAt", "desc"),
+          limit(30));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          list.innerHTML = `<div class="empty-state"><div class="empty-icon">🏪</div><p>Nenhuma oferta ativa ainda.<br>Seja o primeiro a publicar!</p></div>`;
+          return;
+        }
+        list.innerHTML = "";
+        snap.forEach(d => {
+          const data = d.data();
+          const offerDef = PETS_DEF[data.offerPetId] || {};
+          const isOwn = data.ownerUid === uid;
+          const hasProposals = (data.proposals || []).length > 0;
+
+          const card = document.createElement("div");
+          card.className = "offer-card";
+          card.innerHTML = `
+            <div class="offer-card-header">
+              <div class="offer-owner-avatar">${data.ownerName?.charAt(0)?.toUpperCase() || "?"}</div>
+              <div class="offer-owner-name">${data.ownerName || "Jogador"} ${isOwn ? '<span style="font-size:9px;color:#ffc107">(você)</span>' : ''}</div>
+              <div class="offer-time">${timeAgo(data.createdAt)}</div>
+            </div>
+            <div class="offer-pets-row">
+              <div class="offer-pet-box">
+                <div style="font-size:9px;color:#5a4020;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Oferece</div>
+                <img src="${offerDef.img || ''}" alt="${data.offerPetName || ''}" onerror="this.style.display='none'" style="width:50px;height:50px;object-fit:contain">
+                <div class="pet-name">${offerDef.emoji || '🐾'} ${data.offerPetName || data.offerPetId}</div>
+                <div class="pet-rar" style="color:${rarityColor(data.offerPetRarity)}">${data.offerPetRarity || ''}</div>
+              </div>
+              <div class="offer-arrow">⇄</div>
+              <div class="offer-pet-box" style="background:rgba(255,140,0,0.05);border-color:rgba(255,140,0,0.2)">
+                <div style="font-size:9px;color:#5a4020;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Procura</div>
+                <div style="font-size:28px">🔍</div>
+                <div class="pet-name" style="color:#8d6e37;font-style:italic">A combinar</div>
+              </div>
+            </div>
+            <div class="offer-wants-txt">"${data.wantsDesc || ''}"</div>
+            ${hasProposals ? `<div style="font-size:11px;color:#00e5ff;margin-bottom:8px">💬 ${data.proposals.length} proposta(s) recebida(s)</div>` : ""}
+            <div class="offer-actions">
+              ${isOwn
+              ? `<button class="btn-cancel-offer" onclick="cancelOffer('${d.id}')">🗑️ Cancelar</button>`
+              : `<button class="btn-propose" onclick="openPropose('${d.id}','${data.ownerName || ''}')">💬 Fazer Proposta</button>`
+            }
+            </div>`;
+          list.appendChild(card);
+        });
+      } catch (e) {
+        list.innerHTML = `<div class="empty-state"><p style="color:#c62828">Erro ao carregar: ${e.message}</p></div>`;
+      }
+    }
+
+    // ── My offers ────────────────────────────────────────────
+    async function renderMyOffers() {
+      const list = document.getElementById("myOffersList");
+      list.innerHTML = `<div style="text-align:center;color:#5a4020;padding:20px">Carregando...</div>`;
+      try {
+        const q = query(collection(db, "petTrades"),
+          where("ownerUid", "==", uid),
+          orderBy("createdAt", "desc"),
+          limit(20));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          list.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>Você ainda não tem ofertas publicadas.</p></div>`;
+          return;
+        }
+        list.innerHTML = "";
+        snap.forEach(d => {
+          const data = d.data();
+          const offerDef = PETS_DEF[data.offerPetId] || {};
+          const status = data.status === "done" ? "done" : (data.proposals || []).length > 0 ? "proposed" : "waiting";
+          const statusLabel = { waiting: "Aguardando", proposed: "Com proposta", done: "Concluído" }[status];
+          const div = document.createElement("div");
+          div.className = "my-offer-card";
+          div.innerHTML = `
+            <div class="my-offer-status status-${status}">${statusLabel}</div>
+            <div style="display:flex;align-items:center;gap:12px">
+              <img src="${offerDef.img || ''}" alt="${data.offerPetName || ''}" onerror="this.style.display='none'" style="width:52px;height:52px;object-fit:contain">
+              <div>
+                <div style="font-size:13px;font-weight:700;color:#ffc107">${offerDef.emoji || '🐾'} ${data.offerPetName || data.offerPetId}</div>
+                <div style="font-size:11px;color:#5a4020;margin-top:3px">Procura: <em style="color:#8d6e37">${data.wantsDesc || ''}</em></div>
+                ${(data.proposals || []).length > 0
+              ? `<div style="font-size:11px;color:#00e5ff;margin-top:5px">💬 ${data.proposals.length} proposta(s)</div>`
+              : ""}
+              </div>
+            </div>
+            ${data.status !== "done" ? `<div style="margin-top:10px"><button class="btn-cancel-offer" style="width:100%" onclick="cancelOffer('${d.id}')">🗑️ Cancelar oferta</button></div>` : ""}`;
+          list.appendChild(div);
+        });
+      } catch (e) {
+        list.innerHTML = `<div class="empty-state"><p style="color:#c62828">${e.message}</p></div>`;
+      }
+    }
+
+    // ── Cancel offer ─────────────────────────────────────────
+    window.cancelOffer = async function (offerId) {
+      try {
+        await deleteDoc(doc(db, "petTrades", offerId));
+        toast("Oferta cancelada.");
+        await loadMarket();
+        await renderMyOffers();
+      } catch (e) { toast(e.message, true); }
+    };
+
+    // ── Propose ───────────────────────────────────────────────
+    window.openPropose = function (offerId, ownerName) {
+      activeOfferId = offerId;
+      selectedProposePetId = null;
+      const grid = document.getElementById("proposeGrid");
+      if (!myPets.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#4a3a18;font-size:12px;padding:10px">Você não tem pets para oferecer.</div>`;
+      } else {
+        grid.innerHTML = myPets.map(p => petCardHTML(p.id, null, "selectProposePet")).join("");
+      }
+      document.getElementById("proposeModal").classList.add("show");
+    };
+
+    window.selectProposePet = function (petId) {
+      selectedProposePetId = petId;
+      const grid = document.getElementById("proposeGrid");
+      grid.innerHTML = myPets.map(p => petCardHTML(p.id, selectedProposePetId, "selectProposePet")).join("");
+      const def = PETS_DEF[petId];
+      const preview = document.getElementById("proposePreview");
+      preview.className = "selected-pet-preview";
+      preview.innerHTML = `
+        <img class="preview-img" src="${def?.img || ''}" onerror="this.style.display='none'">
+        <div class="preview-info">
+          <div class="preview-name">${def?.emoji || '🐾'} ${def?.name || petId}</div>
+          <div class="preview-rarity" style="color:${rarityColor(def?.rarity)}">${def?.rarity || ''}</div>
+        </div>`;
+    };
+
+    window.closeModal = function () {
+      document.getElementById("proposeModal").classList.remove("show");
+      activeOfferId = null;
+      selectedProposePetId = null;
+    };
+
+    window.confirmProposal = async function () {
+      if (!selectedProposePetId || !activeOfferId) { toast("Selecione um pet!", true); return; }
+      const petDef = PETS_DEF[selectedProposePetId] || {};
+      try {
+        const ref = doc(db, "petTrades", activeOfferId);
+        const snap = await getDoc(ref);
+        const existing = snap.data()?.proposals || [];
+        await updateDoc(ref, {
+          proposals: [...existing, {
+            proposerUid: uid,
+            proposerName: userData.displayName || userData.username || "Jogador",
+            petId: selectedProposePetId,
+            petName: petDef.name || selectedProposePetId,
+            petRarity: petDef.rarity || "Raro",
+            sentAt: new Date().toISOString()
+          }]
+        });
+        toast("✅ Proposta enviada! O dono verá em breve.");
+        closeModal();
+        await loadMarket();
+      } catch (e) { toast(e.message, true); }
+    };
+
+    // ── Init ─────────────────────────────────────────────────
+    (async () => {
+      const g = await guardPage();
+      uid = g.user.uid;
+      const snap = await getDoc(doc(db, "users", uid));
+      userData = snap.data() || {};
+      myPets = (userData.pets || []).filter(p => PETS_DEF[p.id]);
+
+      document.getElementById("loader").classList.add("hidden");
+      await loadMarket();
+    })();
+  </script>
+  <script type="module" src="js/bloqueio-firebase.js"></script>
+</body>
+
+</html>

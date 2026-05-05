@@ -176,6 +176,18 @@ service cloud.firestore {
           && !("ticketBalance"   in request.resource.data.diff(resource.data).affectedKeys())
         )
 
+        // ── Ovos BG: apenas brunoGemsBalance (pet duplicado — só debita gems) ──
+        || (
+          isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["brunoGemsBalance"])
+          && ("brunoGemsBalance" in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinBG"      in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinTickets" in request.resource.data.diff(resource.data).affectedKeys())
+          && !("ticketBalance"   in request.resource.data.diff(resource.data).affectedKeys())
+          && !("brunobetBalance" in request.resource.data.diff(resource.data).affectedKeys())
+        )
+
         // ── Streak diário: apenas lastLoginDate + streakCount (dia 1, sem prêmio) ──
         || (
           isOwner(uid)
@@ -486,6 +498,70 @@ service cloud.firestore {
         || isStartingSimulation();
 
       allow delete: if isAdm() || isRoomCreator();
+    }
+
+
+    // ════════════════════════════════════════
+    // STAND DE TROCAS DE PETS
+    // ════════════════════════════════════════
+
+    match /petTrades/{tradeId} {
+      // Qualquer logado pode ver as ofertas abertas
+      allow read: if isLoggedIn();
+
+      // Dono pode criar oferta (ownerUid deve ser o próprio uid)
+      allow create: if isLoggedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == "open"
+        && request.resource.data.offerPetId is string
+        && request.resource.data.wantsDesc is string
+        && request.resource.data.wantsDesc.size() > 0
+        && request.resource.data.wantsDesc.size() <= 200;
+
+      // Dono pode cancelar (delete) a própria oferta
+      allow delete: if isLoggedIn()
+        && resource.data.ownerUid == request.auth.uid;
+
+      // Qualquer logado pode adicionar proposta (só altera campo proposals)
+      // Dono pode marcar como concluída (altera status)
+      allow update: if isLoggedIn() && (
+        // Outro usuário enviando proposta: só mexe em proposals
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(["proposals"])
+          && request.auth.uid != resource.data.ownerUid
+        )
+        // Dono pode atualizar status (aceitar/recusar) ou proposals
+        || resource.data.ownerUid == request.auth.uid
+        // Admin pode tudo
+        || isAdm()
+      );
+    }
+
+
+    // ════════════════════════════════════════
+    // CÓDIGOS PROMOCIONAIS (FEIRA)
+    // ════════════════════════════════════════
+
+    match /promoCodes/{codeId} {
+      // Admin vê tudo; usuário logado só lê o código específico ao resgatar
+      allow read: if isAdm() || isLoggedIn();
+
+      // Só admin pode criar/deletar códigos
+      allow create, delete: if isAdm();
+
+      // Usuário logado pode marcar como usado SE:
+      // — código ainda não foi usado
+      // — apenas altera os campos de "used"
+      // — usedBy é o próprio uid
+      allow update: if isAdm()
+        || (
+          isLoggedIn()
+          && resource.data.used == false
+          && request.resource.data.used == true
+          && request.resource.data.usedBy == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["used", "usedBy", "usedByUsername", "usedAt"])
+        );
     }
 
   }

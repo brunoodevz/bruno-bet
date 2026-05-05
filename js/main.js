@@ -565,6 +565,14 @@ export const PETS_DEF = {
     emoji: "7️⃣",
     img: "img/pets/77.png",
   },
+  // Raro
+  livia_rex: {
+    id: "livia_rex",
+    name: "Livia Rex",
+    rarity: "Raro",
+    emoji: "👸",
+    img: "img/pets/livia-rex.png",
+  },
   paulo: {
     id: "paulo",
     name: "Paulo",
@@ -579,6 +587,14 @@ export const PETS_DEF = {
     emoji: "🟢",
     img: "img/pets/geovan-normal.png",
   },
+  // Épico
+  joao_chaplin: {
+    id: "joao_chaplin",
+    name: "João Chaplin",
+    rarity: "Épico",
+    emoji: "🎩",
+    img: "img/pets/joao-chaplin.png",
+  },
   gabriel: {
     id: "gabriel",
     name: "Gabriel",
@@ -592,6 +608,22 @@ export const PETS_DEF = {
     rarity: "Mítico",
     emoji: "🧩",
     img: "img/pets/geovan-rubik.png",
+  },
+  // Mítico — O único Joel é o Matemático
+  joel_matematico: {
+    id: "joel_matematico",
+    name: "Joel, O Matemático",
+    rarity: "Mítico",
+    emoji: "🧮",
+    img: "img/pets/joel.png",
+  },
+  // Ultra-raro especial
+  bruno_adm: {
+    id: "bruno_adm",
+    name: "Bruno ADM",
+    rarity: "Mítico",
+    emoji: "🛡️",
+    img: "img/pets/bruno-adm.png",
   },
 };
 
@@ -623,78 +655,248 @@ export function isXPBoostActive(userData) {
 
 // ACESSÓRIOS DE CARD
 export const ACCESSORIES_DEF = {
+  // ── MODELOS ──────────────────────────────────────────
   model_minimal: {
-    id: "model_minimal",
-    type: "model",
-    name: "Minimalista",
-    desc: "Design limpo e elegante",
-    rarity: "Comum",
-    css: "card-model-minimal",
+    id: "model_minimal", type: "model",
+    name: "Minimalista", desc: "Design limpo e elegante",
+    rarity: "Comum", css: "card-model-minimal",
   },
   model_ornate: {
-    id: "model_ornate",
-    type: "model",
-    name: "Ornamentado",
-    desc: "Detalhes elaborados e luxuosos",
-    rarity: "Raro",
-    css: "card-model-ornate",
+    id: "model_ornate", type: "model",
+    name: "Ornamentado", desc: "Detalhes elaborados e luxuosos",
+    rarity: "Raro", css: "card-model-ornate",
   },
   model_tech: {
-    id: "model_tech",
-    type: "model",
-    name: "Tech/Futurista",
-    desc: "Visual cyberpunk de alta tecnologia",
-    rarity: "Épico",
-    css: "card-model-tech",
+    id: "model_tech", type: "model",
+    name: "Tech/Futurista", desc: "Visual cyberpunk de alta tecnologia",
+    rarity: "Épico", css: "card-model-tech",
   },
+  model_dark: {
+    id: "model_dark", type: "model",
+    name: "Sombrio", desc: "Fundo negro com detalhes vermelhos",
+    rarity: "Raro", css: "card-model-dark",
+  },
+  model_gold: {
+    id: "model_gold", type: "model",
+    name: "Dourado", desc: "Acabamento premium em ouro",
+    rarity: "Épico", css: "card-model-gold",
+  },
+  model_neon: {
+    id: "model_neon", type: "model",
+    name: "Neon Rosa 🌸", desc: "Brilho rosa neon estilo vaporwave",
+    rarity: "Épico", css: "card-model-neon",
+  },
+  model_ice: {
+    id: "model_ice", type: "model",
+    name: "Gelo Ártico 🧊", desc: "Transparência azul cristalina",
+    rarity: "Raro", css: "card-model-ice",
+  },
+  model_holo: {
+    id: "model_holo", type: "model",
+    name: "Holográfico ✨", desc: "Efeito arco-íris iridescente",
+    rarity: "Mítico", css: "card-model-holo",
+  },
+  // ── DECORAÇÕES ───────────────────────────────────────
   deco_emblem: {
-    id: "deco_emblem",
-    type: "deco",
-    name: "Emblema",
-    desc: "Ícone de status no canto do card",
-    rarity: "Comum",
-    css: "card-deco-emblem",
+    id: "deco_emblem", type: "deco",
+    name: "Emblema ⚜️", desc: "Ícone de status no canto do card",
+    rarity: "Comum", css: "card-deco-emblem",
   },
   deco_border_epic: {
-    id: "deco_border_epic",
-    type: "deco",
-    name: "Borda Épica",
-    desc: "Borda animada com aura roxa",
-    rarity: "Épico",
-    css: "card-deco-border-epic",
+    id: "deco_border_epic", type: "deco",
+    name: "Borda Épica 💜", desc: "Borda animada com aura roxa",
+    rarity: "Épico", css: "card-deco-border-epic",
   },
   deco_border_mythic: {
-    id: "deco_border_mythic",
-    type: "deco",
-    name: "Borda Mítica",
-    desc: "Borda dourada pulsante com partículas",
-    rarity: "Mítico",
-    css: "card-deco-border-mythic",
+    id: "deco_border_mythic", type: "deco",
+    name: "Borda Mítica 🔥", desc: "Borda dourada pulsante com partículas",
+    rarity: "Mítico", css: "card-deco-border-mythic",
+  },
+  deco_crown: {
+    id: "deco_crown", type: "deco",
+    name: "Coroa Real 👑", desc: "Coroa dourada no topo do card",
+    rarity: "Raro", css: "card-deco-crown",
+  },
+  deco_fire: {
+    id: "deco_fire", type: "deco",
+    name: "Chamas 🔥", desc: "Efeito de fogo nas bordas",
+    rarity: "Épico", css: "card-deco-fire",
+  },
+  deco_stars: {
+    id: "deco_stars", type: "deco",
+    name: "Estrelas ⭐", desc: "Partículas de estrelas brilhantes",
+    rarity: "Comum", css: "card-deco-stars",
+  },
+  deco_pizza: {
+    id: "deco_pizza", type: "deco",
+    name: "Pizza 🍕", desc: "Pet com gosto de pizza. Que combinação.",
+    rarity: "Comum", css: "card-deco-pizza",
+  },
+  deco_skull: {
+    id: "deco_skull", type: "deco",
+    name: "Caveira 💀", desc: "Pra quem quer intimidar na lootbox",
+    rarity: "Raro", css: "card-deco-skull",
+  },
+  deco_rainbow: {
+    id: "deco_rainbow", type: "deco",
+    name: "Arco-Íris 🌈", desc: "Borda colorida animada — muito feliz",
+    rarity: "Épico", css: "card-deco-rainbow",
+  },
+  deco_alien: {
+    id: "deco_alien", type: "deco",
+    name: "Alien 👽", desc: "Vibes extraterrestres no seu card",
+    rarity: "Raro", css: "card-deco-alien",
+  },
+  deco_casino: {
+    id: "deco_casino", type: "deco",
+    name: "Casino 🎰", desc: "Dados, cartas e slots — pura sorte",
+    rarity: "Épico", css: "card-deco-casino",
+  },
+  deco_vip: {
+    id: "deco_vip", type: "deco",
+    name: "VIP 🎖️", desc: "Só pra quem é diferenciado",
+    rarity: "Mítico", css: "card-deco-vip",
   },
 };
 
 export const LOOTBOX_ACC_TABLE = {
+  // Básica: maioria dinheiro (60%), minoria acessório (40%)
   basic: [
-    { type: "bc", weight: 80 },
-    { type: "acc", accId: "model_minimal", weight: 12 },
-    { type: "acc", accId: "deco_emblem", weight: 8 },
-  ],
-  premium: [
     { type: "bc", weight: 60 },
-    { type: "acc", accId: "model_minimal", weight: 10 },
-    { type: "acc", accId: "model_ornate", weight: 12 },
-    { type: "acc", accId: "deco_emblem", weight: 8 },
-    { type: "acc", accId: "deco_border_epic", weight: 10 },
+    { type: "acc", accId: "model_minimal", weight: 14 },
+    { type: "acc", accId: "deco_emblem", weight: 10 },
+    { type: "acc", accId: "deco_stars", weight: 8 },
+    { type: "acc", accId: "deco_pizza", weight: 8 },
   ],
+  // Premium: acessório já domina (55%)
+  premium: [
+    { type: "bc", weight: 45 },
+    { type: "acc", accId: "model_minimal", weight: 8 },
+    { type: "acc", accId: "model_dark", weight: 10 },
+    { type: "acc", accId: "model_ice", weight: 8 },
+    { type: "acc", accId: "deco_emblem", weight: 6 },
+    { type: "acc", accId: "deco_stars", weight: 6 },
+    { type: "acc", accId: "deco_crown", weight: 6 },
+    { type: "acc", accId: "deco_pizza", weight: 5 },
+    { type: "acc", accId: "deco_skull", weight: 4 },
+    { type: "acc", accId: "deco_alien", weight: 2 },
+  ],
+  // Elite: acessório forte (65%)
   elite: [
-    { type: "bc", weight: 50 },
-    { type: "acc", accId: "model_ornate", weight: 12 },
-    { type: "acc", accId: "model_tech", weight: 10 },
+    { type: "bc", weight: 35 },
+    { type: "acc", accId: "model_ornate", weight: 10 },
+    { type: "acc", accId: "model_tech", weight: 9 },
+    { type: "acc", accId: "model_gold", weight: 9 },
+    { type: "acc", accId: "model_neon", weight: 8 },
+    { type: "acc", accId: "deco_border_epic", weight: 8 },
+    { type: "acc", accId: "deco_fire", weight: 6 },
+    { type: "acc", accId: "deco_rainbow", weight: 6 },
+    { type: "acc", accId: "deco_casino", weight: 5 },
+    { type: "acc", accId: "deco_alien", weight: 4 },
+  ],
+  // Master: acessórios raros dominam (70%)
+  master: [
+    { type: "bc", weight: 30 },
+    { type: "acc", accId: "model_tech", weight: 12 },
+    { type: "acc", accId: "model_gold", weight: 12 },
+    { type: "acc", accId: "model_neon", weight: 10 },
+    { type: "acc", accId: "deco_border_epic", weight: 10 },
+    { type: "acc", accId: "deco_fire", weight: 8 },
+    { type: "acc", accId: "deco_rainbow", weight: 8 },
+    { type: "acc", accId: "deco_casino", weight: 6 },
+    { type: "acc", accId: "deco_border_mythic", weight: 4 },
+  ],
+  // Legend: quase só acessórios Épicos/Míticos (80%)
+  legend: [
+    { type: "bc", weight: 20 },
+    { type: "acc", accId: "model_gold", weight: 14 },
+    { type: "acc", accId: "model_tech", weight: 12 },
+    { type: "acc", accId: "model_holo", weight: 10 },
     { type: "acc", accId: "deco_border_epic", weight: 12 },
-    { type: "acc", accId: "deco_border_mythic", weight: 8 },
-    { type: "acc", accId: "deco_emblem", weight: 8 },
+    { type: "acc", accId: "deco_fire", weight: 10 },
+    { type: "acc", accId: "deco_border_mythic", weight: 10 },
+    { type: "acc", accId: "deco_vip", weight: 8 },
+    { type: "acc", accId: "deco_casino", weight: 4 },
   ],
 };
+
+// ============================================================
+// LOOTBOXES DE BC — 6 tiers organizados
+// ============================================================
+export const LOOTBOX_TIERS = [
+  {
+    id: "basic",
+    label: "Caixa Básica",
+    cost: 1_000,
+    rewards: [
+      { amount: 200, weight: 40 },
+      { amount: 500, weight: 30 },
+      { amount: 800, weight: 18 },
+      { amount: 1_500, weight: 10 },
+      { amount: 3_000, weight: 2 },
+    ],
+  },
+  {
+    id: "premium",
+    label: "Caixa Premium",
+    cost: 10_000,
+    rewards: [
+      { amount: 2_000, weight: 40 },
+      { amount: 5_000, weight: 30 },
+      { amount: 8_000, weight: 18 },
+      { amount: 15_000, weight: 10 },
+      { amount: 30_000, weight: 2 },
+    ],
+  },
+  {
+    id: "elite",
+    label: "Caixa Elite",
+    cost: 30_000,
+    rewards: [
+      { amount: 6_000, weight: 38 },
+      { amount: 15_000, weight: 28 },
+      { amount: 25_000, weight: 18 },
+      { amount: 50_000, weight: 12 },
+      { amount: 90_000, weight: 4 },
+    ],
+  },
+  {
+    id: "master",
+    label: "Caixa Master",
+    cost: 75_000,
+    rewards: [
+      { amount: 15_000, weight: 35 },
+      { amount: 40_000, weight: 30 },
+      { amount: 70_000, weight: 20 },
+      { amount: 130_000, weight: 12 },
+      { amount: 250_000, weight: 3 },
+    ],
+  },
+  {
+    id: "legend",
+    label: "Caixa Lendária",
+    cost: 200_000,
+    rewards: [
+      { amount: 40_000, weight: 30 },
+      { amount: 100_000, weight: 28 },
+      { amount: 180_000, weight: 22 },
+      { amount: 350_000, weight: 14 },
+      { amount: 700_000, weight: 6 },
+    ],
+  },
+  {
+    id: "godbox",
+    label: "Caixa Divina",
+    cost: 500_000,
+    rewards: [
+      { amount: 100_000, weight: 25 },
+      { amount: 300_000, weight: 28 },
+      { amount: 550_000, weight: 25 },
+      { amount: 1_000_000, weight: 16 },
+      { amount: 2_500_000, weight: 6 },
+    ],
+  },
+];
 
 export async function addAccessory(uid, accId) {
   const accDef = ACCESSORIES_DEF[accId];
@@ -805,50 +1007,6 @@ export async function getEquippedPetBonus(uid) {
   return RARITY_BONUS[petDef.rarity]?.multiplier ?? 1;
 }
 
-// ============================================================
-// LOOTBOXES DE BC
-// Preços: 1000, 10000, 30000 BC
-// Valor esperado sempre menor que o custo (house edge ~30%)
-// ============================================================
-export const LOOTBOX_TIERS = [
-  {
-    id: "basic",
-    label: "Caixa Básica",
-    cost: 1000,
-    rewards: [
-      { amount: 200, weight: 40 },
-      { amount: 500, weight: 30 },
-      { amount: 800, weight: 18 },
-      { amount: 1500, weight: 10 },
-      { amount: 3000, weight: 2 },
-    ],
-  },
-  {
-    id: "premium",
-    label: "Caixa Premium",
-    cost: 10000,
-    rewards: [
-      { amount: 2000, weight: 40 },
-      { amount: 5000, weight: 30 },
-      { amount: 8000, weight: 18 },
-      { amount: 15000, weight: 10 },
-      { amount: 30000, weight: 2 },
-    ],
-  },
-  {
-    id: "elite",
-    label: "Caixa Elite",
-    cost: 30000,
-    rewards: [
-      { amount: 6000, weight: 40 },
-      { amount: 15000, weight: 30 },
-      { amount: 24000, weight: 18 },
-      { amount: 45000, weight: 10 },
-      { amount: 80000, weight: 2 },
-    ],
-  },
-];
-
 function rollLootboxBC(tier) {
   const total = tier.rewards.reduce((s, r) => s + r.weight, 0);
   let roll = Math.random() * total;
@@ -941,10 +1099,11 @@ export const EGG_TIERS = [
     color: "#4caf50",
     desc: "Foco em Raros, pequena chance de Épico",
     table: [
-      { petId: "nanno", weight: 44 },
-      { petId: "pet77", weight: 44 },
+      { petId: "nanno", weight: 34 },
+      { petId: "pet77", weight: 34 },
+      { petId: "livia_rex", weight: 18 },
       { petId: "paulo", weight: 10 },
-      { petId: "geovan_normal", weight: 2 },
+      { petId: "geovan_normal", weight: 4 },
     ],
   },
   {
@@ -954,12 +1113,14 @@ export const EGG_TIERS = [
     color: "#2196f3",
     desc: "Foco em Épicos, chance de Mítico",
     table: [
-      { petId: "nanno", weight: 15 },
-      { petId: "pet77", weight: 15 },
-      { petId: "paulo", weight: 38 },
-      { petId: "geovan_normal", weight: 25 },
-      { petId: "gabriel", weight: 6 },
-      { petId: "geovan_rubik", weight: 1 },
+      { petId: "nanno", weight: 10 },
+      { petId: "pet77", weight: 10 },
+      { petId: "livia_rex", weight: 8 },
+      { petId: "paulo", weight: 25 },
+      { petId: "geovan_normal", weight: 22 },
+      { petId: "joao_chaplin", weight: 18 },
+      { petId: "gabriel", weight: 5 },
+      { petId: "geovan_rubik", weight: 2 },
     ],
   },
   {
@@ -969,10 +1130,12 @@ export const EGG_TIERS = [
     color: "#9c27b0",
     desc: "Equilíbrio entre Épico e Mítico",
     table: [
-      { petId: "paulo", weight: 30 },
-      { petId: "geovan_normal", weight: 30 },
-      { petId: "gabriel", weight: 28 },
-      { petId: "geovan_rubik", weight: 12 },
+      { petId: "paulo", weight: 22 },
+      { petId: "geovan_normal", weight: 22 },
+      { petId: "joao_chaplin", weight: 20 },
+      { petId: "gabriel", weight: 18 },
+      { petId: "geovan_rubik", weight: 10 },
+      { petId: "joel_matematico", weight: 8 },
     ],
   },
   {
@@ -980,12 +1143,15 @@ export const EGG_TIERS = [
     label: "Ovo Supremo",
     cost: 25,
     color: "#f44336",
-    desc: "Alta chance de Épico, relevante de Mítico",
+    desc: "Alta chance de Épico/Mítico — 2% Bruno ADM",
     table: [
-      { petId: "paulo", weight: 35 },
-      { petId: "geovan_normal", weight: 35 },
-      { petId: "gabriel", weight: 22 },
-      { petId: "geovan_rubik", weight: 8 },
+      { petId: "paulo", weight: 22 },
+      { petId: "geovan_normal", weight: 20 },
+      { petId: "joao_chaplin", weight: 18 },
+      { petId: "gabriel", weight: 16 },
+      { petId: "geovan_rubik", weight: 10 },
+      { petId: "joel_matematico", weight: 12 },
+      { petId: "bruno_adm", weight: 2 }, // 2% Bruno ADM
     ],
   },
   {
@@ -993,12 +1159,28 @@ export const EGG_TIERS = [
     label: "Ovo Lendário",
     cost: 40,
     color: "#ffc107",
-    desc: "Maior chance de pets Míticos",
+    desc: "Alta chance de Mítico — 8% Bruno ADM",
     table: [
-      { petId: "paulo", weight: 20 },
-      { petId: "geovan_normal", weight: 20 },
-      { petId: "gabriel", weight: 38 },
-      { petId: "geovan_rubik", weight: 22 },
+      { petId: "paulo", weight: 8 },
+      { petId: "geovan_normal", weight: 8 },
+      { petId: "joao_chaplin", weight: 8 },
+      { petId: "gabriel", weight: 26 },
+      { petId: "geovan_rubik", weight: 20 },
+      { petId: "joel_matematico", weight: 22 },
+      { petId: "bruno_adm", weight: 8 }, // 8% Bruno ADM
+    ],
+  },
+  {
+    id: "egg_bg",
+    label: "Ovo BG Especial",
+    cost: 80,
+    color: "#e040fb",
+    desc: "⚡ 20% de chance de sair Bruno ADM!",
+    table: [
+      { petId: "gabriel", weight: 40 },
+      { petId: "geovan_rubik", weight: 25 },
+      { petId: "joel_matematico", weight: 15 },
+      { petId: "bruno_adm", weight: 20 }, // 20% Bruno ADM
     ],
   },
 ];
@@ -1019,10 +1201,18 @@ export async function openEgg(uid, tierId) {
   const tier = EGG_TIERS.find((t) => t.id === tierId);
   if (!tier) throw new Error("Ovo inválido");
 
-  // Verificação rápida de saldo antes de abrir transação
+  // Verificação rápida de saldo e inventário antes de abrir transação
   const userData = await getUserData(uid);
   const currentGems = userData?.brunoGemsBalance ?? 0;
   if (currentGems < tier.cost) throw new Error("BrunoGems insuficientes");
+
+  // Bloqueia abertura se inventário cheio (sem gastar gems)
+  const currentPets = userData?.pets ?? [];
+  if (currentPets.length >= 3) {
+    throw new Error(
+      "Sem espaço no inventário! Exclua um pet antes de abrir ovos.",
+    );
+  }
 
   const petId = rollEgg(tier);
   const petDef = PETS_DEF[petId];
@@ -1257,7 +1447,10 @@ export async function requireTicket(uid) {
     return newBalance;
   } catch (e) {
     if (e?.message === "SEM_TICKETS") {
-      showToast("🎟️ Saldo de BrunoTickets insuficiente! Ganhe mais tickets.", "lose");
+      showToast(
+        "🎟️ Saldo de BrunoTickets insuficiente! Ganhe mais tickets.",
+        "lose",
+      );
       return null;
     }
     throw e;

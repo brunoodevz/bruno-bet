@@ -1,5 +1,10 @@
 /* css/dashboard.css — BrunoBet Dashboard */
 
+@keyframes floatUp {
+  0% { transform: translateY(100%) scale(0); opacity: .6; }
+  100% { transform: translateY(-120%) scale(1.5); opacity: 0; }
+}
+
 /* ══════════════════════════════════════
    SPIN WHEEL MODAL
 ══════════════════════════════════════ */
@@ -500,6 +505,7 @@
 .equipped-pet-card-row {
   display: flex;
   align-items: center;
+  border-radius: 20px;
   gap: 14px;
 }
 
@@ -510,11 +516,14 @@
   object-fit: contain;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(255, 255, 255, 0.04);
+  margin-left: 4px;
+  margin-top: 3px;
 }
 
 .equipped-pet-info {
   display: flex;
   flex-direction: column;
+  margin-right: 8px;
   gap: 6px;
 }
 
@@ -777,7 +786,7 @@
 /* ── Quick actions ───────────────────────────────────────── */
 .quick-actions {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 10px;
   margin: 0 16px 20px;
 }
@@ -836,6 +845,9 @@
 .quick-profile {
   border-color: rgba(123, 47, 247, 0.2);
 }
+.quick-trade {
+  border-color: rgba(255, 140, 0, 0.25);
+}
 
 .quick-games:hover {
   background: rgba(0, 229, 255, 0.06);
@@ -852,6 +864,10 @@
 .quick-profile:hover {
   background: rgba(123, 47, 247, 0.06);
   border-color: rgba(123, 47, 247, 0.4);
+}
+.quick-trade:hover {
+  background: rgba(255, 140, 0, 0.07);
+  border-color: rgba(255, 165, 0, 0.5);
 }
 
 /* ── Spin cards row ──────────────────────────────────────── */
@@ -1261,6 +1277,6 @@
 
 @media (min-width: 480px) {
   .quick-actions {
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(5, 1fr);
   }
 }

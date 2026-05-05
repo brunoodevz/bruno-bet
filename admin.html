@@ -1065,6 +1065,7 @@
             <button class="tab-btn" data-tab="notifs">📢 Notificações</button>
             <button class="tab-btn" data-tab="sistema">⚙️ Sistema</button>
             <button class="tab-btn" data-tab="logs">📋 Logs</button>
+            <button class="tab-btn" data-tab="promo">🎟️ Promo</button>
         </div>
 
         <!-- TAB: DASHBOARD -->
@@ -1312,6 +1313,97 @@
                 </div>
             </div>
         </div>
+        <div class="tab-content" id="tab-promo">
+            <div style="padding:16px">
+                <h3
+                    style="font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:#f5c842;margin-bottom:16px;">
+                    🎟️ CÓDIGOS PROMOCIONAIS — FEIRA</h3>
+
+                <!-- Gerador -->
+                <div
+                    style="background:rgba(245,200,66,0.06);border:1px solid rgba(245,200,66,0.2);border-radius:14px;padding:16px;margin-bottom:16px;">
+                    <div
+                        style="font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;color:#f5c842;margin-bottom:12px;">
+                        ⚡ GERAR NOVOS CÓDIGOS</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                        <div class="form-group" style="margin:0">
+                            <label class="form-label">Quantidade</label>
+                            <input type="number" class="form-input" id="promoQtd" value="10" min="1" max="200"
+                                placeholder="Ex: 50">
+                        </div>
+                        <div class="form-group" style="margin:0">
+                            <label class="form-label">Tipo de prêmio</label>
+                            <select class="form-select" id="promoType">
+                                <option value="bc">🪙 BrunoCoins (BC)</option>
+                                <option value="gems">💎 BrunoGems (BG)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Valor do prêmio</label>
+                        <input type="number" class="form-input" id="promoValor" value="500" min="1"
+                            placeholder="Ex: 500">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Prefixo do código (opcional)</label>
+                        <input class="form-input" id="promoPrefix" value="FEIRA" placeholder="Ex: FEIRA" maxlength="10">
+                    </div>
+                    <button class="btn-adm btn-gold" id="btnGerarCodigos" style="width:100%">⚡ GERAR CÓDIGOS</button>
+                </div>
+
+                <!-- Resultado da geração + exportar -->
+                <div id="promoGeradosWrap"
+                    style="display:none;background:rgba(0,230,118,0.06);border:1px solid rgba(0,230,118,0.2);border-radius:14px;padding:16px;margin-bottom:16px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                        <div
+                            style="font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:2px;color:#00e676;">
+                            ✅ CÓDIGOS GERADOS</div>
+                        <button class="btn-adm" id="btnExportarCodigos"
+                            style="font-size:11px;padding:6px 14px;background:rgba(0,230,118,0.15);border:1px solid rgba(0,230,118,0.3);color:#00e676;">⬇️
+                            BAIXAR TXT</button>
+                    </div>
+                    <div id="promoGeradosList"
+                        style="font-family:monospace;font-size:12px;color:rgba(255,255,255,0.6);max-height:180px;overflow-y:auto;line-height:2;">
+                    </div>
+                </div>
+
+                <!-- Filtros e lista de códigos -->
+                <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                    <button class="btn-adm promo-filter-btn active" data-filter="all"
+                        style="font-size:11px;padding:5px 12px;">Todos</button>
+                    <button class="btn-adm promo-filter-btn" data-filter="available"
+                        style="font-size:11px;padding:5px 12px;">Disponíveis</button>
+                    <button class="btn-adm promo-filter-btn" data-filter="used"
+                        style="font-size:11px;padding:5px 12px;">Usados</button>
+                    <button class="btn-adm" id="btnRefreshPromo"
+                        style="font-size:11px;padding:5px 12px;margin-left:auto;">🔄 Atualizar</button>
+                </div>
+
+                <div id="promoStats" style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;"></div>
+
+                <div class="table-wrap">
+                    <table class="users-table" id="promoTable">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Prêmio</th>
+                                <th>Status</th>
+                                <th>Usado por</th>
+                                <th>Quando</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+                        <tbody id="promoTableBody">
+                            <tr>
+                                <td colspan="6" style="text-align:center;padding:20px;color:rgba(255,255,255,0.3);">
+                                    Carregando...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <!-- MODAIS -->
@@ -1458,7 +1550,8 @@
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
         import {
             getFirestore, collection, doc, getDoc, getDocs, updateDoc, addDoc, setDoc,
-            query, orderBy, limit, where, serverTimestamp, increment, onSnapshot
+            query, orderBy, limit, where, serverTimestamp, increment, onSnapshot,
+            writeBatch, deleteDoc
         } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
         // ── FIREBASE INIT (único, sem duplicar instância) ──
@@ -2020,6 +2113,178 @@
             btn.classList.add('active');
             loadLogs(btn.dataset.logtab);
         });
+
+
+        // ════════════════════════════════════════
+        // 🎟️ CÓDIGOS PROMOCIONAIS
+        // ════════════════════════════════════════
+
+        let promoCodesCache = [];
+        let promoFilterCurrent = 'all';
+        let lastGeneratedCodes = [];
+
+        function randCode(prefix) {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let r = '';
+            for (let i = 0; i < 6; i++) r += chars[Math.floor(Math.random() * chars.length)];
+            return (prefix ? prefix.toUpperCase() + '-' : '') + r;
+        }
+
+        async function gerarCodigos() {
+            const qtd = parseInt(document.getElementById('promoQtd').value) || 10;
+            const tipo = document.getElementById('promoType').value;
+            const valor = parseInt(document.getElementById('promoValor').value) || 500;
+            const prefix = document.getElementById('promoPrefix').value.trim();
+
+            if (qtd < 1 || qtd > 200) { showToast('Quantidade entre 1 e 200', 'red'); return; }
+            if (valor < 1) { showToast('Valor inválido', 'red'); return; }
+
+            const btn = document.getElementById('btnGerarCodigos');
+            btn.disabled = true; btn.textContent = '⏳ Gerando...';
+
+            try {
+                // Buscar códigos existentes para evitar duplicatas
+                const existing = new Set();
+                const snap = await getDocs(collection(db, 'promoCodes'));
+                snap.forEach(d => existing.add(d.id));
+
+                const batch = writeBatch(db);
+                const generated = [];
+
+                for (let i = 0; i < qtd; i++) {
+                    let code;
+                    let attempts = 0;
+                    do { code = randCode(prefix); attempts++; } while (existing.has(code) && attempts < 50);
+                    existing.add(code);
+                    generated.push(code);
+                    batch.set(doc(db, 'promoCodes', code), {
+                        prize: valor,
+                        type: tipo,
+                        used: false,
+                        usedBy: null,
+                        usedByUsername: null,
+                        usedAt: null,
+                        createdAt: serverTimestamp(),
+                        createdBy: currentAdminUid
+                    });
+                }
+
+                await batch.commit();
+                lastGeneratedCodes = generated;
+
+                // Mostrar resultado
+                const wrap = document.getElementById('promoGeradosWrap');
+                const list = document.getElementById('promoGeradosList');
+                wrap.style.display = 'block';
+                list.innerHTML = generated.map(c =>
+                    `<div style="padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.05)">${c} → ${valor} ${tipo === 'bc' ? '🪙 BC' : '💎 BG'}</div>`
+                ).join('');
+
+                showToast(`✅ ${qtd} códigos gerados com sucesso!`, 'green');
+                await admLog('promo_gerar', `${qtd} códigos gerados — ${valor} ${tipo}`);
+                loadPromoCodes();
+            } catch (e) {
+                showToast('Erro: ' + e.message, 'red');
+            } finally {
+                btn.disabled = false; btn.textContent = '⚡ GERAR CÓDIGOS';
+            }
+        }
+
+        function exportarCodigos() {
+            if (!lastGeneratedCodes.length) return;
+            const tipo = document.getElementById('promoType').value;
+            const valor = document.getElementById('promoValor').value;
+            const lines = lastGeneratedCodes.map(c => `${c} | ${valor} ${tipo.toUpperCase()}`);
+            const blob = new Blob([lines.join('\n')], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `codigos-promo-${Date.now()}.txt`;
+            a.click();
+        }
+
+        async function loadPromoCodes() {
+            const tbody = document.getElementById('promoTableBody');
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:rgba(255,255,255,0.3);">Carregando...</td></tr>';
+            try {
+                const snap = await getDocs(query(collection(db, 'promoCodes'), orderBy('createdAt', 'desc')));
+                promoCodesCache = [];
+                snap.forEach(d => promoCodesCache.push({ id: d.id, ...d.data() }));
+                renderPromoCodes();
+                renderPromoStats();
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:#ff4d4d;">Erro: ${e.message}</td></tr>`;
+            }
+        }
+
+        function renderPromoStats() {
+            const total = promoCodesCache.length;
+            const used = promoCodesCache.filter(c => c.used).length;
+            const avail = total - used;
+            document.getElementById('promoStats').innerHTML = `
+                <div style="background:rgba(245,200,66,0.08);border:1px solid rgba(245,200,66,0.2);border-radius:10px;padding:8px 14px;font-size:12px;color:#f5c842;">Total: <strong>${total}</strong></div>
+                <div style="background:rgba(0,230,118,0.08);border:1px solid rgba(0,230,118,0.2);border-radius:10px;padding:8px 14px;font-size:12px;color:#00e676;">Disponíveis: <strong>${avail}</strong></div>
+                <div style="background:rgba(255,77,77,0.08);border:1px solid rgba(255,77,77,0.2);border-radius:10px;padding:8px 14px;font-size:12px;color:#ff4d4d;">Usados: <strong>${used}</strong></div>
+            `;
+        }
+
+        function renderPromoCodes() {
+            const tbody = document.getElementById('promoTableBody');
+            let list = promoCodesCache;
+            if (promoFilterCurrent === 'available') list = list.filter(c => !c.used);
+            if (promoFilterCurrent === 'used') list = list.filter(c => c.used);
+
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:rgba(255,255,255,0.3);">Nenhum código encontrado</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = list.map(c => {
+                const usedAt = c.usedAt?.toDate ? fmtDate(c.usedAt.toDate()) : (c.usedAt ? fmtDate(new Date(c.usedAt)) : '—');
+                const badge = c.used
+                    ? '<span style="color:#ff4d4d;font-size:11px;font-weight:700;">✅ USADO</span>'
+                    : '<span style="color:#00e676;font-size:11px;font-weight:700;">🟢 LIVRE</span>';
+                const prizeStr = `${c.prize} ${c.type === 'bc' ? '🪙' : '💎'}`;
+                return `<tr>
+                    <td style="font-family:monospace;font-size:13px;font-weight:700;color:#f5c842;">${esc(c.id)}</td>
+                    <td>${prizeStr}</td>
+                    <td>${badge}</td>
+                    <td style="font-size:11px;color:rgba(255,255,255,0.5);">${esc(c.usedByUsername || c.usedBy || '—')}</td>
+                    <td style="font-size:11px;color:rgba(255,255,255,0.4);">${usedAt}</td>
+                    <td><button onclick="deletePromoCode('${esc(c.id)}')" style="background:rgba(255,77,77,0.15);border:1px solid rgba(255,77,77,0.3);color:#ff4d4d;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;">🗑️</button></td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function deletePromoCode(codeId) {
+            if (!confirm(`Deletar código "${codeId}"?`)) return;
+            try {
+                await deleteDoc(doc(db, 'promoCodes', codeId));
+                await admLog('promo_delete', `Código deletado: ${codeId}`);
+                showToast('Código deletado', 'green');
+                loadPromoCodes();
+            } catch (e) { showToast('Erro: ' + e.message, 'red'); }
+        }
+
+        document.getElementById('btnGerarCodigos').addEventListener('click', gerarCodigos);
+        document.getElementById('btnExportarCodigos').addEventListener('click', exportarCodigos);
+        document.getElementById('btnRefreshPromo').addEventListener('click', loadPromoCodes);
+
+        document.querySelectorAll('.promo-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.promo-filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                promoFilterCurrent = btn.dataset.filter;
+                renderPromoCodes();
+            });
+        });
+
+        // Carrega ao abrir a aba
+        document.querySelector('[data-tab="promo"]').addEventListener('click', () => {
+            if (!promoCodesCache.length) loadPromoCodes();
+        });
+
+        // ── Expor deletePromoCode globalmente ──
+        window.deletePromoCode = deletePromoCode;
 
         // ── ADM LOG ───────────────────────────────────────
         async function admLog(action, description) {

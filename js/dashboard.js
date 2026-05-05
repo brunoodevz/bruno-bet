@@ -68,6 +68,12 @@ async function refreshUI() {
   // Atualizar card do streak com gráfico
   updateStreakCard(streak, data.lastLoginDate ?? null);
 
+  // Limpa overlays especiais anteriores
+  const oldOverlay = document.getElementById("dashPetOverlay");
+  if (oldOverlay) oldOverlay.remove();
+  document.body.style.filter = "";
+  document.body.style.background = "";
+
   const petEl = document.getElementById("equippedPetDisplay");
   const equippedPetId = data.equippedPet;
   if (equippedPetId) {
@@ -77,11 +83,144 @@ async function refreshUI() {
         : PETS_DEF[equippedPetId?.id];
 
     if (petDef) {
+      let cardStyle = "";
+      let nameStyle = "";
+      let imgStyle = "";
+      let extraHTML = "";
+      let petImgWrapStyle = "";
+
+      if (equippedPetId === "bruno_adm") {
+        // Card suave e bonito — NÍVEL SUPREMO
+        cardStyle =
+          "background:linear-gradient(135deg,#1a0d00,#3d2200,#0d0800);border:1px solid rgba(255,210,0,0.4);box-shadow:0 0 0 1px rgba(255,190,0,0.2),0 4px 24px rgba(255,180,0,0.2),0 8px 40px rgba(255,140,0,0.1);position:relative;overflow:hidden;";
+        nameStyle = "color:#ffd700;text-shadow:0 0 10px rgba(255,200,0,0.55)";
+        extraHTML = `<div style="position:absolute;inset:0;pointer-events:none;overflow:hidden">${Array.from(
+          { length: 8 },
+          (_, i) => {
+            const left = (8 + i * 12).toFixed(0);
+            const dur = (4 + Math.random() * 4).toFixed(1);
+            const delay = (Math.random() * 4).toFixed(1);
+            return `<div style="position:absolute;left:${left}%;font-size:${11 + Math.floor(Math.random() * 6)}px;animation:floatUp ${dur}s ease-in ${delay}s infinite;opacity:0.6">🪙</div>`;
+          },
+        ).join("")}</div>
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(255,200,0,0.07) 0%,transparent 60%);pointer-events:none"></div>`;
+
+        // Overlay de moedas na TELA TODA do dashboard + fundo dourado-ouro
+        const overlay = document.createElement("div");
+        overlay.id = "dashPetOverlay";
+        overlay.style.cssText =
+          "position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;";
+        let coins = "";
+        for (let i = 0; i < 10; i++) {
+          const left = (2 + Math.random() * 96).toFixed(1);
+          const dur = (6 + Math.random() * 7).toFixed(2);
+          const size = (11 + Math.random() * 12).toFixed(0);
+          const em = i % 5 === 0 ? "💰" : "🪙";
+          // Distribui as moedas em posições verticais aleatórias pela tela toda
+          // usando delay negativo — assim na abertura da página já aparecem espalhadas
+          // em vez de todas surgirem juntas no topo
+          const negativeDelay = (-(Math.random() * parseFloat(dur))).toFixed(2);
+          coins += `<div style="position:absolute;left:${left}%;top:-40px;font-size:${size}px;animation:dashCoinFall ${dur}s linear ${negativeDelay}s infinite;opacity:0.65">${em}</div>`;
+        }
+        overlay.innerHTML = `<style>
+          @keyframes dashCoinFall{0%{transform:translateY(-40px) rotate(0deg);opacity:0}10%{opacity:0.7}88%{opacity:0.45}100%{transform:translateY(105vh) rotate(340deg);opacity:0}}
+          @keyframes supremoGoldPulse{0%,100%{opacity:0.55}50%{opacity:0.75}}
+        </style>${coins}
+        <div style="position:fixed;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(255,200,0,0.10) 0%,rgba(218,165,32,0.06) 40%,transparent 70%);pointer-events:none;animation:supremoGoldPulse 4s ease-in-out infinite"></div>
+        <div style="position:fixed;inset:0;background:linear-gradient(180deg,rgba(255,180,0,0.04) 0%,rgba(184,134,11,0.07) 50%,rgba(101,67,33,0.05) 100%);pointer-events:none"></div>`;
+        document.body.appendChild(overlay);
+        // Fundo dourado sutil no body (nível Supremo)
+        document.body.style.background =
+          "linear-gradient(180deg, #0d0900 0%, #1a1000 30%, #120b00 60%, #0a0700 100%)";
+      } else if (equippedPetId === "joao_chaplin") {
+        // Card preto e branco com aura no pet
+        cardStyle =
+          "background:linear-gradient(135deg,#0a0a0a,#1c1c1c,#050505);border:1px solid #444;box-shadow:0 0 0 2px #555,0 4px 20px rgba(255,255,255,0.06);position:relative;overflow:visible;";
+        nameStyle = "color:#ccc;font-style:italic";
+        imgStyle =
+          "filter:grayscale(1) contrast(1.15);position:relative;z-index:2";
+        petImgWrapStyle = `position:relative;display:inline-block;`;
+        extraHTML = `
+          <div style="position:absolute;left:-4px;top:50%;transform:translateY(-50%);width:calc(100% + 8px);height:calc(100% + 8px);top:-4px;left:-4px;border-radius:50%;pointer-events:none;z-index:1">
+            <div style="position:absolute;inset:-6px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,0.18) 0%,rgba(180,180,180,0.06) 50%,transparent 80%);animation:chaplinAura 2.8s ease-in-out infinite"></div>
+          </div>`;
+        // Filtro B&W no body inteiro do dashboard
+        document.body.style.filter = "grayscale(1) contrast(1.04)";
+      } else if (equippedPetId === "joel_matematico") {
+        cardStyle =
+          "background:linear-gradient(135deg,#001833,#003060,#000e22);border:1px solid #1e88e5;box-shadow:0 0 0 2px #2196f3,0 4px 28px rgba(33,150,243,0.35);position:relative;overflow:hidden;";
+        nameStyle = "color:#7ecfff;text-shadow:0 0 8px rgba(0,150,255,0.5)";
+        const syms = ["∑", "π", "∞", "√", "∂"];
+        extraHTML = `<div style="position:absolute;inset:0;pointer-events:none;overflow:hidden;font-family:Georgia,serif">${syms.map((s, i) => `<div style="position:absolute;left:${10 + i * 18}%;font-size:11px;color:rgba(126,207,255,0.5);animation:floatUp ${3 + i * 0.4}s ease-in infinite;animation-delay:${i * 0.6}s">${s}</div>`).join("")}</div>`;
+
+        // Overlay de símbolos matemáticos na TELA TODA do dashboard
+        const mathOverlay = document.createElement("div");
+        mathOverlay.id = "dashPetOverlay";
+        mathOverlay.style.cssText =
+          "position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;font-family:Georgia,serif;";
+        const mathSymbols = [
+          "∑",
+          "∫",
+          "π",
+          "∞",
+          "√",
+          "∂",
+          "Δ",
+          "≈",
+          "÷",
+          "×",
+          "≤",
+          "≥",
+          "∀",
+          "∃",
+          "⊕",
+          "ℕ",
+          "ℝ",
+          "∈",
+          "∇",
+          "∮",
+          "α",
+          "β",
+          "θ",
+          "λ",
+          "σ",
+          "φ",
+          "ψ",
+          "Ω",
+          "γ",
+          "μ",
+        ];
+        let symsHTML = "";
+        for (let i = 0; i < 32; i++) {
+          const left = (Math.random() * 95).toFixed(1);
+          const top = (Math.random() * 95).toFixed(1);
+          const delay = (Math.random() * 7).toFixed(2);
+          const dur = (5 + Math.random() * 8).toFixed(2);
+          const size = (13 + Math.random() * 26).toFixed(0);
+          const opacity = (0.04 + Math.random() * 0.11).toFixed(2);
+          const sym = mathSymbols[i % mathSymbols.length];
+          symsHTML += `<div style="position:absolute;left:${left}%;top:${top}%;font-size:${size}px;opacity:${opacity};color:#7ecfff;animation:dashMathFloat ${dur}s ease-in-out ${delay}s infinite alternate;">${sym}</div>`;
+        }
+        mathOverlay.innerHTML = `<style>
+          @keyframes dashMathFloat{0%{transform:translateY(0px) rotate(-6deg) scale(1)}100%{transform:translateY(-22px) rotate(6deg) scale(1.05)}}
+        </style>
+        ${symsHTML}
+        <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 55% 25%,rgba(0,120,255,0.08) 0%,transparent 65%);"></div>
+        <div style="position:absolute;bottom:8%;left:4%;font-size:10px;color:rgba(126,207,255,0.10);font-family:monospace;line-height:1.9">
+          f(x)=ax²+bx+c<br>∑ₙ₌₁^∞ 1/n²=π²/6<br>e^(iπ)+1=0<br>∫₋∞^∞ e^(-x²)dx=√π
+        </div>`;
+        document.body.appendChild(mathOverlay);
+      }
+
       petEl.innerHTML = `
-        <div class="equipped-pet-card-row">
-          <img class="equipped-pet-img" src="${petDef.img}" alt="${petDef.name}" />
-          <div class="equipped-pet-info">
-            <div class="equipped-pet-name">${petDef.emoji} ${petDef.name}</div>
+        <style>@keyframes chaplinAura{0%,100%{opacity:0.5;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}</style>
+        <div class="equipped-pet-card-row" style="${cardStyle}">
+          ${extraHTML}
+          <div style="${petImgWrapStyle}position:relative;">
+            <img class="equipped-pet-img" src="${petDef.img}" alt="${petDef.name}" style="${imgStyle};position:relative;z-index:2"/>
+          </div>
+          <div class="equipped-pet-info" style="position:relative;z-index:2">
+            <div class="equipped-pet-name" style="${nameStyle}">${petDef.emoji} ${petDef.name}</div>
             <div class="equipped-pet-rarity">${petDef.rarity}</div>
           </div>
         </div>

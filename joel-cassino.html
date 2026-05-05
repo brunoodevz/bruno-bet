@@ -1,15 +1,20 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Joel Cassino × BrunoBet</title>
     <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet" />
     <link rel="stylesheet" href="css/shared.css" />
     <style>
-        * { box-sizing: border-box; }
+        * {
+            box-sizing: border-box;
+        }
 
         body {
             min-height: 100vh;
@@ -20,209 +25,626 @@
 
         body::before {
             content: '';
-            position: fixed; inset: 0; pointer-events: none;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
             background:
-                radial-gradient(ellipse 80% 50% at 10% 100%, rgba(184,134,11,0.10) 0%, transparent 60%),
-                radial-gradient(ellipse 60% 45% at 90% 0%,   rgba(123,47,247,0.11) 0%, transparent 55%),
-                radial-gradient(ellipse 50% 60% at 50% 50%,  rgba(0,229,255,0.03) 0%, transparent 70%);
+                radial-gradient(ellipse 80% 50% at 10% 100%, rgba(184, 134, 11, 0.10) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 45% at 90% 0%, rgba(123, 47, 247, 0.11) 0%, transparent 55%),
+                radial-gradient(ellipse 50% 60% at 50% 50%, rgba(0, 229, 255, 0.03) 0%, transparent 70%);
             z-index: 0;
         }
 
         /* Símbolos matemáticos flutuantes */
-        .math-bg { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+        .math-bg {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
         .math-bg span {
-            position:absolute; font-family:'Georgia','Times New Roman',serif;
-            font-weight:700; user-select:none; color:#f5c842;
+            position: absolute;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-weight: 700;
+            user-select: none;
+            color: #f5c842;
             animation: mathFloat linear infinite;
         }
+
         @keyframes mathFloat {
-            0%   { transform:translateY(0) rotate(0deg);    opacity:0.04; }
-            50%  { opacity:0.07; }
-            100% { transform:translateY(-28px) rotate(6deg); opacity:0.04; }
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.04;
+            }
+
+            50% {
+                opacity: 0.07;
+            }
+
+            100% {
+                transform: translateY(-28px) rotate(6deg);
+                opacity: 0.04;
+            }
         }
 
         /* ── TOPBAR ── */
         .jc-topbar {
-            position:sticky; top:0; z-index:200;
-            display:flex; align-items:center; justify-content:space-between;
-            padding:10px 14px; gap:8px;
-            background:rgba(6,9,26,0.97);
-            backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-            border-bottom:1px solid rgba(184,134,11,0.18);
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            gap: 8px;
+            background: rgba(6, 9, 26, 0.97);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(184, 134, 11, 0.18);
         }
+
         .jc-back-btn {
-            flex-shrink:0;
-            background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.11);
-            border-radius:10px; padding:7px 12px;
-            color:rgba(255,255,255,0.45); font-size:12px;
-            font-family:'Rajdhani',sans-serif; font-weight:700;
-            cursor:pointer; text-decoration:none;
-            display:flex; align-items:center; gap:4px;
-            transition:background .2s, color .2s; white-space:nowrap;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            border-radius: 10px;
+            padding: 7px 12px;
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 12px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: background .2s, color .2s;
+            white-space: nowrap;
         }
-        .jc-back-btn:hover { background:rgba(255,255,255,0.1); color:#fff; }
+
+        .jc-back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
         .jc-topbar-label {
-            flex:1; min-width:0; text-align:center; overflow:hidden;
-            font-family:'Bebas Neue',sans-serif; font-size:13px; letter-spacing:3px;
-            color:rgba(245,200,66,0.55); white-space:nowrap; text-overflow:ellipsis;
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+            overflow: hidden;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 13px;
+            letter-spacing: 3px;
+            color: rgba(245, 200, 66, 0.55);
+            white-space: nowrap;
+            text-overflow: ellipsis;
         }
+
         .jc-saldo-chip {
-            flex-shrink:0;
-            background:rgba(245,200,66,0.09); border:1px solid rgba(245,200,66,0.28);
-            border-radius:20px; padding:5px 11px;
-            font-size:11px; font-family:'Orbitron',sans-serif; font-weight:700;
-            color:#f5c842; white-space:nowrap;
+            flex-shrink: 0;
+            background: rgba(245, 200, 66, 0.09);
+            border: 1px solid rgba(245, 200, 66, 0.28);
+            border-radius: 20px;
+            padding: 5px 11px;
+            font-size: 11px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: #f5c842;
+            white-space: nowrap;
         }
 
         /* ── HERO ── */
         .jc-hero {
-            position:relative; z-index:1; overflow:hidden;
-            padding:26px 20px 22px; text-align:center;
-            background:linear-gradient(180deg, rgba(10,8,0,0.5) 0%, transparent 100%);
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            padding: 26px 20px 22px;
+            text-align: center;
+            background: linear-gradient(180deg, rgba(10, 8, 0, 0.5) 0%, transparent 100%);
         }
+
         .jc-hero::after {
-            content:''; position:absolute; top:-20px; left:50%; transform:translateX(-50%);
-            width:300px; height:150px;
-            background:radial-gradient(ellipse, rgba(184,134,11,0.14) 0%, transparent 70%);
-            pointer-events:none;
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 150px;
+            background: radial-gradient(ellipse, rgba(184, 134, 11, 0.14) 0%, transparent 70%);
+            pointer-events: none;
         }
 
         /* Faixa de símbolos no topo do hero */
         .hero-mathbar {
-            display:flex; justify-content:center; gap:12px; flex-wrap:wrap;
-            margin-bottom:14px; position:relative; z-index:2;
-        }
-        .hero-mathbar span {
-            font-family:'Georgia',serif; font-size:15px;
-            color:rgba(245,200,66,0.45); font-style:italic;
-            text-shadow:0 0 12px rgba(245,200,66,0.3);
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            position: relative;
+            z-index: 2;
         }
 
-        .jc-badges { display:flex; gap:6px; justify-content:center; margin-bottom:14px; flex-wrap:wrap; }
-        .jc-badge { font-size:9px; font-weight:700; letter-spacing:1.5px; padding:3px 10px; border-radius:20px; text-transform:uppercase; }
-        .jc-badge-gold   { background:rgba(184,134,11,0.2);  border:1px solid rgba(184,134,11,0.45); color:#f5c842; }
-        .jc-badge-purple { background:rgba(123,47,247,0.2);  border:1px solid rgba(123,47,247,0.45); color:#a66fff; }
-        .jc-badge-neon   { background:rgba(0,229,255,0.1);   border:1px solid rgba(0,229,255,0.3);   color:#00e5ff; }
+        .hero-mathbar span {
+            font-family: 'Georgia', serif;
+            font-size: 15px;
+            color: rgba(245, 200, 66, 0.45);
+            font-style: italic;
+            text-shadow: 0 0 12px rgba(245, 200, 66, 0.3);
+        }
+
+        .jc-badges {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .jc-badge {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .jc-badge-gold {
+            background: rgba(184, 134, 11, 0.2);
+            border: 1px solid rgba(184, 134, 11, 0.45);
+            color: #f5c842;
+        }
+
+        .jc-badge-purple {
+            background: rgba(123, 47, 247, 0.2);
+            border: 1px solid rgba(123, 47, 247, 0.45);
+            color: #a66fff;
+        }
+
+        .jc-badge-neon {
+            background: rgba(0, 229, 255, 0.1);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            color: #00e5ff;
+        }
 
         .jc-title-main {
-            font-family:'Bebas Neue',sans-serif;
-            font-size:clamp(34px,9vw,48px); letter-spacing:4px;
-            color:#f5c842; line-height:1;
-            text-shadow:0 0 24px rgba(245,200,66,0.6), 0 0 60px rgba(245,200,66,0.18);
-            position:relative; z-index:2;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(34px, 9vw, 48px);
+            letter-spacing: 4px;
+            color: #f5c842;
+            line-height: 1;
+            text-shadow: 0 0 24px rgba(245, 200, 66, 0.6), 0 0 60px rgba(245, 200, 66, 0.18);
+            position: relative;
+            z-index: 2;
         }
-        .jc-title-x { font-family:'Bebas Neue',sans-serif; font-size:18px; color:rgba(255,255,255,0.2); letter-spacing:6px; margin:4px 0; }
+
+        .jc-title-x {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.2);
+            letter-spacing: 6px;
+            margin: 4px 0;
+        }
+
         .jc-title-sub {
-            font-family:'Bebas Neue',sans-serif;
-            font-size:clamp(20px,5.5vw,30px); letter-spacing:5px;
-            color:#00e5ff; text-shadow:0 0 20px rgba(0,229,255,0.4); line-height:1;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(20px, 5.5vw, 30px);
+            letter-spacing: 5px;
+            color: #00e5ff;
+            text-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+            line-height: 1;
         }
-        .jc-desc { margin-top:12px; font-size:12px; color:rgba(255,255,255,0.38); line-height:1.6; max-width:300px; margin-inline:auto; }
-        .jc-divider { width:60px; height:2px; background:linear-gradient(90deg, transparent, #b8860b, transparent); margin:16px auto 0; }
+
+        .jc-desc {
+            margin-top: 12px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.38);
+            line-height: 1.6;
+            max-width: 300px;
+            margin-inline: auto;
+        }
+
+        .jc-divider {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #b8860b, transparent);
+            margin: 16px auto 0;
+        }
 
         /* ── Faixa de fórmulas ── */
         .jc-ribbon {
-            position:relative; z-index:1;
-            background:linear-gradient(90deg, transparent, rgba(184,134,11,0.12), rgba(123,47,247,0.10), transparent);
-            border-top:1px solid rgba(184,134,11,0.18); border-bottom:1px solid rgba(184,134,11,0.18);
-            padding:8px 16px; text-align:center; overflow:hidden;
-            font-family:'Georgia',serif; font-size:11px; letter-spacing:2px;
-            color:rgba(245,200,66,0.38); white-space:nowrap; font-style:italic;
+            position: relative;
+            z-index: 1;
+            background: linear-gradient(90deg, transparent, rgba(184, 134, 11, 0.12), rgba(123, 47, 247, 0.10), transparent);
+            border-top: 1px solid rgba(184, 134, 11, 0.18);
+            border-bottom: 1px solid rgba(184, 134, 11, 0.18);
+            padding: 8px 16px;
+            text-align: center;
+            overflow: hidden;
+            font-family: 'Georgia', serif;
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: rgba(245, 200, 66, 0.38);
+            white-space: nowrap;
+            font-style: italic;
         }
 
         /* ── Info Grid ── */
         .jc-info-grid {
-            display:grid; grid-template-columns:1fr 1fr 1fr;
-            gap:10px; padding:0 16px; position:relative; z-index:1; margin-top:16px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            padding: 0 16px;
+            position: relative;
+            z-index: 1;
+            margin-top: 16px;
         }
+
         .jc-info-box {
-            background:rgba(14,21,38,0.9); border:1px solid rgba(245,200,66,0.12);
-            border-radius:14px; padding:14px 10px; text-align:center;
+            background: rgba(14, 21, 38, 0.9);
+            border: 1px solid rgba(245, 200, 66, 0.12);
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-align: center;
         }
-        .jc-info-val { font-family:'Bebas Neue',sans-serif; font-size:24px; color:#f5c842; letter-spacing:1px; }
-        .jc-info-label { font-size:10px; color:rgba(255,255,255,0.32); margin-top:2px; }
+
+        .jc-info-val {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 24px;
+            color: #f5c842;
+            letter-spacing: 1px;
+        }
+
+        .jc-info-label {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.32);
+            margin-top: 2px;
+        }
 
         /* ── Section Title ── */
         .jc-section-title {
-            font-family:'Bebas Neue',sans-serif; font-size:11px; letter-spacing:3px;
-            color:rgba(255,255,255,0.28); text-transform:uppercase;
-            padding:0 20px; margin:24px 0 12px;
-            display:flex; align-items:center; gap:10px; position:relative; z-index:1;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 11px;
+            letter-spacing: 3px;
+            color: rgba(255, 255, 255, 0.28);
+            text-transform: uppercase;
+            padding: 0 20px;
+            margin: 24px 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            z-index: 1;
         }
+
         .jc-section-title::after {
-            content:''; flex:1; height:1px;
-            background:linear-gradient(90deg, rgba(245,200,66,0.2), transparent);
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(245, 200, 66, 0.2), transparent);
         }
 
         /* ── Games Grid ── */
         .jc-games-grid {
-            display:grid; grid-template-columns:1fr 1fr;
-            gap:12px; padding:0 16px; position:relative; z-index:1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 16px;
+            position: relative;
+            z-index: 1;
         }
+
         .jc-game-card {
-            background:rgba(14,21,38,0.92); border:1px solid rgba(255,255,255,0.07);
-            border-radius:16px; padding:18px 14px; text-align:center;
-            text-decoration:none; display:flex; flex-direction:column;
-            align-items:center; gap:8px; cursor:pointer;
-            transition:transform .18s, box-shadow .2s, border-color .2s;
-            position:relative; overflow:hidden;
+            background: rgba(14, 21, 38, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 16px;
+            padding: 18px 14px;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: transform .18s, box-shadow .2s, border-color .2s;
+            position: relative;
+            overflow: hidden;
         }
+
         .jc-game-card::before {
-            content:''; position:absolute; inset:0; border-radius:16px; opacity:0;
-            transition:opacity .25s;
-            background:radial-gradient(ellipse at center, var(--gcs,rgba(245,200,66,0.12)) 0%, transparent 70%);
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            opacity: 0;
+            transition: opacity .25s;
+            background: radial-gradient(ellipse at center, var(--gcs, rgba(245, 200, 66, 0.12)) 0%, transparent 70%);
         }
-        .jc-game-card:hover { transform:translateY(-3px); border-color:var(--gc,#f5c842); box-shadow:0 8px 30px var(--gcs,rgba(245,200,66,0.12)), 0 0 0 1px var(--gc,#f5c842); }
-        .jc-game-card:hover::before { opacity:1; }
 
-        .jc-card-dado     { --gc:#f5c842; --gcs:rgba(245,200,66,0.12); }
-        .jc-card-roleta   { --gc:#ff2df7; --gcs:rgba(255,45,247,0.12); }
-        .jc-card-conjuntos{ --gc:#00e5ff; --gcs:rgba(0,229,255,0.12); }
-        .jc-card-crash    { --gc:#ff4d4d; --gcs:rgba(255,77,77,0.12); }
-        .jc-card-quiz     { --gc:#00e676; --gcs:rgba(0,230,118,0.12); }
+        .jc-game-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--gc, #f5c842);
+            box-shadow: 0 8px 30px var(--gcs, rgba(245, 200, 66, 0.12)), 0 0 0 1px var(--gc, #f5c842);
+        }
 
-        .jc-game-icon { font-size:36px; filter:drop-shadow(0 0 8px var(--gc,#f5c842)); transition:transform .2s; }
-        .jc-game-card:hover .jc-game-icon { transform:scale(1.12); }
-        .jc-game-name { font-family:'Bebas Neue',sans-serif; font-size:17px; letter-spacing:2px; color:var(--gc,#f5c842); line-height:1; }
-        .jc-game-math { font-size:10px; color:rgba(255,255,255,0.28); letter-spacing:0.4px; line-height:1.4; }
-        .jc-game-multi { font-size:10px; font-weight:700; padding:2px 8px; border-radius:20px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); color:rgba(255,255,255,0.42); letter-spacing:0.5px; }
+        .jc-game-card:hover::before {
+            opacity: 1;
+        }
 
-        .jc-game-card-full { grid-column:1/-1; flex-direction:row; text-align:left; padding:16px 20px; gap:16px; }
-        .jc-game-card-full .jc-game-icon { font-size:44px; }
-        .jc-game-card-full .jc-game-name { font-size:24px; }
-        .jc-card-full-info { flex:1; display:flex; flex-direction:column; gap:4px; }
+        .jc-card-dado {
+            --gc: #f5c842;
+            --gcs: rgba(245, 200, 66, 0.12);
+        }
+
+        .jc-card-roleta {
+            --gc: #ff2df7;
+            --gcs: rgba(255, 45, 247, 0.12);
+        }
+
+        .jc-card-conjuntos {
+            --gc: #00e5ff;
+            --gcs: rgba(0, 229, 255, 0.12);
+        }
+
+        .jc-card-crash {
+            --gc: #ff4d4d;
+            --gcs: rgba(255, 77, 77, 0.12);
+        }
+
+        .jc-card-quiz {
+            --gc: #00e676;
+            --gcs: rgba(0, 230, 118, 0.12);
+        }
+
+        .jc-game-icon {
+            font-size: 36px;
+            filter: drop-shadow(0 0 8px var(--gc, #f5c842));
+            transition: transform .2s;
+        }
+
+        .jc-game-card:hover .jc-game-icon {
+            transform: scale(1.12);
+        }
+
+        .jc-game-name {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 17px;
+            letter-spacing: 2px;
+            color: var(--gc, #f5c842);
+            line-height: 1;
+        }
+
+        .jc-game-math {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.28);
+            letter-spacing: 0.4px;
+            line-height: 1.4;
+        }
+
+        .jc-game-multi {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.42);
+            letter-spacing: 0.5px;
+        }
+
+        .jc-game-card-full {
+            grid-column: 1/-1;
+            flex-direction: row;
+            text-align: left;
+            padding: 16px 20px;
+            gap: 16px;
+        }
+
+        .jc-game-card-full .jc-game-icon {
+            font-size: 44px;
+        }
+
+        .jc-game-card-full .jc-game-name {
+            font-size: 24px;
+        }
+
+        .jc-card-full-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
 
         /* ── Footer ── */
         .jc-footer {
-            margin:20px 16px 12px; position:relative; z-index:1;
-            background:rgba(14,21,38,0.9); border:1px solid rgba(184,134,11,0.18);
-            border-radius:16px; padding:18px; text-align:center;
+            margin: 20px 16px 12px;
+            position: relative;
+            z-index: 1;
+            background: rgba(14, 21, 38, 0.9);
+            border: 1px solid rgba(184, 134, 11, 0.18);
+            border-radius: 16px;
+            padding: 18px;
+            text-align: center;
         }
-        .jc-footer-title { font-family:'Bebas Neue',sans-serif; font-size:14px; letter-spacing:2px; color:#f5c842; margin-bottom:6px; }
-        .jc-footer-text { font-size:11px; color:rgba(255,255,255,0.32); line-height:1.6; }
+
+        .jc-footer-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 14px;
+            letter-spacing: 2px;
+            color: #f5c842;
+            margin-bottom: 6px;
+        }
+
+        .jc-footer-text {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.32);
+            line-height: 1.6;
+        }
+
         .jc-footer-seal {
-            display:inline-block; margin-top:12px; padding:5px 14px; border-radius:20px;
-            background:rgba(184,134,11,0.1); border:1px solid rgba(184,134,11,0.3);
-            font-size:11px; color:#f5c842; font-family:'Bebas Neue',sans-serif; letter-spacing:2px;
+            display: inline-block;
+            margin-top: 12px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            background: rgba(184, 134, 11, 0.1);
+            border: 1px solid rgba(184, 134, 11, 0.3);
+            font-size: 11px;
+            color: #f5c842;
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 2px;
         }
 
         /* ── Bottom Nav ── */
         .jc-bottom-nav {
-            position:fixed; bottom:0; left:0; right:0;
-            background:rgba(6,9,26,0.97); backdrop-filter:blur(16px);
-            border-top:1px solid rgba(184,134,11,0.18);
-            display:flex; justify-content:space-around;
-            padding:8px 4px 12px; z-index:100;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(6, 9, 26, 0.97);
+            backdrop-filter: blur(16px);
+            border-top: 1px solid rgba(184, 134, 11, 0.18);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 4px 12px;
+            z-index: 100;
         }
+
         .jc-nav-item {
-            display:flex; flex-direction:column; align-items:center; gap:2px;
-            font-size:9px; font-weight:700; letter-spacing:0.5px;
-            color:rgba(255,255,255,0.28); text-decoration:none;
-            padding:4px 6px; border-radius:8px; transition:all .2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: rgba(255, 255, 255, 0.28);
+            text-decoration: none;
+            padding: 4px 6px;
+            border-radius: 8px;
+            transition: all .2s;
         }
-        .jc-nav-item:hover, .jc-nav-item.active { color:#f5c842; background:rgba(245,200,66,0.1); }
+
+        .jc-nav-item:hover,
+        .jc-nav-item.active {
+            color: #f5c842;
+            background: rgba(245, 200, 66, 0.1);
+        }
+
+        /* ── Código Promo ── */
+        .promo-box {
+            position: relative;
+            z-index: 1;
+            margin: 16px 16px 0;
+            background: linear-gradient(135deg, rgba(245, 200, 66, 0.07), rgba(123, 47, 247, 0.06));
+            border: 1px solid rgba(245, 200, 66, 0.22);
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+
+        .promo-box-label {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 11px;
+            letter-spacing: 2.5px;
+            color: rgba(245, 200, 66, 0.7);
+            margin-bottom: 4px;
+        }
+
+        .promo-box-desc {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.3);
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .promo-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .promo-input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(245, 200, 66, 0.2);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: #f5c842;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            outline: none;
+            text-transform: uppercase;
+            transition: border-color .2s;
+        }
+
+        .promo-input::placeholder {
+            color: rgba(245, 200, 66, 0.25);
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: none;
+        }
+
+        .promo-input:focus {
+            border-color: rgba(245, 200, 66, 0.5);
+        }
+
+        .promo-btn {
+            background: linear-gradient(135deg, #b8860b, #f5c842);
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            color: #000;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 15px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: opacity .2s, transform .15s;
+        }
+
+        .promo-btn:hover {
+            opacity: .88;
+            transform: translateY(-1px);
+        }
+
+        .promo-btn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .promo-result {
+            margin-top: 8px;
+            font-size: 12px;
+            border-radius: 8px;
+            padding: 7px 10px;
+            display: none;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+        }
+
+        .promo-result.show {
+            display: block;
+        }
+
+        .promo-result.ok {
+            background: rgba(0, 230, 118, 0.1);
+            border: 1px solid rgba(0, 230, 118, 0.3);
+            color: #00e676;
+        }
+
+        .promo-result.err {
+            background: rgba(255, 77, 77, 0.1);
+            border: 1px solid rgba(255, 77, 77, 0.3);
+            color: #ff4d4d;
+        }
     </style>
 </head>
+
 <body>
 
     <div class="math-bg" id="mathBg"></div>
@@ -249,20 +671,43 @@
         <div class="jc-title-main">JOEL CASSINO</div>
         <div class="jc-title-x">✕</div>
         <div class="jc-title-sub">BRUNOBET</div>
-        <p class="jc-desc">Uma parceria educativa comemorativa. Jogue, aprenda probabilidade, estatística e teoria dos conjuntos — tudo com BrunoCoins reais.</p>
+        <p class="jc-desc">Uma parceria educativa comemorativa. Jogue, aprenda probabilidade, estatística e teoria dos
+            conjuntos — tudo com BrunoCoins reais.</p>
         <div class="jc-divider"></div>
     </div>
 
     <!-- Faixa de fórmulas -->
     <div class="jc-ribbon">
-        P(A) = n(A)/n(Ω)  ·  x̄ = Σxᵢ/n  ·  A∪B  ·  A∩B  ·  f(x) = eˣ  ·  Δ = b²−4ac  ·  E[X] = Σ xᵢP(xᵢ)
+        P(A) = n(A)/n(Ω) · x̄ = Σxᵢ/n · A∪B · A∩B · f(x) = eˣ · Δ = b²−4ac · E[X] = Σ xᵢP(xᵢ)
+    </div>
+
+
+    <!-- Código Promocional -->
+    <div class="promo-box">
+        <div class="promo-box-label">🎟️ Código Promocional</div>
+        <div class="promo-box-desc">Recebeu um papelzinho na feira? Digite o código e resgate seu prêmio!</div>
+        <div class="promo-row">
+            <input class="promo-input" id="promoInput" placeholder="Ex: FEIRA-X7K2" maxlength="20" autocomplete="off"
+                spellcheck="false">
+            <button class="promo-btn" id="promoBtn">RESGATAR</button>
+        </div>
+        <div class="promo-result" id="promoResult"></div>
     </div>
 
     <!-- Info rápida -->
     <div class="jc-info-grid">
-        <div class="jc-info-box"><div class="jc-info-val">10</div><div class="jc-info-label">🪙 Aposta mín.</div></div>
-        <div class="jc-info-box"><div class="jc-info-val">5</div><div class="jc-info-label">🎮 Jogos</div></div>
-        <div class="jc-info-box"><div class="jc-info-val">8×</div><div class="jc-info-label">📈 Mult. máx.</div></div>
+        <div class="jc-info-box">
+            <div class="jc-info-val">10</div>
+            <div class="jc-info-label">🪙 Aposta mín.</div>
+        </div>
+        <div class="jc-info-box">
+            <div class="jc-info-val">5</div>
+            <div class="jc-info-label">🎮 Jogos</div>
+        </div>
+        <div class="jc-info-box">
+            <div class="jc-info-val">8×</div>
+            <div class="jc-info-label">📈 Mult. máx.</div>
+        </div>
     </div>
 
     <!-- Jogos -->
@@ -302,7 +747,8 @@
             <div class="jc-card-full-info">
                 <div class="jc-game-name">Crash</div>
                 <div class="jc-game-math">Funções · Risco · Valor esperado</div>
-                <div class="jc-game-multi" style="align-self:flex-start;margin-top:4px;">1× → até 8× · Saque quando quiser</div>
+                <div class="jc-game-multi" style="align-self:flex-start;margin-top:4px;">1× → até 8× · Saque quando
+                    quiser</div>
             </div>
         </a>
 
@@ -321,43 +767,128 @@
 
     <script>
         // Símbolos matemáticos no fundo
-        const SYM = ['π','∑','∫','√','∞','Δ','θ','λ','σ','μ','∈','∩','∪','α','β','φ','ε','x²','f(x)','P(A)','∂','≠','≤','≥','∀','∃','2x+1','ax²'];
+        const SYM = ['π', '∑', '∫', '√', '∞', 'Δ', 'θ', 'λ', 'σ', 'μ', '∈', '∩', '∪', 'α', 'β', 'φ', 'ε', 'x²', 'f(x)', 'P(A)', '∂', '≠', '≤', '≥', '∀', '∃', '2x+1', 'ax²'];
         const bg = document.getElementById('mathBg');
         for (let i = 0; i < 30; i++) {
             const s = document.createElement('span');
             s.textContent = SYM[i % SYM.length];
             const sz = 13 + Math.random() * 26;
-            s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${sz}px;opacity:${0.03+Math.random()*0.04};animation-duration:${9+Math.random()*14}s;animation-delay:${-Math.random()*12}s;`;
+            s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;font-size:${sz}px;opacity:${0.03 + Math.random() * 0.04};animation-duration:${9 + Math.random() * 14}s;animation-delay:${-Math.random() * 12}s;`;
             bg.appendChild(s);
         }
     </script>
 
     <script type="module">
-        import { guardPage, db, doc, getDoc, formatBC } from "./js/main.js";
+        import { guardPage, db, doc, getDoc, formatBC, applyResult, creditGems, showToast } from "./js/main.js";
+        import { updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
         (async () => {
             const { user } = await guardPage();
             const uid = user.uid;
             try {
                 const snap = await getDoc(doc(db, 'config', 'joelCassino'));
-                if (!snap.exists() || snap.data()?.unlocked !== true) { window.location.href='dashboard.html'; return; }
-            } catch(e) { window.location.href='dashboard.html'; return; }
+                if (!snap.exists() || snap.data()?.unlocked !== true) { window.location.href = 'dashboard.html'; return; }
+            } catch (e) { window.location.href = 'dashboard.html'; return; }
             try {
-                const snap = await getDoc(doc(db,'users',uid));
+                const snap = await getDoc(doc(db, 'users', uid));
                 const d = snap.data() || {};
                 const saldo = d.brunobetBalance ?? d.balance ?? d.coins ?? 0;
                 document.getElementById('saldoChip').textContent = `🪙 ${formatBC(saldo)}`;
-            } catch(e) {}
+            } catch (e) { }
+
+            // ── Resgate de Código Promocional ──────────────────────────
+            const promoBtn = document.getElementById('promoBtn');
+            const promoInput = document.getElementById('promoInput');
+            const promoResult = document.getElementById('promoResult');
+
+            function showPromoResult(type, msg) {
+                promoResult.className = 'promo-result show ' + type;
+                promoResult.textContent = msg;
+                setTimeout(() => { promoResult.className = 'promo-result'; }, 5000);
+            }
+
+            promoInput.addEventListener('input', () => {
+                promoInput.value = promoInput.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+            });
+
+            promoBtn.addEventListener('click', async () => {
+                const code = promoInput.value.trim().toUpperCase();
+                if (!code) { showPromoResult('err', '⚠️ Digite o código do seu papelzinho!'); return; }
+
+                promoBtn.disabled = true;
+                promoBtn.textContent = '⏳';
+
+                try {
+                    const codeRef = doc(db, 'promoCodes', code);
+                    const codeSnap = await getDoc(codeRef);
+
+                    if (!codeSnap.exists()) {
+                        showPromoResult('err', '❌ Código inválido. Verifique se digitou corretamente.');
+                        return;
+                    }
+
+                    const data = codeSnap.data();
+
+                    if (data.used) {
+                        showPromoResult('err', `❌ Este código já foi usado por ${data.usedByUsername || 'outro usuário'}.`);
+                        return;
+                    }
+
+                    // Marcar como usado + dar o prêmio (transação atômica)
+                    const userSnap = await getDoc(doc(db, 'users', uid));
+                    const userData = userSnap.data() || {};
+                    const username = userData.username || userData.displayName || uid.slice(0, 8);
+
+                    if (data.type === 'bc') {
+                        // Dar BrunoCoins via applyResult
+                        await applyResult(uid, data.prize, 'Código Promo: ' + code, { code, prize: data.prize, type: 'bc' });
+                    } else {
+                        // Dar BrunoGems via creditGems
+                        await creditGems(uid, data.prize, 'Código Promo: ' + code);
+                    }
+
+                    // Marcar código como usado
+                    await updateDoc(codeRef, {
+                        used: true,
+                        usedBy: uid,
+                        usedByUsername: username,
+                        usedAt: serverTimestamp()
+                    });
+
+                    const prizeStr = data.type === 'bc'
+                        ? `${data.prize} BrunoCoins 🪙`
+                        : `${data.prize} BrunoGems 💎`;
+
+                    showPromoResult('ok', `🎉 Código resgatado com sucesso! Você ganhou ${prizeStr}!`);
+                    showToast(`🎟️ +${data.prize} ${data.type === 'bc' ? 'BC' : 'BG'} resgatados!`, 'gold');
+                    promoInput.value = '';
+
+                    // Atualiza saldo
+                    const newSnap = await getDoc(doc(db, 'users', uid));
+                    const newData = newSnap.data() || {};
+                    const saldo = newData.brunobetBalance ?? 0;
+                    document.getElementById('saldoChip').textContent = `🪙 ${formatBC(saldo)}`;
+
+                } catch (e) {
+                    showPromoResult('err', '⚠️ Erro ao resgatar: ' + e.message);
+                } finally {
+                    promoBtn.disabled = false;
+                    promoBtn.textContent = 'RESGATAR';
+                }
+            });
+
         })();
     </script>
     <script type="module" src="js/bloqueio-firebase.js"></script>
 
-    <nav class="jc-bottom-nav">
-        <a href="joel-cassino.html" class="jc-nav-item active">🎰 Hub</a>
-        <a href="jc-dado.html" class="jc-nav-item">🎲 Dado</a>
-        <a href="jc-roleta.html" class="jc-nav-item">🎡 Roleta</a>
-        <a href="jc-conjuntos.html" class="jc-nav-item">🧩 Sets</a>
-        <a href="jc-quiz.html" class="jc-nav-item">📚 Quiz</a>
-        <a href="jc-crash.html" class="jc-nav-item">📉 Crash</a>
+
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
+        <a href="joel-cassino.html" class="nav-item active"><span class="nav-icon">🎰</span>Hub</a>
+        <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
+
+        <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
     </nav>
 </body>
+
 </html>

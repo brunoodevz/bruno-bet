@@ -464,13 +464,13 @@
 
   </div>
 
-      <nav class="bottom-nav">
-        <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
-        <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
-        <a href="games.html" class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>
-        <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
-        <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
-    </nav>
+  <nav class="bottom-nav">
+    <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span>Home</a>
+    <a href="wallet.html" class="nav-item"><span class="nav-icon">💰</span>Moedas</a>
+    <a href="games.html" class="nav-item"><span class="nav-icon">🎮</span>Jogos</a>
+    <a href="sports.html" class="nav-item"><span class="nav-icon">⚽</span>Futebol</a>
+    <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span>Perfil</a>
+  </nav>
 
   <!-- Egg animation overlay -->
   <div id="animOverlay">
@@ -552,13 +552,28 @@
 
     // ── BC Lootboxes ─────────────────────────────────────────────
     function buildLootboxes() {
-      const icons = { basic: "📦", premium: "💎📦", elite: "👑📦" };
+      const icons = {
+        basic: "📦",
+        premium: "💎📦",
+        elite: "👑📦",
+        master: "🔥📦",
+        legend: "⚡📦",
+        godbox: "🌟📦",
+      };
+      const accChance = {
+        basic: "40% acessório",
+        premium: "55% acessório",
+        elite: "65% acessório",
+        master: "70% acessório",
+        legend: "80% acessório",
+        godbox: "80% acessório",
+      };
       document.getElementById("lootGrid").innerHTML = LOOTBOX_TIERS.map(t => `
         <div class="loot-card">
           <div class="loot-icon">${icons[t.id] || "📦"}</div>
           <div class="loot-info">
             <div class="loot-name">${t.label}</div>
-            <div class="loot-desc">BC ou acessório de card exclusivo!</div>
+            <div class="loot-desc">BC ou acessório exclusivo · ${accChance[t.id] || ""}</div>
             <div class="loot-cost">🪙 ${formatBC(t.cost)} BC</div>
           </div>
           <button class="loot-btn" onclick="buyLootbox('${t.id}')">Abrir</button>
@@ -649,16 +664,16 @@
       setButtons(true);
       armSafety();
 
-      // Mostra overlay de animação
-      const overlay = document.getElementById("animOverlay");
-      overlay.style.setProperty("--anim-glow", tier.color);
-      document.getElementById("animEggIcon").style.display = "";
-      document.getElementById("animMsg").style.display = "";
-      document.getElementById("animMsg").textContent = "Abrindo ovo...";
-      document.getElementById("animReveal").classList.remove("show");
-      overlay.classList.add("show");
-
       try {
+        // Mostra overlay de animação APENAS após confirmar que abrirá
+        const overlay = document.getElementById("animOverlay");
+        overlay.style.setProperty("--anim-glow", tier.color);
+        document.getElementById("animEggIcon").style.display = "";
+        document.getElementById("animMsg").style.display = "";
+        document.getElementById("animMsg").textContent = "Abrindo ovo...";
+        document.getElementById("animReveal").classList.remove("show");
+        overlay.classList.add("show");
+
         const res = await openEgg(uid, tierId);
         await refreshHeader();
 
@@ -677,13 +692,10 @@
         document.getElementById("animMsg").style.display = "none";
         document.getElementById("animReveal").classList.add("show");
 
-        if (res.inventoryResult.full) {
-          pendingFullPetId = res.petId;
-        }
         // Nota: setButtons(false) ocorre em closeAnim() após o usuário clicar
       } catch (e) {
         disarmSafety();
-        overlay.classList.remove("show");
+        document.getElementById("animOverlay").classList.remove("show");
         toast(e.message || "Erro ao abrir ovo", true);
         setButtons(false);
       }

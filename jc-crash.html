@@ -694,17 +694,20 @@
         let points = [];
         let animFrame = null;
         let crashPoint = 1;
-        let currentMult = 0.1;
+        let currentMult = 1.0;
         let running = false;
         let cashed = false;
         let startTime = null;
         let activeBet = 0;
 
+        // Limite máximo de multiplicador
+        const MAX_MULT = 8.0;
+
         // Oscillation state
         let noiseVal = 0;
         let noiseTarget = 0;
         let noiseChangeTime = 0;
-        let noiseChangeDur = 0.25;
+        let noiseChangeDur = 0.4;
 
         function resizeCanvas() {
             canvas.width = canvas.offsetWidth;
@@ -712,25 +715,24 @@
         }
 
         function generateCrashPoint() {
-            // Ajustado: mais chance de crashar em números maiores que 2x, menos em menores
-            // 20%: 1.0–2.0x | 20%: 2.0–3.0x | 20%: 3.0–5.0x | 20%: 5.0–7.0x | 20%: 7.0–8.0x
+            // Distribuição balanceada: crash pode ocorrer entre 1.1x e 8.0x
+            // 25%: 1.1–2.0x | 25%: 2.0–3.5x | 25%: 3.5–6.0x | 25%: 6.0–8.0x
             const r = Math.random();
-            if (r < 0.2) return 1.0 + Math.random() * 1.0;  // 1.0-2.0
-            if (r < 0.4) return 2.0 + Math.random() * 1.0;  // 2.0-3.0
-            if (r < 0.6) return 3.0 + Math.random() * 2.0;  // 3.0-5.0
-            if (r < 0.8) return 5.0 + Math.random() * 2.0;  // 5.0-7.0
-            return 7.0 + Math.random() * 1.0;  // 7.0-8.0
+            if (r < 0.25) return 1.1 + Math.random() * 0.9;   // 1.1–2.0
+            if (r < 0.50) return 2.0 + Math.random() * 1.5;   // 2.0–3.5
+            if (r < 0.75) return 3.5 + Math.random() * 2.5;   // 3.5–6.0
+            return 6.0 + Math.random() * 2.0;                  // 6.0–8.0
         }
 
         function stepNoise(elapsed) {
             if (elapsed - noiseChangeTime > noiseChangeDur) {
                 noiseChangeTime = elapsed;
-                noiseChangeDur = 0.18 + Math.random() * 0.22;
-                // Amplitude grows slightly with multiplier so wobble feels bigger at higher values
-                const amp = Math.min(0.08 + currentMult * 0.015, 0.22);
+                noiseChangeDur = 0.3 + Math.random() * 0.35;
+                // Amplitude sutil — apenas wobble visual leve
+                const amp = Math.min(0.04 + currentMult * 0.008, 0.12);
                 noiseTarget = (Math.random() - 0.5) * 2 * amp;
             }
-            noiseVal += (noiseTarget - noiseVal) * 0.15;
+            noiseVal += (noiseTarget - noiseVal) * 0.12;
             return noiseVal;
         }
 
@@ -739,36 +741,49 @@
             const W = canvas.width, H = canvas.height;
             ctx.clearRect(0, 0, W, H);
 
-            if (points.length < 2) return;
-
+            // Mesmo sem pontos suficientes, desenha eixos base
             const offX = 36, offY = H * 0.06;
             const chartW = W - offX, chartH = H - offY * 2;
 
+            // Se não há pontos, desenha linha base em 1x
+            if (points.length < 2) {
+                ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(offX, H - offY);
+                ctx.lineTo(W, H - offY);
+                ctx.stroke();
+                ctx.fillStyle = 'rgba(255,255,255,0.22)';
+                ctx.font = '8px Orbitron, monospace';
+                ctx.fillText('1.0x', 2, H - offY + 3);
+                return;
+            }
+
             const maxX = Math.max(...points.map(p => p.x), 0.1);
-            const maxBase = Math.max(...points.map(p => p.base), 1.5);
+            const maxBase = Math.max(...points.map(p => p.base), 2.0);
             const scaleX = chartW / maxX;
             const scaleY = chartH / maxBase;
 
-            // Grid lines with mult labels
+            // Grid lines com labels de multiplicador
             ctx.lineWidth = 1;
-            for (let i = 1; i <= 4; i++) {
-                const v = (maxBase * i / 4);
+            const gridVals = [1, 2, 4, 6, 8].filter(v => v <= maxBase * 1.1);
+            gridVals.forEach(v => {
                 const gy = H - offY - v * scaleY;
-                if (gy < 0 || gy > H) continue;
+                if (gy < offY || gy > H) return;
                 ctx.strokeStyle = 'rgba(255,255,255,0.05)';
                 ctx.beginPath(); ctx.moveTo(offX, gy); ctx.lineTo(W, gy); ctx.stroke();
                 ctx.fillStyle = 'rgba(255,255,255,0.22)';
                 ctx.font = '8px Orbitron, monospace';
-                ctx.fillText(v.toFixed(1) + 'x', 2, gy + 3);
-            }
+                ctx.fillText(v + 'x', 2, gy + 3);
+            });
 
-            // Build screen coords using noisy y
+            // Coordenadas de tela usando y com noise
             const coords = points.map(p => ({
                 sx: offX + p.x * scaleX,
                 sy: H - offY - p.y * scaleY
             }));
 
-            // Gradient fill
+            // Gradient fill sob a curva
             const grad = ctx.createLinearGradient(0, offY, 0, H);
             grad.addColorStop(0, running ? 'rgba(0,230,118,0.2)' : 'rgba(255,59,92,0.2)');
             grad.addColorStop(1, 'rgba(0,0,0,0)');
@@ -781,7 +796,7 @@
             ctx.fillStyle = grad;
             ctx.fill();
 
-            // Smooth bezier line
+            // Linha principal bezier suavizada
             ctx.beginPath();
             ctx.strokeStyle = running ? '#00e676' : '#ff3b5c';
             ctx.lineWidth = 2.5;
@@ -795,7 +810,7 @@
             });
             ctx.stroke();
 
-            // Glow + dot at tip
+            // Glow + dot na ponta
             const last = coords[coords.length - 1];
             const dotColor = running ? '#00e676' : '#ff3b5c';
             const glowRgba = running ? 'rgba(0,230,118,0.35)' : 'rgba(255,59,92,0.35)';
@@ -845,10 +860,11 @@
         function doRun(bet) {
             activeBet = bet;
             points = [];
-            currentMult = 0.1;
+            currentMult = 1.0;
             cashed = false;
             running = true;
-            crashPoint = generateCrashPoint();
+            // Garante crashPoint entre 1.1x e MAX_MULT (8x)
+            crashPoint = Math.min(generateCrashPoint(), MAX_MULT);
             startTime = null;
             noiseVal = 0; noiseTarget = 0; noiseChangeTime = 0;
 
@@ -862,29 +878,37 @@
             function tick(ts) {
                 if (!startTime) startTime = ts;
                 const elapsed = (ts - startTime) / 1000;
-                const baseMult = Math.max(1.0, 1.0 * Math.exp(elapsed * 0.3));
+
+                // Velocidade reduzida: k=0.12 em vez de 0.3
+                // Isso faz o foguete demorar ~12s para chegar em 4x em vez de ~4s
+                const baseMult = Math.max(1.0, Math.exp(elapsed * 0.12));
                 currentMult = baseMult;
 
-                if (baseMult >= crashPoint) {
-                    currentMult = crashPoint;
+                // Verifica crash (respeitando limite 8x)
+                if (baseMult >= crashPoint || baseMult >= MAX_MULT) {
+                    const finalMult = Math.min(crashPoint, MAX_MULT);
+                    currentMult = finalMult;
                     running = false;
-                    setMultDisplay(crashPoint, 'crashed');
-                    setStatus('crashed', `💥 CRASH — ${crashPoint.toFixed(2)}×`);
+
+                    // Ponto final do crash: fica no topo (sem quedinha artificial)
+                    const noise = stepNoise(elapsed);
+                    const noisyY = Math.max(1.0, finalMult * (1 + noise));
+                    points.push({ x: elapsed, base: finalMult, y: noisyY });
+
+                    setMultDisplay(finalMult, 'crashed');
+                    setStatus('crashed', `💥 CRASH — ${finalMult.toFixed(2)}×`);
                     document.getElementById('multLabel').textContent = 'Crashed!';
                     document.getElementById('cashBtn').style.display = 'none';
                     document.getElementById('betBtn').style.display = 'flex';
                     document.getElementById('betSection').style.display = 'block';
-                    // Final point: sharp drop to simulate crash
-                    const prev = points[points.length - 1];
-                    if (prev) points.push({ x: elapsed, base: crashPoint, y: crashPoint * 0.3 });
                     drawChart();
                     document.dispatchEvent(new CustomEvent('jc-crash-crashed', { detail: { bet } }));
                     return;
                 }
 
-                // Apply oscillation: noisy y stays above 0.1 and below base
+                // Aplica noise sutil — y nunca cai abaixo de 1.0
                 const noise = stepNoise(elapsed);
-                const noisyY = Math.max(0.1, baseMult * (1 + noise));
+                const noisyY = Math.max(1.0, baseMult * (1 + noise));
                 points.push({ x: elapsed, base: baseMult, y: noisyY });
                 setMultDisplay(baseMult, '');
                 drawChart();
