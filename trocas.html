@@ -113,6 +113,17 @@
       z-index: 1;
     }
 
+    /* ── CRITICAL: bring all page content above fixed bg layers ── */
+    header,
+    .trade-header,
+    .trade-info-banner,
+    .trade-tabs,
+    .trade-section,
+    #loader {
+      position: relative;
+      z-index: 1;
+    }
+
     /* ── Page header ─── */
     .trade-header {
       display: flex;
@@ -768,10 +779,10 @@
   </div>
 
   <!-- Tabs -->
-  <div class="trade-tabs">
-    <button class="trade-tab active" onclick="setTab('market')" id="tab-market">🏪 Mercado</button>
-    <button class="trade-tab" onclick="setTab('offer')" id="tab-offer">➕ Criar Oferta</button>
-    <button class="trade-tab" onclick="setTab('mine')" id="tab-mine">📋 Minhas Ofertas</button>
+  <div class="trade-tabs" id="tradeTabs">
+    <button class="trade-tab active" data-tab="market" id="tab-market">🏪 Mercado</button>
+    <button class="trade-tab" data-tab="offer" id="tab-offer">➕ Criar Oferta</button>
+    <button class="trade-tab" data-tab="mine" id="tab-mine">📋 Minhas Ofertas</button>
   </div>
 
   <!-- Loader -->
@@ -809,7 +820,7 @@
         placeholder="Ex: Quero o Joel Matemático ou qualquer pet Mítico..."></textarea>
     </div>
 
-    <button class="btn-publish" id="btnPublish" onclick="publishOffer()" disabled>
+    <button class="btn-publish" id="btnPublish" disabled>
       🔔 Publicar Oferta
     </button>
   </div>
@@ -831,8 +842,8 @@
       <div class="selected-pet-preview empty" id="proposePreview" style="margin-bottom:12px">Nenhum pet selecionado
       </div>
       <div class="modal-actions">
-        <button class="btn-modal-confirm" onclick="confirmProposal()">✅ Enviar Proposta</button>
-        <button class="btn-modal-cancel" onclick="closeModal()">Cancelar</button>
+        <button class="btn-modal-confirm" id="btnConfirmProposal">✅ Enviar Proposta</button>
+        <button class="btn-modal-cancel" id="btnCloseModal">Cancelar</button>
       </div>
     </div>
   </div>
@@ -856,7 +867,7 @@
     } from "./js/main.js";
     import {
       deleteDoc
-    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     let uid, userData, myPets = [];
     let selectedOfferPetId = null;
@@ -924,7 +935,7 @@
       const def = PETS_DEF[petId];
       if (!def) return "";
       return `<div class="pet-select-card ${selVar === petId ? 'selected' : ''}"
-        onclick="${clickFn}('${petId}')">
+        data-pet-id="${petId}" data-click-fn="${clickFn}">
         <img class="pet-select-img" src="${def.img || ''}" alt="${def.name}" onerror="this.style.display='none'">
         <div class="pet-select-name">${def.name}</div>
         <div class="pet-select-rarity" style="color:${rarityColor(def.rarity)}">${def.rarity}</div>
@@ -1046,8 +1057,8 @@
             ${hasProposals ? `<div style="font-size:11px;color:#00e5ff;margin-bottom:8px">💬 ${data.proposals.length} proposta(s) recebida(s)</div>` : ""}
             <div class="offer-actions">
               ${isOwn
-              ? `<button class="btn-cancel-offer" onclick="cancelOffer('${d.id}')">🗑️ Cancelar</button>`
-              : `<button class="btn-propose" onclick="openPropose('${d.id}','${data.ownerName || ''}')">💬 Fazer Proposta</button>`
+              ? `<button class="btn-cancel-offer" data-offer-id="${d.id}">🗑️ Cancelar</button>`
+              : `<button class="btn-propose" data-offer-id="${d.id}" data-owner-name="${(data.ownerName || '').replace(/"/g, '')}">💬 Fazer Proposta</button>`
             }
             </div>`;
           list.appendChild(card);
@@ -1091,7 +1102,7 @@
               : ""}
               </div>
             </div>
-            ${data.status !== "done" ? `<div style="margin-top:10px"><button class="btn-cancel-offer" style="width:100%" onclick="cancelOffer('${d.id}')">🗑️ Cancelar oferta</button></div>` : ""}`;
+            ${data.status !== "done" ? `<div style="margin-top:10px"><button class="btn-cancel-offer" style="width:100%" data-offer-id="${d.id}">🗑️ Cancelar oferta</button></div>` : ""}`;
           list.appendChild(div);
         });
       } catch (e) {
@@ -1165,6 +1176,54 @@
         await loadMarket();
       } catch (e) { toast(e.message, true); }
     };
+
+    // ── Event delegation para botões gerados dinamicamente ───
+    document.getElementById("marketList").addEventListener("click", e => {
+      const proposeBtn = e.target.closest(".btn-propose");
+      const cancelBtn = e.target.closest(".btn-cancel-offer");
+      if (proposeBtn) {
+        const offerId = proposeBtn.dataset.offerId;
+        const ownerName = proposeBtn.dataset.ownerName;
+        if (offerId) window.openPropose(offerId, ownerName);
+      }
+      if (cancelBtn) {
+        const offerId = cancelBtn.dataset.offerId;
+        if (offerId) window.cancelOffer(offerId);
+      }
+    });
+
+    document.getElementById("myOffersList").addEventListener("click", e => {
+      const cancelBtn = e.target.closest(".btn-cancel-offer");
+      if (cancelBtn) {
+        const offerId = cancelBtn.dataset.offerId;
+        if (offerId) window.cancelOffer(offerId);
+      }
+    });
+
+    // ── Tabs via event delegation ─────────────────────────────
+    document.getElementById("tradeTabs").addEventListener("click", e => {
+      const btn = e.target.closest("[data-tab]");
+      if (btn) window.setTab(btn.dataset.tab);
+    });
+
+    // ── Publish button ────────────────────────────────────────
+    document.getElementById("btnPublish").addEventListener("click", () => window.publishOffer());
+    document.getElementById("btnPublish").textContent = "🔔 Publicar Oferta";
+
+    // ── Modal buttons ─────────────────────────────────────────
+    document.getElementById("btnConfirmProposal").addEventListener("click", () => window.confirmProposal());
+    document.getElementById("btnCloseModal").addEventListener("click", () => window.closeModal());
+
+    // ── Pet card clicks via delegation ────────────────────────
+    document.getElementById("selectOfferGrid").addEventListener("click", e => {
+      const card = e.target.closest("[data-pet-id]");
+      if (card) window.selectOfferPet(card.dataset.petId);
+    });
+
+    document.getElementById("proposeGrid").addEventListener("click", e => {
+      const card = e.target.closest("[data-pet-id]");
+      if (card) window.selectProposePet(card.dataset.petId);
+    });
 
     // ── Init ─────────────────────────────────────────────────
     (async () => {

@@ -1370,13 +1370,14 @@
                 <!-- Filtros e lista de códigos -->
                 <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
                     <button class="btn-adm promo-filter-btn active" data-filter="all"
-                        style="font-size:11px;padding:5px 12px;">Todos</button>
+                        style="font-size:11px;padding:5px 12px;background:rgba(245,200,66,0.2);border:1px solid rgba(245,200,66,0.4);color:#f5c842;">Todos</button>
                     <button class="btn-adm promo-filter-btn" data-filter="available"
-                        style="font-size:11px;padding:5px 12px;">Disponíveis</button>
+                        style="font-size:11px;padding:5px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--muted);">Disponíveis</button>
                     <button class="btn-adm promo-filter-btn" data-filter="used"
-                        style="font-size:11px;padding:5px 12px;">Usados</button>
+                        style="font-size:11px;padding:5px 12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--muted);">Usados</button>
                     <button class="btn-adm" id="btnRefreshPromo"
-                        style="font-size:11px;padding:5px 12px;margin-left:auto;">🔄 Atualizar</button>
+                        style="font-size:11px;padding:5px 12px;margin-left:auto;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--muted);">🔄
+                        Atualizar</button>
                 </div>
 
                 <div id="promoStats" style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;"></div>
@@ -2136,8 +2137,8 @@
             const valor = parseInt(document.getElementById('promoValor').value) || 500;
             const prefix = document.getElementById('promoPrefix').value.trim();
 
-            if (qtd < 1 || qtd > 200) { showToast('Quantidade entre 1 e 200', 'red'); return; }
-            if (valor < 1) { showToast('Valor inválido', 'red'); return; }
+            if (qtd < 1 || qtd > 200) { showToast('Quantidade entre 1 e 200', 'error'); return; }
+            if (valor < 1) { showToast('Valor inválido', 'error'); return; }
 
             const btn = document.getElementById('btnGerarCodigos');
             btn.disabled = true; btn.textContent = '⏳ Gerando...';
@@ -2180,11 +2181,11 @@
                     `<div style="padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.05)">${c} → ${valor} ${tipo === 'bc' ? '🪙 BC' : '💎 BG'}</div>`
                 ).join('');
 
-                showToast(`✅ ${qtd} códigos gerados com sucesso!`, 'green');
+                showToast(`✅ ${qtd} códigos gerados com sucesso!`, 'success');
                 await admLog('promo_gerar', `${qtd} códigos gerados — ${valor} ${tipo}`);
                 loadPromoCodes();
             } catch (e) {
-                showToast('Erro: ' + e.message, 'red');
+                showToast('Erro: ' + e.message, 'error');
             } finally {
                 btn.disabled = false; btn.textContent = '⚡ GERAR CÓDIGOS';
             }
@@ -2260,9 +2261,9 @@
             try {
                 await deleteDoc(doc(db, 'promoCodes', codeId));
                 await admLog('promo_delete', `Código deletado: ${codeId}`);
-                showToast('Código deletado', 'green');
+                showToast('Código deletado', 'success');
                 loadPromoCodes();
-            } catch (e) { showToast('Erro: ' + e.message, 'red'); }
+            } catch (e) { showToast('Erro: ' + e.message, 'error'); }
         }
 
         document.getElementById('btnGerarCodigos').addEventListener('click', gerarCodigos);
@@ -2271,8 +2272,16 @@
 
         document.querySelectorAll('.promo-filter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('.promo-filter-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.promo-filter-btn').forEach(b => {
+                    b.classList.remove('active');
+                    b.style.background = 'rgba(255,255,255,0.05)';
+                    b.style.borderColor = 'rgba(255,255,255,0.1)';
+                    b.style.color = 'var(--muted)';
+                });
                 btn.classList.add('active');
+                btn.style.background = 'rgba(245,200,66,0.2)';
+                btn.style.borderColor = 'rgba(245,200,66,0.4)';
+                btn.style.color = '#f5c842';
                 promoFilterCurrent = btn.dataset.filter;
                 renderPromoCodes();
             });
