@@ -22,6 +22,20 @@ service cloud.firestore {
       return data.uid != null;
     }
 
+    function isPetTradeParticipant(tradeId) {
+      let trade = get(/databases/$(database)/documents/petTrades/$(tradeId)).data;
+      return isLoggedIn()
+        && trade != null
+        && (
+          isAdm()
+          || trade.ownerUid == request.auth.uid
+          || (
+            trade.proposals is list
+            && trade.proposals.map(p, p.proposerUid).hasAny([request.auth.uid])
+          )
+        );
+    }
+
     // ── Bloqueia campos protegidos de escrita direta pelo cliente ──
     function clientNotChangingProtectedFields() {
       return !("brunoGemsBalance"  in request.resource.data.diff(resource.data).affectedKeys())
@@ -520,7 +534,10 @@ service cloud.firestore {
 
       // Dono pode cancelar (delete) a própria oferta
       allow delete: if isLoggedIn()
-        && resource.data.ownerUid == request.auth.uid;
+        && (
+          resource.data.ownerUid == request.auth.uid
+          || isAdm()
+        );
 
       // Qualquer logado pode adicionar proposta (só altera campo proposals)
       // Dono pode marcar como concluída (altera status)
@@ -535,6 +552,20 @@ service cloud.firestore {
         // Admin pode tudo
         || isAdm()
       );
+
+      match /chats/{chatId}/messages/{messageId} {
+        allow read: if isPetTradeParticipant(tradeId);
+
+        allow create: if isPetTradeParticipant(tradeId)
+          && request.resource.data.keys().hasAll(["text", "senderUid", "senderName", "sentAt"])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.senderName is string
+          && request.resource.data.sentAt == request.time;
+
+        allow update, delete: if false;
+      }
     }
 
 
