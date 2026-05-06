@@ -721,7 +721,7 @@
         <div class="feira-deco">
             <div class="feira-deco-icon">🏆</div>
             <div>
-                <div class="feira-deco-title">Feira de Conhecimento 2025</div>
+                <div class="feira-deco-title">Feira de Conhecimento 2026</div>
                 <div class="feira-deco-sub">Questões de álgebra, probabilidade, conjuntos e equações — todos os temas da
                     feira!</div>
             </div>
@@ -734,9 +734,9 @@
                 <div class="about-title">SOBRE O JOGO</div>
             </div>
             <div class="about-desc">
-                O <strong>Quiz Matemático</strong> testa seus conhecimentos em 4 temas da <strong>Feira de
+                O <strong>Quiz Matemático</strong> testa seus conhecimentos em 3 temas da <strong>Feira de
                     Conhecimento</strong>: <span class="hl">Equações de 1º Grau</span>, <span
-                    class="hl">Probabilidade</span>, <span class="hl">Álgebra Teórica</span> e <span class="hl">União e
+                    class="hl">Probabilidade</span> e <span class="hl">União e
                     Interseção de Conjuntos</span>. São 45 questões embaralhadas — rápidas, para fazer de
                 cabeça!<br><br>
                 Aposte antes de responder. Aposta é <strong>descontada imediatamente</strong>. Acertou? Recebe
@@ -784,24 +784,7 @@
                                 porcentagem.</div>
                         </div>
                     </div>
-                    <div class="formula-group">
-                        <div class="formula-group-title">🔢 ÁLGEBRA TEÓRICA</div>
-                        <div class="formula-item">
-                            <div class="formula-math">Incógnita</div>
-                            <div class="formula-explain">Variável desconhecida (x, y, z...) cujo valor queremos
-                                descobrir.</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-math">Coef. / Const.</div>
-                            <div class="formula-explain">Em <strong>ax+b</strong>: "a" = coeficiente (multiplica x), "b"
-                                = termo independente (sem variável).</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-math">1 Raiz Real</div>
-                            <div class="formula-explain">Toda equação de 1º grau (a≠0) tem exatamente <strong>1
-                                    raiz</strong>. Raiz = valor que torna a equação verdadeira.</div>
-                        </div>
-                    </div>
+
                     <div class="formula-group">
                         <div class="formula-group-title">🧩 CONJUNTOS — UNIÃO E INTERSEÇÃO</div>
                         <div class="formula-item">
@@ -812,7 +795,8 @@
                         <div class="formula-item">
                             <div class="formula-math">A ∩ B</div>
                             <div class="formula-explain"><strong>Interseção</strong>: só os elementos que estão em A
-                                <em>e</em> em B ao mesmo tempo.</div>
+                                <em>e</em> em B ao mesmo tempo.
+                            </div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">n(A∪B)</div>
@@ -878,59 +862,48 @@
 
         const questions = [
             // ── Equações de 1º Grau (12) ──
-            { cat: 'Equação 1º Grau', text: 'Resolva: 2x + 4 = 10', data: '2x + 4 = 10', options: ['x = 2', 'x = 3', 'x = 4', 'x = 7'], answer: 'x = 3', explain: '2x=6 → x=3' },
-            { cat: 'Equação 1º Grau', text: 'Resolva: 5x − 10 = 0', data: '5x − 10 = 0', options: ['x = 0', 'x = 1', 'x = 2', 'x = 5'], answer: 'x = 2', explain: '5x=10 → x=2' },
-            { cat: 'Equação 1º Grau', text: 'Qual o valor de x: 3x = 21?', data: '3x = 21', options: ['x = 6', 'x = 7', 'x = 8', 'x = 9'], answer: 'x = 7', explain: 'x=21÷3=7' },
-            { cat: 'Equação 1º Grau', text: 'Resolva: x + 15 = 30', data: 'x + 15 = 30', options: ['x = 10', 'x = 12', 'x = 15', 'x = 45'], answer: 'x = 15', explain: 'x=30−15=15' },
-            { cat: 'Equação 1º Grau', text: 'Se 4x − 8 = 16, então x vale:', data: '4x − 8 = 16', options: ['x = 4', 'x = 5', 'x = 6', 'x = 7'], answer: 'x = 6', explain: '4x=24 → x=6' },
-            { cat: 'Equação 1º Grau', text: 'Qual é x em: x/2 = 9?', data: 'x/2 = 9', options: ['x = 4,5', 'x = 11', 'x = 18', 'x = 27'], answer: 'x = 18', explain: 'x=9×2=18' },
-            { cat: 'Equação 1º Grau', text: 'Resolva: 6x + 6 = 30', data: '6x + 6 = 30', options: ['x = 3', 'x = 4', 'x = 5', 'x = 6'], answer: 'x = 4', explain: '6x=24 → x=4' },
-            { cat: 'Equação 1º Grau', text: 'Resolva: 2x − 3 = 7', data: '2x − 3 = 7', options: ['x = 2', 'x = 4', 'x = 5', 'x = 7'], answer: 'x = 5', explain: '2x=10 → x=5' },
-            { cat: 'Equação 1º Grau', text: 'Qual o valor de x: x + 7 = 20?', data: 'x + 7 = 20', options: ['x = 10', 'x = 13', 'x = 14', 'x = 27'], answer: 'x = 13', explain: 'x=20−7=13' },
-            { cat: 'Equação 1º Grau', text: 'Se 3x + 3 = 18, x é:', data: '3x + 3 = 18', options: ['x = 4', 'x = 5', 'x = 6', 'x = 7'], answer: 'x = 5', explain: '3x=15 → x=5' },
-            { cat: 'Equação 1º Grau', text: 'Resolva: 10x = 100', data: '10x = 100', options: ['x = 1', 'x = 5', 'x = 10', 'x = 100'], answer: 'x = 10', explain: 'x=100÷10=10' },
-            { cat: 'Equação 1º Grau', text: 'Resolva: x − 9 = 6', data: 'x − 9 = 6', options: ['x = 3', 'x = 13', 'x = 15', 'x = 54'], answer: 'x = 15', explain: 'x=6+9=15' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: x + 3 = 9', data: null, options: ['x = 3', 'x = 6', 'x = 9', 'x = 12'], answer: 'x = 6', explain: '9−3=6' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: x − 4 = 8', data: null, options: ['x = 4', 'x = 8', 'x = 12', 'x = 16'], answer: 'x = 12', explain: '8+4=12' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: 2x = 14', data: null, options: ['x = 5', 'x = 6', 'x = 7', 'x = 8'], answer: 'x = 7', explain: '14÷2=7' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: 3x = 18', data: null, options: ['x = 5', 'x = 6', 'x = 7', 'x = 8'], answer: 'x = 6', explain: '18÷3=6' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: x/2 = 5', data: null, options: ['x = 8', 'x = 9', 'x = 10', 'x = 12'], answer: 'x = 10', explain: '5×2=10' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: x + 7 = 15', data: null, options: ['x = 6', 'x = 7', 'x = 8', 'x = 9'], answer: 'x = 8', explain: '15−7=8' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: 4x = 20', data: null, options: ['x = 4', 'x = 5', 'x = 6', 'x = 7'], answer: 'x = 5', explain: '20÷4=5' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: x − 6 = 3', data: null, options: ['x = 7', 'x = 8', 'x = 9', 'x = 10'], answer: 'x = 9', explain: '3+6=9' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: 5x = 30', data: null, options: ['x = 5', 'x = 6', 'x = 7', 'x = 8'], answer: 'x = 6', explain: '30÷5=6' },
+
+            // nível um pouco mais elaborado (ainda fácil)
+            { cat: 'Equação 1º Grau', text: 'Resolva: 2x + 4 = 12', data: null, options: ['x = 3', 'x = 4', 'x = 5', 'x = 6'], answer: 'x = 4', explain: '2x=8 → x=4' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: 3x − 3 = 9', data: null, options: ['x = 3', 'x = 4', 'x = 5', 'x = 6'], answer: 'x = 4', explain: '3x=12 → x=4' },
+            { cat: 'Equação 1º Grau', text: 'Resolva: x + 2 = 10', data: null, options: ['x = 6', 'x = 7', 'x = 8', 'x = 9'], answer: 'x = 8', explain: '10−2=8' },
 
             // ── Probabilidade (12) ──
-            { cat: 'Probabilidade', text: 'Qual a probabilidade de tirar cara em uma moeda honesta?', data: 'Moeda: {cara, coroa}', options: ['1/4', '1/3', '1/2', '2/3'], answer: '1/2', explain: 'P=1÷2=1/2=50%' },
-            { cat: 'Probabilidade', text: 'Em um dado de 6 faces, P de sair número par?', data: 'Pares: {2,4,6}', options: ['1/6', '1/3', '1/2', '2/3'], answer: '1/2', explain: 'P=3÷6=1/2' },
-            { cat: 'Probabilidade', text: 'P de sair número maior que 4 em um dado?', data: 'Favoráveis: {5, 6}', options: ['1/6', '1/3', '1/2', '2/3'], answer: '1/3', explain: 'P=2÷6=1/3≈33%' },
-            { cat: 'Probabilidade', text: 'Quantos resultados possíveis ao lançar 2 dados?', data: '6 faces × 6 faces', options: ['12', '24', '36', '48'], answer: '36', explain: '6×6=36 pares ordenados' },
-            { cat: 'Probabilidade', text: 'Num baralho de 52 cartas, P de pegar um Ás?', data: '52 cartas · 4 Ases', options: ['1/13', '1/4', '1/52', '4/52'], answer: '1/13', explain: 'P=4÷52=1/13' },
-            { cat: 'Probabilidade', text: 'P de sair número ímpar em um dado honesto?', data: 'Ímpares: {1, 3, 5}', options: ['1/6', '1/3', '1/2', '2/3'], answer: '1/2', explain: 'P=3÷6=1/2' },
-            { cat: 'Probabilidade', text: 'Qual a probabilidade de um evento impossível?', data: null, options: ['0', '1/2', '1', 'Infinito'], answer: '0', explain: 'Evento impossível → P=0' },
-            { cat: 'Probabilidade', text: 'Qual a probabilidade de um evento certo?', data: null, options: ['0', '0,5', '1', '2'], answer: '1', explain: 'Evento certo → P=1 (100%)' },
-            { cat: 'Probabilidade', text: 'Numa urna com 3 vermelhas e 2 azuis, P de pegar azul?', data: '3 vermelhas + 2 azuis = 5 total', options: ['1/5', '2/5', '3/5', '2/3'], answer: '2/5', explain: 'P=2÷5=40%' },
-            { cat: 'Probabilidade', text: 'P de sair 6 em um dado honesto?', data: 'Dado: {1,2,3,4,5,6}', options: ['1/6', '1/3', '1/2', '1'], answer: '1/6', explain: '1 caso favorável em 6 possíveis' },
-            { cat: 'Probabilidade', text: 'P complementar de P(A) = 1/4 é:', data: "P(Aᶜ) = 1 − P(A)", options: ['1/4', '1/2', '3/4', '1'], answer: '3/4', explain: 'P(Aᶜ)=1−1/4=3/4' },
-            { cat: 'Probabilidade', text: 'Ao lançar um dado, P de sair múltiplo de 3?', data: 'Múltiplos de 3: {3, 6}', options: ['1/6', '1/3', '1/2', '2/3'], answer: '1/3', explain: 'P=2÷6=1/3' },
-
-            // ── Álgebra Teórica (11) ──
-            { cat: 'Álgebra', text: 'Como se chama o "b" em ax + b = 0?', data: 'Equação: ax + b = 0', options: ['Coeficiente', 'Variável', 'Termo independente', 'Raiz'], answer: 'Termo independente', explain: '"b" não multiplica nenhuma variável' },
-            { cat: 'Álgebra', text: 'A solução de uma equação é chamada de:', data: null, options: ['Coeficiente', 'Raiz', 'Incógnita', 'Base'], answer: 'Raiz', explain: 'Valor que torna a equação verdadeira = raiz' },
-            { cat: 'Álgebra', text: 'Uma equação de 1º grau tem no máximo quantas raízes?', data: 'ax + b = 0, a ≠ 0', options: ['0', '1', '2', 'Infinitas'], answer: '1', explain: 'Sempre exatamente 1 raiz real: x=−b/a' },
-            { cat: 'Álgebra', text: 'Em 5x + 3 = 18, o "5" é chamado de:', data: '5x + 3 = 18', options: ['Raiz', 'Coeficiente de x', 'Termo independente', 'Constante'], answer: 'Coeficiente de x', explain: '"5" multiplica a variável x → coeficiente de x' },
-            { cat: 'Álgebra', text: 'O que é uma incógnita em uma equação?', data: null, options: ['Um número conhecido', 'A resposta final', 'Uma variável desconhecida', 'Um expoente'], answer: 'Uma variável desconhecida', explain: 'Incógnita = variável cujo valor queremos descobrir' },
-            { cat: 'Álgebra', text: 'Qual dessas é uma equação de 1º grau?', data: null, options: ['x² + 1 = 0', '3x + 2 = 0', 'x³ = 8', '√x = 4'], answer: '3x + 2 = 0', explain: 'Grau 1 = maior expoente da variável é 1' },
-            { cat: 'Álgebra', text: 'O princípio ao passar um número de lado é:', data: null, options: ['Distributividade', 'Adição/subtração de membros', 'Fatoração', 'Potenciação'], answer: 'Adição/subtração de membros', explain: 'Soma/subtrai o mesmo valor em ambos os lados' },
-            { cat: 'Álgebra', text: '"Isolar a incógnita" significa:', data: null, options: ['Encontrar o coeficiente', 'Deixar x sozinho de um lado', 'Somar todos os termos', 'Fatorar'], answer: 'Deixar x sozinho de um lado', explain: 'Isolamos x até x = valor numérico' },
-            { cat: 'Álgebra', text: 'Se ax + b = 0 e a = 0, b ≠ 0, então:', data: 'a = 0, b ≠ 0', options: ['x = 0', 'x = b', 'Não tem solução', 'Infinitas soluções'], answer: 'Não tem solução', explain: '0·x=−b → 0=−b → contradição → sem solução' },
-            { cat: 'Álgebra', text: 'Qual operação inversa da multiplicação?', data: null, options: ['Adição', 'Subtração', 'Divisão', 'Potência'], answer: 'Divisão', explain: 'Para eliminar 3x, dividimos por 3 (operação inversa)' },
-            { cat: 'Álgebra', text: 'Em 7x = 35, qual o valor de x?', data: '7x = 35', options: ['x = 4', 'x = 5', 'x = 6', 'x = 7'], answer: 'x = 5', explain: 'x = 35÷7 = 5' },
+            { cat: 'Probabilidade', text: 'Qual a probabilidade de sair cara ao lançar uma moeda?', data: null, options: ['1/2', '1/3', '1/4', '1'], answer: '1/2', explain: '1 em 2 resultados' },
+            { cat: 'Probabilidade', text: 'Qual a probabilidade de sair coroa?', data: null, options: ['1/2', '1/3', '1/4', '1'], answer: '1/2', explain: '1 em 2' },
+            { cat: 'Probabilidade', text: 'Qual a probabilidade de sair 1 em um dado?', data: null, options: ['1/6', '1/3', '1/2', '1'], answer: '1/6', explain: '1 em 6' },
+            { cat: 'Probabilidade', text: 'Qual a probabilidade de sair número par em um dado?', data: null, options: ['1/2', '1/3', '2/3', '1'], answer: '1/2', explain: '3 em 6' },
+            { cat: 'Probabilidade', text: 'Qual a probabilidade de sair número ímpar?', data: null, options: ['1/2', '1/3', '2/3', '1'], answer: '1/2', explain: '3 em 6' },
+            { cat: 'Probabilidade', text: 'Qual a probabilidade de sair 6 em um dado?', data: null, options: ['1/6', '1/3', '1/2', '1'], answer: '1/6', explain: '1 em 6' },
+            { cat: 'Probabilidade', text: 'Qual a probabilidade de sair número maior que 4 em um dado?', data: null, options: ['1/6', '1/3', '1/2', '2/3'], answer: '1/3', explain: '2 em 6' },
+            { cat: 'Probabilidade', text: 'Qual a probabilidade de sair número menor que 3 em um dado?', data: null, options: ['1/6', '1/3', '1/2', '2/3'], answer: '1/3', explain: '2 em 6' },
+            { cat: 'Probabilidade', text: 'Uma urna tem 2 bolas, sendo 1 vermelha. Qual a probabilidade de pegar a vermelha?', data: null, options: ['1/2', '1/3', '1/4', '1'], answer: '1/2', explain: '1 em 2' },
+            { cat: 'Probabilidade', text: 'Uma urna tem 3 bolas, sendo 1 azul. Qual a probabilidade de pegar azul?', data: null, options: ['1/2', '1/3', '1/4', '1'], answer: '1/3', explain: '1 em 3' },
+            { cat: 'Probabilidade', text: 'Qual a probabilidade de um evento impossível acontecer?', data: null, options: ['0', '1/2', '1', '2'], answer: '0', explain: 'Nunca acontece' },
+            { cat: 'Probabilidade', text: 'Qual a probabilidade de um evento certo acontecer?', data: null, options: ['0', '1/2', '1', '2'], answer: '1', explain: 'Sempre acontece' },
 
             // ── Conjuntos (12) ──
-            { cat: 'Conjuntos', text: 'Se A = {1,2,3} e B = {3,4,5}, qual é A ∩ B?', data: 'A = {1,2,3}  ·  B = {3,4,5}', options: ['{1,2,3,4,5}', '{3}', '{1,2}', '∅'], answer: '{3}', explain: 'A∩B = elementos em A E em B = {3}' },
-            { cat: 'Conjuntos', text: 'Se A = {2,4,6} e B = {1,2,3}, qual é A ∪ B?', data: 'A = {2,4,6}  ·  B = {1,2,3}', options: ['{2}', '{1,2,3,4,6}', '{1,2,3,4,5,6}', '{4,6}'], answer: '{1,2,3,4,6}', explain: 'A∪B = todos sem repetição = {1,2,3,4,6}' },
-            { cat: 'Conjuntos', text: 'Quantos elementos tem A∩B se A={1,2} e B={3,4}?', data: 'A = {1,2}  ·  B = {3,4}', options: ['0', '1', '2', '4'], answer: '0', explain: 'A e B não têm nada em comum → A∩B = ∅' },
-            { cat: 'Conjuntos', text: 'O símbolo ∪ representa:', data: null, options: ['Interseção', 'União', 'Pertencimento', 'Complementar'], answer: 'União', explain: '∪ = União (todos os elementos de A e B juntos)' },
-            { cat: 'Conjuntos', text: 'O símbolo ∩ representa:', data: null, options: ['União', 'Pertencimento', 'Interseção', 'Conjunto vazio'], answer: 'Interseção', explain: '∩ = Interseção (elementos comuns a A e B)' },
-            { cat: 'Conjuntos', text: 'Se A = B = {1,2,3,4,5}, qual é A ∩ B?', data: 'A = B = {1,2,3,4,5}', options: ['∅', '{1,2,3}', '{1,2,3,4,5}', 'Não existe'], answer: '{1,2,3,4,5}', explain: 'Conjuntos iguais → interseção é o próprio conjunto' },
-            { cat: 'Conjuntos', text: 'A ∩ ∅ é sempre:', data: '∅ = conjunto vazio', options: ['A', '∅', '1', 'Infinito'], answer: '∅', explain: 'Nenhum elemento pertence ao vazio → A∩∅=∅' },
-            { cat: 'Conjuntos', text: 'Se n(A)=5, n(B)=4 e n(A∩B)=2, então n(A∪B)=?', data: 'n(A∪B) = n(A)+n(B)−n(A∩B)', options: ['7', '9', '11', '6'], answer: '7', explain: '5+4−2=7' },
-            { cat: 'Conjuntos', text: 'A={vogais}={a,e,i,o,u} e B={a,e}. Qual A∩B?', data: 'A={a,e,i,o,u}  ·  B={a,e}', options: ['{a,e,i,o,u}', '{a,e}', '{i,o,u}', '∅'], answer: '{a,e}', explain: '{a,e}⊂A → A∩B={a,e}' },
-            { cat: 'Conjuntos', text: 'Dois conjuntos disjuntos têm interseção igual a:', data: null, options: ['O conjunto universo', 'Igual a A', 'Igual a B', '∅ (vazio)'], answer: '∅ (vazio)', explain: 'Disjuntos = sem elementos em comum → A∩B=∅' },
-            { cat: 'Conjuntos', text: 'Se A={1,3,5,7} e B={1,3}, então A ∪ B é:', data: 'A={1,3,5,7}  ·  B={1,3}', options: ['{1,3}', '{5,7}', '{1,3,5,7}', '{1,3,5,7,1,3}'], answer: '{1,3,5,7}', explain: 'B⊂A, logo A∪B=A={1,3,5,7}' },
-            { cat: 'Conjuntos', text: 'Em "x ∈ A", o símbolo ∈ significa:', data: null, options: ['Diferente de', 'Pertence a', 'Contém', 'Vazio'], answer: 'Pertence a', explain: '∈ = "pertence a". x∈A → x é elemento de A' },
+            { cat: 'Conjuntos', text: 'Se A={1,2} e B={2,3}, qual é A ∩ B?', data: null, options: ['{2}', '{1}', '{3}', '∅'], answer: '{2}', explain: 'Elemento comum' },
+            { cat: 'Conjuntos', text: 'Se A={1,2} e B={2,3}, qual é A ∪ B?', data: null, options: ['{1,2,3}', '{2}', '{1}', '{3}'], answer: '{1,2,3}', explain: 'Todos os elementos' },
+            { cat: 'Conjuntos', text: 'Se A={1} e B={2}, qual é A ∩ B?', data: null, options: ['∅', '{1}', '{2}', '{1,2}'], answer: '∅', explain: 'Sem elementos em comum' },
+            { cat: 'Conjuntos', text: 'O símbolo ∪ representa:', data: null, options: ['União', 'Interseção', 'Pertence', 'Vazio'], answer: 'União', explain: 'Juntar conjuntos' },
+            { cat: 'Conjuntos', text: 'O símbolo ∩ representa:', data: null, options: ['União', 'Interseção', 'Pertence', 'Vazio'], answer: 'Interseção', explain: 'Elementos em comum' },
+            { cat: 'Conjuntos', text: 'Se A={1,2,3}, quantos elementos tem A?', data: null, options: ['1', '2', '3', '4'], answer: '3', explain: '3 elementos' },
+            { cat: 'Conjuntos', text: 'O conjunto vazio é representado por:', data: null, options: ['∅', '{}', '[]', '0'], answer: '∅', explain: 'Sem elementos' },
+            { cat: 'Conjuntos', text: 'Em "x ∈ A", significa:', data: null, options: ['x pertence a A', 'x não pertence', 'x é vazio', 'x é conjunto'], answer: 'x pertence a A', explain: 'Elemento do conjunto' },
+            { cat: 'Conjuntos', text: 'Se A={1,2}, então A ∪ A é:', data: null, options: ['{1,2}', '∅', '{1}', '{2}'], answer: '{1,2}', explain: 'Mesmo conjunto' },
+            { cat: 'Conjuntos', text: 'Se A={1,2}, então A ∩ A é:', data: null, options: ['{1,2}', '∅', '{1}', '{2}'], answer: '{1,2}', explain: 'Mesmo conjunto' },
+            { cat: 'Conjuntos', text: 'Se A={1,2} e B={3}, qual é A ∪ B?', data: null, options: ['{1,2,3}', '{1}', '{2}', '{3}'], answer: '{1,2,3}', explain: 'Todos os elementos' },
+            { cat: 'Conjuntos', text: 'Se A={1,2} e B={3}, qual é A ∩ B?', data: null, options: ['∅', '{1}', '{2}', '{3}'], answer: '∅', explain: 'Nenhum em comum' },
         ];
 
         let qIndex = 0, correctCount = 0, selectedAns = null, answered = false;
