@@ -617,11 +617,11 @@ export const PETS_DEF = {
     emoji: "🧮",
     img: "img/pets/joel.png",
   },
-  // Ultra-raro especial
+  // Supremo — único e exclusivo
   bruno_adm: {
     id: "bruno_adm",
     name: "Bruno ADM",
-    rarity: "Mítico",
+    rarity: "Supremo",
     emoji: "🛡️",
     img: "img/pets/bruno-adm.png",
   },
@@ -631,6 +631,7 @@ export const RARITY_BONUS = {
   Raro: { label: "+2% BC nas apostas ganhas", multiplier: 1.02 },
   Épico: { label: "+4% BC nas apostas ganhas", multiplier: 1.04 },
   Mítico: { label: "+7% BC nas apostas ganhas", multiplier: 1.07 },
+  Supremo: { label: "+15% BC nas apostas ganhas", multiplier: 1.15 },
 };
 
 // Compensação quando inventário cheio — NUNCA BG, só BC ou cancelar
@@ -638,6 +639,7 @@ export const FULL_INVENTORY_COMP = {
   Raro: { bc: 300 },
   Épico: { bc: 800 },
   Mítico: { bc: 2000 },
+  Supremo: { bc: 5000 },
 };
 
 // XP Boost: pet equipado dá XP dobrado por 2h após login
@@ -1143,15 +1145,14 @@ export const EGG_TIERS = [
     label: "Ovo Supremo",
     cost: 25,
     color: "#f44336",
-    desc: "Alta chance de Épico/Mítico — 2% Bruno ADM",
+    desc: "Alta chance de Épico/Mítico",
     table: [
-      { petId: "paulo", weight: 22 },
-      { petId: "geovan_normal", weight: 20 },
-      { petId: "joao_chaplin", weight: 18 },
+      { petId: "paulo", weight: 24 },
+      { petId: "geovan_normal", weight: 22 },
+      { petId: "joao_chaplin", weight: 20 },
       { petId: "gabriel", weight: 16 },
       { petId: "geovan_rubik", weight: 10 },
-      { petId: "joel_matematico", weight: 12 },
-      { petId: "bruno_adm", weight: 2 }, // 2% Bruno ADM
+      { petId: "joel_matematico", weight: 8 },
     ],
   },
   {
@@ -1159,15 +1160,15 @@ export const EGG_TIERS = [
     label: "Ovo Lendário",
     cost: 40,
     color: "#ffc107",
-    desc: "Alta chance de Mítico — 8% Bruno ADM",
+    desc: "Alta chance de Mítico — 4% Bruno ADM 🛡️",
     table: [
-      { petId: "paulo", weight: 8 },
-      { petId: "geovan_normal", weight: 8 },
+      { petId: "paulo", weight: 10 },
+      { petId: "geovan_normal", weight: 10 },
       { petId: "joao_chaplin", weight: 8 },
-      { petId: "gabriel", weight: 26 },
-      { petId: "geovan_rubik", weight: 20 },
-      { petId: "joel_matematico", weight: 22 },
-      { petId: "bruno_adm", weight: 8 }, // 8% Bruno ADM
+      { petId: "gabriel", weight: 28 },
+      { petId: "geovan_rubik", weight: 22 },
+      { petId: "joel_matematico", weight: 18 },
+      { petId: "bruno_adm", weight: 4 }, // 4% Bruno ADM (SUPREMO)
     ],
   },
   {
@@ -1175,12 +1176,12 @@ export const EGG_TIERS = [
     label: "Ovo BG Especial",
     cost: 80,
     color: "#e040fb",
-    desc: "⚡ 20% de chance de sair Bruno ADM!",
+    desc: "⚡ 20% de chance de sair Bruno ADM 🛡️ SUPREMO!",
     table: [
       { petId: "gabriel", weight: 40 },
       { petId: "geovan_rubik", weight: 25 },
       { petId: "joel_matematico", weight: 15 },
-      { petId: "bruno_adm", weight: 20 }, // 20% Bruno ADM
+      { petId: "bruno_adm", weight: 20 }, // 20% Bruno ADM (SUPREMO)
     ],
   },
 ];

@@ -1149,6 +1149,14 @@
                     </div>
                     <div class="action-arrow">›</div>
                 </div>
+                <div class="action-card" id="btnOpenOferta">
+                    <div class="action-icon" style="background:rgba(255,215,0,.15)">🎁</div>
+                    <div class="action-info">
+                        <div class="action-name">Dar Oferta Especial</div>
+                        <div class="action-desc">Pet, BrunoCoins, BrunoGems ou combos</div>
+                    </div>
+                    <div class="action-arrow">›</div>
+                </div>
             </div>
         </div>
 
@@ -1540,6 +1548,75 @@
         </div>
     </div>
 
+    <!-- MODAL OFERTA ESPECIAL -->
+    <div class="modal-overlay" id="modalOferta">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <div class="modal-header"><span>🎁</span><span class="modal-title">Dar Oferta Especial</span><button
+                    class="modal-close" data-close="modalOferta">✕</button></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">UID do usuário</label>
+                    <input class="form-input" id="ofertaUid" placeholder="Cole o UID aqui..." />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Tipo de oferta</label>
+                    <select class="form-select" id="ofertaTipo" onchange="toggleOfertaFields()">
+                        <option value="bc">🪙 Só BrunoCoins (BC)</option>
+                        <option value="gems">💎 Só BrunoGems (BG)</option>
+                        <option value="pet">🐾 Só Pet</option>
+                        <option value="pet_bc">🐾🪙 Pet + BrunoCoins</option>
+                        <option value="pet_gems">🐾💎 Pet + BrunoGems</option>
+                        <option value="bc_gems">🪙💎 BrunoCoins + BrunoGems</option>
+                        <option value="pet_bc_gems">🐾🪙💎 Pet + BC + BrunoGems</option>
+                    </select>
+                </div>
+
+                <!-- Campo BC -->
+                <div class="form-group" id="ofertaBcGroup">
+                    <label class="form-label">Quantidade de BrunoCoins (BC)</label>
+                    <input type="number" class="form-input" id="ofertaBcAmt" placeholder="Ex: 5000" min="1" />
+                    <div style="font-size:11px;color:var(--muted);margin-top:4px">Adicionado ao saldo BrunoBet</div>
+                </div>
+
+                <!-- Campo Gems -->
+                <div class="form-group" id="ofertaGemsGroup" style="display:none">
+                    <label class="form-label">Quantidade de BrunoGems (BG)</label>
+                    <input type="number" class="form-input" id="ofertaGemsAmt" placeholder="Ex: 10" min="1" />
+                    <div style="font-size:11px;color:var(--muted);margin-top:4px">Adicionado ao saldo BrunoGems</div>
+                </div>
+
+                <!-- Campo Pet -->
+                <div class="form-group" id="ofertaPetGroup" style="display:none">
+                    <label class="form-label">Pet para oferecer</label>
+                    <select class="form-select" id="ofertaPetId">
+                        <option value="nanno">🐱 Nanno — Raro</option>
+                        <option value="pet77">7️⃣ 77 — Raro</option>
+                        <option value="livia_rex">👸 Livia Rex — Raro</option>
+                        <option value="paulo">😎 Paulo — Épico</option>
+                        <option value="geovan_normal">🟢 Geovan — Épico</option>
+                        <option value="joao_chaplin">🎩 João Chaplin — Épico</option>
+                        <option value="gabriel">👑 Gabriel — Mítico</option>
+                        <option value="geovan_rubik">🧩 Geovan Rubik — Mítico</option>
+                        <option value="joel_matematico">🧮 Joel, O Matemático — Mítico</option>
+                        <option value="bruno_adm">🛡️ Bruno ADM — SUPREMO</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Motivo (log interno)</label>
+                    <input class="form-input" id="ofertaReason" placeholder="Ex: Prêmio de evento, sorteio..." />
+                </div>
+
+                <div style="background:rgba(255,215,0,.07);border:1px solid rgba(255,215,0,.2);border-radius:12px;padding:12px;margin-bottom:14px;font-size:12px;color:#f5c842">
+                    ℹ️ Pets vão direto ao inventário do usuário. Se o inventário estiver cheio (3 pets), o envio será recusado.
+                </div>
+
+                <button class="btn-adm btn-gold" id="btnDoOferta" style="width:100%">🎁 Enviar Oferta</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast -->
     <div class="toast" id="toast">
         <span id="toastIcon">✅</span>
@@ -1654,6 +1731,7 @@
         document.getElementById('btnOpenReset').addEventListener('click', () => openModal('modalReset'));
         document.getElementById('btnGoSistema').addEventListener('click', () => switchTab('sistema'));
         document.getElementById('btnOpenNotifPanel').addEventListener('click', openNotifPanel);
+        document.getElementById('btnOpenOferta').addEventListener('click', () => openModal('modalOferta'));
 
         // ── NOTIF BELL (no card de saldo) ─────────────────
         document.getElementById('notifBellBtn').addEventListener('click', openNotifPanel);
@@ -2294,6 +2372,97 @@
 
         // ── Expor deletePromoCode globalmente ──
         window.deletePromoCode = deletePromoCode;
+
+        // ── OFERTA ESPECIAL ────────────────────────────────
+        window.toggleOfertaFields = function() {
+            const tipo = document.getElementById('ofertaTipo').value;
+            const showBc = ['bc','pet_bc','bc_gems','pet_bc_gems'].includes(tipo);
+            const showGems = ['gems','pet_gems','bc_gems','pet_bc_gems'].includes(tipo);
+            const showPet = ['pet','pet_bc','pet_gems','pet_bc_gems'].includes(tipo);
+            document.getElementById('ofertaBcGroup').style.display = showBc ? '' : 'none';
+            document.getElementById('ofertaGemsGroup').style.display = showGems ? '' : 'none';
+            document.getElementById('ofertaPetGroup').style.display = showPet ? '' : 'none';
+        };
+        // Chama ao abrir modal para estado inicial correto
+        document.getElementById('modalOferta').addEventListener('transitionend', () => window.toggleOfertaFields());
+
+        document.getElementById('btnDoOferta').addEventListener('click', async () => {
+            const uid = document.getElementById('ofertaUid').value.trim();
+            const tipo = document.getElementById('ofertaTipo').value;
+            const reason = document.getElementById('ofertaReason').value.trim() || 'Oferta ADM';
+            if (!uid) return showToast('❌ Informe o UID do usuário', 'error');
+
+            const showBc = ['bc','pet_bc','bc_gems','pet_bc_gems'].includes(tipo);
+            const showGems = ['gems','pet_gems','bc_gems','pet_bc_gems'].includes(tipo);
+            const showPet = ['pet','pet_bc','pet_gems','pet_bc_gems'].includes(tipo);
+
+            const bcAmt = showBc ? Number(document.getElementById('ofertaBcAmt').value) : 0;
+            const gemsAmt = showGems ? Number(document.getElementById('ofertaGemsAmt').value) : 0;
+            const petId = showPet ? document.getElementById('ofertaPetId').value : null;
+
+            if (showBc && (!bcAmt || bcAmt <= 0)) return showToast('❌ Informe a quantidade de BC', 'error');
+            if (showGems && (!gemsAmt || gemsAmt <= 0)) return showToast('❌ Informe a quantidade de BG', 'error');
+            if (showPet && !petId) return showToast('❌ Selecione o pet', 'error');
+
+            const btn = document.getElementById('btnDoOferta');
+            btn.disabled = true; btn.textContent = '⏳ Enviando...';
+            try {
+                // Verifica usuário
+                const userRef = doc(db, 'users', uid);
+                const snap = await getDoc(userRef);
+                if (!snap.exists()) { showToast('❌ Usuário não encontrado', 'error'); return; }
+
+                const updates = {};
+                const logParts = [];
+
+                if (showBc) { updates.brunobetBalance = increment(bcAmt); logParts.push(`+${fmtN(bcAmt)} BC`); }
+                if (showGems) { updates.brunoGemsBalance = increment(gemsAmt); logParts.push(`+${gemsAmt} BG`); }
+                if (Object.keys(updates).length > 0) await updateDoc(userRef, updates);
+
+                // Pet: adiciona via transação se necessário
+                if (showPet) {
+                    const userData = snap.data();
+                    const pets = userData.pets ?? [];
+                    if (pets.length >= 3) {
+                        showToast('⚠️ Inventário cheio (3 pets)! BC/Gems enviados, pet não adicionado.', 'error');
+                    } else if (pets.find(p => p.id === petId)) {
+                        showToast('⚠️ Usuário já possui este pet! BC/Gems enviados, pet ignorado.', 'error');
+                    } else {
+                        // Importar definição do pet inline
+                        const PET_DEFS = {
+                            nanno:{name:'Nanno',rarity:'Raro',emoji:'🐱'},
+                            pet77:{name:'77',rarity:'Raro',emoji:'7️⃣'},
+                            livia_rex:{name:'Livia Rex',rarity:'Raro',emoji:'👸'},
+                            paulo:{name:'Paulo',rarity:'Épico',emoji:'😎'},
+                            geovan_normal:{name:'Geovan',rarity:'Épico',emoji:'🟢'},
+                            joao_chaplin:{name:'João Chaplin',rarity:'Épico',emoji:'🎩'},
+                            gabriel:{name:'Gabriel',rarity:'Mítico',emoji:'👑'},
+                            geovan_rubik:{name:'Geovan Rubik',rarity:'Mítico',emoji:'🧩'},
+                            joel_matematico:{name:'Joel, O Matemático',rarity:'Mítico',emoji:'🧮'},
+                            bruno_adm:{name:'Bruno ADM',rarity:'Supremo',emoji:'🛡️'},
+                        };
+                        const petDef = PET_DEFS[petId];
+                        const newPet = { id: petId, name: petDef.name, rarity: petDef.rarity, emoji: petDef.emoji, addedAt: Date.now() };
+                        const newPets = [...pets, newPet];
+                        const petUpdate = { pets: newPets };
+                        if (pets.length === 0) petUpdate.equippedPet = petId;
+                        await updateDoc(userRef, petUpdate);
+                        logParts.push(`Pet: ${petDef.emoji} ${petDef.name}`);
+                    }
+                }
+
+                await addDoc(collection(db, 'mintLog'), { action: 'oferta', uid, tipo, bcAmt: bcAmt||0, gemsAmt: gemsAmt||0, petId: petId||null, reason, by: currentAdminUid, ts: serverTimestamp() });
+                await admLog('oferta', `Oferta para ${uid}: ${logParts.join(', ')} — ${reason}`);
+                showToast(`✅ Oferta enviada! ${logParts.join(', ')}`, 'success');
+                closeModal('modalOferta');
+                document.getElementById('ofertaUid').value = '';
+                document.getElementById('ofertaBcAmt').value = '';
+                document.getElementById('ofertaGemsAmt').value = '';
+                document.getElementById('ofertaReason').value = '';
+                await loadUsers();
+            } catch (e) { showToast('❌ ' + e.message, 'error'); }
+            finally { btn.disabled = false; btn.textContent = '🎁 Enviar Oferta'; }
+        });
 
         // ── ADM LOG ───────────────────────────────────────
         async function admLog(action, description) {

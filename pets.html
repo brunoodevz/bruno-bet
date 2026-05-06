@@ -122,6 +122,31 @@
       border: 1px solid #ffd740;
     }
 
+    .rarity-bg-Supremo {
+      background: linear-gradient(135deg, #4a0072 0%, #7b1fa2 30%, #d32f2f 70%, #4a0072 100%);
+      background-size: 200% 200%;
+      animation: mythicShift 2s ease infinite;
+    }
+
+    .rarity-ring-Supremo {
+      box-shadow: 0 0 0 2px #ffd700, 0 4px 36px rgba(255, 215, 0, .8), 0 0 60px rgba(255, 100, 0, .3);
+      animation: supremoRing 1.5s ease-in-out infinite;
+    }
+
+    @keyframes supremoRing {
+      0%, 100% { box-shadow: 0 0 0 2px #ffd700, 0 4px 36px rgba(255, 215, 0, .8); }
+      50% { box-shadow: 0 0 0 3px #ffd700, 0 4px 52px rgba(255, 215, 0, 1), 0 0 80px rgba(255, 100, 0, .5); }
+    }
+
+    .rarity-pill-Supremo {
+      background: linear-gradient(135deg, rgba(123, 31, 162, .6), rgba(211, 47, 47, .6));
+      color: #ffd700;
+      border: 1px solid #ffd700;
+      font-weight: 900;
+      letter-spacing: .05em;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
+    }
+
     /* Equipped card */
     .equipped-section {
       margin: 0 16px 20px;
@@ -988,6 +1013,10 @@
         bg.style.background = "linear-gradient(135deg,#3d0000 0%,#7a1800 40%,#ffd54f 100%)";
         bg.style.backgroundSize = "200% 200%";
         bg.style.animation = "mythicShift 3s ease infinite";
+      } else if (rarity === "Supremo") {
+        bg.style.background = "linear-gradient(135deg,#1a0030 0%,#4a0072 30%,#7b1fa2 60%,#d32f2f 100%)";
+        bg.style.backgroundSize = "200% 200%";
+        bg.style.animation = "mythicShift 2s ease infinite";
       } else {
         bg.style.background = "";
       }
@@ -1018,8 +1047,8 @@
           `<div class="particle" style="left:${Math.random()*90+5}%;width:${Math.random()*4+2}px;height:${Math.random()*4+2}px;background:${i%3===0?"#fff":"#888"};--dur:${(Math.random()*2+3).toFixed(1)}s;animation-delay:${(Math.random()*3).toFixed(1)}s"></div>`
         ).join("")}</div>`;
       } else if (equippedId === "bruno_adm") {
-        particlesHTML = `<div class="particles" style="font-size:12px">${Array.from({ length: 8 }, (_, i) =>
-          `<div style="position:absolute;left:${10+i*11}%;animation:floatUp ${(Math.random()*2+2.5).toFixed(1)}s ease-in infinite;animation-delay:${(Math.random()*3).toFixed(1)}s;opacity:0.7">🪙</div>`
+        particlesHTML = `<div class="particles" style="font-size:12px">${Array.from({ length: 10 }, (_, i) =>
+          `<div style="position:absolute;left:${10+i*9}%;animation:floatUp ${(Math.random()*2+2.5).toFixed(1)}s ease-in infinite;animation-delay:${(Math.random()*3).toFixed(1)}s;opacity:0.8">${i%2===0?'⭐':'🛡️'}</div>`
         ).join("")}</div>`;
       } else if (equippedId === "joel_matematico") {
         const syms = ["∑","π","∞","√","∂","∫","Δ","≈","ℝ","∀"];
@@ -1036,7 +1065,7 @@
       if (equippedId === "joao_chaplin") {
         cardExtraStyle = "background:linear-gradient(135deg,#0a0a0a 0%,#1c1c1c 50%,#050505 100%);border:1px solid #444;box-shadow:0 0 0 2px #555,0 4px 32px rgba(255,255,255,0.08);";
       } else if (equippedId === "bruno_adm") {
-        cardExtraStyle = "background:linear-gradient(135deg,#1a0d00 0%,#3d2200 50%,#0d0800 100%);border:1px solid rgba(255,215,0,0.5);box-shadow:0 0 0 1px rgba(255,200,0,0.3),0 4px 32px rgba(255,190,0,0.25),0 8px 48px rgba(255,150,0,0.12);";
+        cardExtraStyle = "background:linear-gradient(135deg,#1a0030 0%,#4a0072 40%,#7b1fa2 70%,#d32f2f 100%);border:2px solid rgba(255,215,0,0.8);box-shadow:0 0 0 2px rgba(255,215,0,0.4),0 4px 40px rgba(255,215,0,0.4),0 8px 60px rgba(200,0,255,0.15);animation:supremoRing 1.5s ease-in-out infinite;";
       } else if (equippedId === "joel_matematico") {
         cardExtraStyle = "background:linear-gradient(135deg,#001833 0%,#003060 50%,#000e22 100%);border:1px solid #1e88e5;box-shadow:0 0 0 2px #2196f3,0 4px 40px rgba(33,150,243,0.4),inset 0 0 20px rgba(0,100,255,0.07);";
       }

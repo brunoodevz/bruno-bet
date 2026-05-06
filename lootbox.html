@@ -291,6 +291,19 @@
       color: #ffcc80;
     }
 
+    .anim-rarity.Supremo {
+      background: linear-gradient(135deg, #7b1fa2, #d32f2f);
+      color: #fff;
+      border: 2px solid #ffd700;
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.6);
+      animation: supremo-pulse 1.5s infinite;
+    }
+
+    @keyframes supremo-pulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(255, 215, 0, 0.6); }
+      50% { box-shadow: 0 0 32px rgba(255, 215, 0, 1); }
+    }
+
     .anim-rarity.Duplicado {
       background: #ff9800;
       color: #fff;
@@ -622,12 +635,18 @@
 
     // ── Eggs ──────────────────────────────────────────────────────
     function buildEggs() {
+      // Badges especiais para ovos com Bruno ADM
+      const brunoAdmBadge = {
+        egg_legendary: `<div style="margin-top:5px;display:inline-block;background:linear-gradient(135deg,#7b1fa2,#d32f2f);border:1px solid #ffd700;border-radius:10px;padding:2px 10px;font-size:11px;font-weight:700;color:#ffd700;letter-spacing:.05em">🛡️ 4% Bruno ADM SUPREMO</div>`,
+        egg_bg: `<div style="margin-top:5px;display:inline-block;background:linear-gradient(135deg,#7b1fa2,#d32f2f);border:1px solid #ffd700;border-radius:10px;padding:2px 10px;font-size:11px;font-weight:700;color:#ffd700;letter-spacing:.05em">🛡️ 20% Bruno ADM SUPREMO</div>`,
+      };
       document.getElementById("eggGrid").innerHTML = EGG_TIERS.map(t => `
-        <div class="egg-card" style="--egg-color:${t.color}">
+        <div class="egg-card" style="--egg-color:${t.color}${['egg_legendary','egg_bg'].includes(t.id) ? ';border-color:rgba(255,215,0,0.3)' : ''}">
           <div class="egg-icon">🥚</div>
           <div class="egg-info">
             <div class="egg-name">${t.label}</div>
             <div class="egg-desc">${t.desc}</div>
+            ${brunoAdmBadge[t.id] || ''}
             <div class="egg-cost" style="color:${t.color}">💎 ${t.cost} BG</div>
           </div>
           <button class="egg-btn" style="background:${t.color}" onclick="buyEgg('${t.id}')">Abrir</button>
@@ -685,9 +704,16 @@
         document.getElementById("animPetImg").alt = pd.name;
         document.getElementById("animPetName").textContent = `${pd.emoji} ${pd.name}${res.inventoryResult.duplicate ? ' (Já possui!)' : ''}`;
         const rarEl = document.getElementById("animRarity");
-        const refund = res.inventoryResult.duplicate ? ({ "Raro": 3, "Épico": 10, "Mítico": 15 }[pd.rarity] || 0) : 0;
-        rarEl.textContent = res.inventoryResult.duplicate ? `Duplicado - Reembolso ${refund} BG` : pd.rarity;
+        const refund = res.inventoryResult.duplicate ? ({ "Raro": 3, "Épico": 10, "Mítico": 15, "Supremo": 30 }[pd.rarity] || 0) : 0;
+        rarEl.textContent = res.inventoryResult.duplicate ? `Duplicado - Reembolso ${refund} BG` : (pd.rarity === "Supremo" ? "🛡️ SUPREMO" : pd.rarity);
         rarEl.className = `anim-rarity ${res.inventoryResult.duplicate ? 'Duplicado' : pd.rarity}`;
+        // Efeito especial para Bruno ADM
+        if (res.petId === "bruno_adm" && !res.inventoryResult.duplicate) {
+          document.getElementById("animOverlay").style.setProperty("--anim-glow", "#ffd700");
+          document.getElementById("animPetName").style.background = "linear-gradient(135deg,#ffd700,#ff6b00)";
+          document.getElementById("animPetName").style.webkitBackgroundClip = "text";
+          document.getElementById("animPetName").style.webkitTextFillColor = "transparent";
+        }
         document.getElementById("animEggIcon").style.display = "none";
         document.getElementById("animMsg").style.display = "none";
         document.getElementById("animReveal").classList.add("show");

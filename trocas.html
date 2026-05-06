@@ -113,7 +113,6 @@
       z-index: 1;
     }
 
-    /* ── CRITICAL: bring all page content above fixed bg layers ── */
     header,
     .trade-header,
     .trade-info-banner,
@@ -198,21 +197,21 @@
     }
 
     .trade-tab.active {
-      border-color: rgba(255, 193, 7, 0.55);
-      background: rgba(255, 193, 7, 0.10);
+      background: rgba(255, 140, 0, 0.15);
       color: #ffc107;
-      box-shadow: 0 0 10px rgba(255, 193, 7, 0.15);
+      border-color: rgba(255, 193, 7, 0.5);
+      box-shadow: 0 0 12px rgba(255, 140, 0, 0.2);
     }
 
     .trade-tab:hover:not(.active) {
-      border-color: rgba(255, 140, 0, 0.35);
+      background: rgba(255, 140, 0, 0.08);
       color: #c9954a;
     }
 
     /* ── Sections ─── */
     .trade-section {
       display: none;
-      padding: 14px 16px;
+      padding: 14px 16px 90px;
       animation: slideIn 0.3s ease both;
     }
 
@@ -220,12 +219,22 @@
       display: block;
     }
 
-    /* ── My pets offer grid ─── */
+    /* ── Section label ─── */
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #5a4020;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    /* ── My pets grid ─── */
     .my-pets-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
     @media (min-width: 400px) {
@@ -234,31 +243,26 @@
       }
     }
 
+    /* ── Pet select card ─── */
     .pet-select-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      padding: 10px 6px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 140, 0, 0.14);
-      background: rgba(20, 15, 5, 0.7);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 140, 0, 0.18);
+      background: rgba(255, 140, 0, 0.04);
+      padding: 8px 4px;
+      text-align: center;
       cursor: pointer;
       transition: all 0.2s;
       position: relative;
-      text-align: center;
     }
 
     .pet-select-card:hover {
-      border-color: rgba(255, 165, 0, 0.4);
-      background: rgba(255, 120, 0, 0.06);
-      transform: translateY(-2px);
+      background: rgba(255, 140, 0, 0.10);
+      border-color: rgba(255, 193, 7, 0.4);
     }
 
     .pet-select-card.selected {
+      background: rgba(255, 140, 0, 0.18);
       border-color: #ffc107;
-      background: rgba(255, 193, 7, 0.10);
-      box-shadow: 0 0 12px rgba(255, 193, 7, 0.25);
       animation: tradePulse 2s ease-in-out infinite;
     }
 
@@ -267,110 +271,173 @@
       position: absolute;
       top: 4px;
       right: 6px;
-      font-size: 11px;
+      font-size: 12px;
       color: #ffc107;
       font-weight: 900;
     }
 
     .pet-select-img {
-      width: 52px;
-      height: 52px;
+      width: 48px;
+      height: 48px;
       object-fit: contain;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+      display: block;
+      margin: 0 auto 4px;
     }
 
     .pet-select-name {
-      font-size: 9px;
+      font-size: 10px;
       font-weight: 700;
-      color: #c9954a;
-      letter-spacing: 0.3px;
-      text-transform: uppercase;
+      color: #ffc107;
       line-height: 1.2;
     }
 
     .pet-select-rarity {
-      font-size: 8px;
-      color: #5a4020;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-
-    /* Rarity color overrides */
-    .rarity-c-Raro {
-      color: #42a5f5 !important;
-    }
-
-    .rarity-c-Épico {
-      color: #ab47bc !important;
-    }
-
-    .rarity-c-Mítico {
-      color: #ffd740 !important;
+      font-size: 9px;
+      margin-top: 2px;
     }
 
     /* ── Offer form ─── */
     .offer-form {
-      background: rgba(255, 140, 0, 0.05);
-      border: 1px solid rgba(255, 140, 0, 0.18);
+      background: rgba(255, 140, 0, 0.04);
+      border: 1px solid rgba(255, 140, 0, 0.15);
       border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
 
     .offer-form-title {
       font-family: 'Rajdhani', sans-serif;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       color: #ffc107;
-      text-transform: uppercase;
       letter-spacing: 1px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .offer-form label {
-      display: block;
       font-size: 11px;
       color: #8d6e37;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 5px;
+      display: block;
+      margin-bottom: 6px;
     }
 
     .offer-form textarea {
       width: 100%;
-      background: rgba(0, 0, 0, 0.4);
+      box-sizing: border-box;
+      background: rgba(0, 0, 0, 0.3);
       border: 1px solid rgba(255, 140, 0, 0.2);
       border-radius: 8px;
-      color: #e2c98a;
-      font-size: 13px;
-      font-family: 'Rajdhani', sans-serif;
-      padding: 10px 12px;
+      color: #e0b870;
+      font-size: 12px;
+      padding: 10px;
       resize: none;
+      font-family: 'Rajdhani', sans-serif;
       outline: none;
-      margin-bottom: 12px;
-      box-sizing: border-box;
+      transition: border-color 0.2s;
     }
 
     .offer-form textarea:focus {
-      border-color: rgba(255, 193, 7, 0.45);
-      box-shadow: 0 0 8px rgba(255, 193, 7, 0.12);
+      border-color: rgba(255, 193, 7, 0.5);
     }
 
     .offer-form textarea::placeholder {
       color: #4a3a18;
     }
 
+    /* ── Offer type selector ─── */
+    .offer-type-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .offer-type-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 140, 0, 0.2);
+      background: rgba(255, 140, 0, 0.04);
+      color: #8d6e37;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'Rajdhani', sans-serif;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      line-height: 1.3;
+    }
+
+    .offer-type-btn:hover {
+      background: rgba(255, 140, 0, 0.10);
+      color: #c9954a;
+    }
+
+    .offer-type-btn.active {
+      background: rgba(255, 140, 0, 0.18);
+      color: #ffc107;
+      border-color: #ffc107;
+      box-shadow: 0 0 10px rgba(255, 140, 0, 0.25);
+    }
+
+    .offer-type-icon {
+      font-size: 20px;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* ── Currency input ─── */
+    .currency-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .currency-icon {
+      font-size: 22px;
+    }
+
+    .currency-input {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 140, 0, 0.25);
+      border-radius: 8px;
+      color: #e0b870;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 12px;
+      font-family: 'Rajdhani', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .currency-input:focus {
+      border-color: rgba(255, 193, 7, 0.5);
+    }
+
+    .currency-label {
+      font-size: 10px;
+      color: #5a4020;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Selected pet preview ─── */
     .selected-pet-preview {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
+      gap: 12px;
+      background: rgba(255, 140, 0, 0.08);
+      border: 1px solid rgba(255, 193, 7, 0.3);
       border-radius: 10px;
-      background: rgba(255, 120, 0, 0.08);
-      border: 1px solid rgba(255, 140, 0, 0.25);
+      padding: 10px 14px;
       margin-bottom: 12px;
-      min-height: 56px;
+      animation: slideIn 0.3s ease;
     }
 
     .selected-pet-preview.empty {
@@ -378,16 +445,14 @@
       color: #4a3a18;
       font-size: 12px;
       font-style: italic;
+      border-style: dashed;
+      background: transparent;
     }
 
     .preview-img {
       width: 44px;
       height: 44px;
       object-fit: contain;
-    }
-
-    .preview-info {
-      flex: 1;
     }
 
     .preview-name {
@@ -397,106 +462,100 @@
     }
 
     .preview-rarity {
-      font-size: 10px;
-      color: #8d6e37;
-      text-transform: uppercase;
+      font-size: 11px;
+      margin-top: 2px;
     }
 
+    /* ── Publish button ─── */
     .btn-publish {
       width: 100%;
       padding: 14px;
       border-radius: 12px;
-      border: 1px solid rgba(255, 193, 7, 0.4);
-      background: linear-gradient(135deg, rgba(255, 140, 0, 0.2), rgba(255, 193, 7, 0.15));
-      color: #ffc107;
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 1px;
+      background: linear-gradient(135deg, #ff8c00, #ffc107);
+      border: none;
+      color: #1a0e00;
+      font-size: 15px;
+      font-weight: 900;
+      font-family: 'Bebas Neue', sans-serif;
+      letter-spacing: 2px;
       cursor: pointer;
       transition: all 0.2s;
+      box-shadow: 0 4px 16px rgba(255, 140, 0, 0.35);
     }
 
-    .btn-publish:hover {
-      background: linear-gradient(135deg, rgba(255, 140, 0, 0.3), rgba(255, 193, 7, 0.25));
-      box-shadow: 0 0 16px rgba(255, 193, 7, 0.25);
+    .btn-publish:hover:not(:disabled) {
       transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(255, 140, 0, 0.5);
     }
 
     .btn-publish:disabled {
       opacity: 0.4;
       cursor: not-allowed;
-      transform: none;
     }
 
     /* ── Active offers list ─── */
-    .section-label {
-      font-family: 'Rajdhani', sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      color: #5a4020;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #4a3a18;
     }
 
-    .section-label::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: rgba(255, 140, 0, 0.12);
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      line-height: 1.5;
     }
 
     .offer-card {
-      background: rgba(20, 12, 4, 0.85);
-      border: 1px solid rgba(255, 140, 0, 0.18);
+      background: rgba(255, 140, 0, 0.04);
+      border: 1px solid rgba(255, 140, 0, 0.15);
       border-radius: 14px;
       padding: 14px;
-      margin-bottom: 12px;
-      transition: border-color 0.2s;
-      animation: slideIn 0.35s ease both;
+      margin-bottom: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .offer-card:hover {
-      border-color: rgba(255, 165, 0, 0.35);
+      border-color: rgba(255, 193, 7, 0.35);
+      box-shadow: 0 2px 14px rgba(255, 140, 0, 0.12);
     }
 
     .offer-card-header {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .offer-owner-avatar {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      background: rgba(255, 140, 0, 0.18);
-      border: 1px solid rgba(255, 140, 0, 0.3);
+      background: linear-gradient(135deg, #ff8c00, #ffc107);
       display: flex;
       align-items: center;
       justify-content: center;
+      font-weight: 900;
       font-size: 14px;
+      color: #1a0e00;
       flex-shrink: 0;
     }
 
     .offer-owner-name {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
-      color: #c9954a;
-      font-family: 'Rajdhani', sans-serif;
-      text-transform: uppercase;
+      color: #e0b870;
+      flex: 1;
     }
 
     .offer-time {
       font-size: 10px;
       color: #4a3a18;
-      margin-left: auto;
     }
 
     .offer-pets-row {
@@ -508,14 +567,11 @@
 
     .offer-pet-box {
       flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      padding: 10px 6px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 140, 0, 0.12);
       border-radius: 10px;
-      border: 1px solid rgba(255, 140, 0, 0.14);
-      background: rgba(0, 0, 0, 0.3);
+      padding: 10px 6px;
+      text-align: center;
     }
 
     .offer-pet-box img {
@@ -525,21 +581,49 @@
     }
 
     .offer-pet-box .pet-name {
-      font-size: 10px;
-      color: #c9954a;
+      font-size: 11px;
       font-weight: 700;
-      text-align: center;
+      color: #ffc107;
+      margin-top: 4px;
     }
 
     .offer-pet-box .pet-rar {
+      font-size: 10px;
+      margin-top: 2px;
+    }
+
+    /* currency display in offer card */
+    .offer-currency-box {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 140, 0, 0.12);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .offer-currency-icon {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .offer-currency-amount {
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffc107;
+      margin-top: 4px;
+    }
+
+    .offer-currency-label {
       font-size: 9px;
       color: #5a4020;
       text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     .offer-arrow {
       font-size: 20px;
-      color: #8d6e37;
+      color: #5a4020;
       flex-shrink: 0;
     }
 
@@ -547,12 +631,11 @@
       font-size: 12px;
       color: #8d6e37;
       font-style: italic;
-      line-height: 1.5;
-      margin-bottom: 10px;
-      padding: 8px 10px;
-      background: rgba(0, 0, 0, 0.2);
+      background: rgba(0, 0, 0, 0.15);
       border-radius: 8px;
-      border-left: 2px solid rgba(255, 140, 0, 0.3);
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      line-height: 1.4;
     }
 
     .offer-actions {
@@ -563,104 +646,90 @@
     .btn-propose {
       flex: 1;
       padding: 10px;
-      border-radius: 9px;
-      border: 1px solid rgba(255, 193, 7, 0.35);
-      background: rgba(255, 193, 7, 0.10);
-      color: #ffc107;
-      font-family: 'Rajdhani', sans-serif;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ff8c00, #ffc107);
+      border: none;
+      color: #1a0e00;
       font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
+      font-weight: 900;
+      font-family: 'Rajdhani', sans-serif;
+      letter-spacing: 1px;
       cursor: pointer;
       transition: all 0.2s;
     }
 
     .btn-propose:hover {
-      background: rgba(255, 193, 7, 0.18);
-      box-shadow: 0 0 10px rgba(255, 193, 7, 0.2);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(255, 140, 0, 0.4);
     }
 
     .btn-cancel-offer {
-      padding: 10px 14px;
-      border-radius: 9px;
-      border: 1px solid rgba(200, 50, 50, 0.3);
-      background: rgba(200, 50, 50, 0.07);
-      color: #e57373;
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(198, 40, 40, 0.15);
+      border: 1px solid rgba(198, 40, 40, 0.35);
+      color: #ef9a9a;
       font-size: 12px;
+      font-weight: 700;
+      font-family: 'Rajdhani', sans-serif;
       cursor: pointer;
       transition: all 0.2s;
     }
 
     .btn-cancel-offer:hover {
-      background: rgba(200, 50, 50, 0.14);
+      background: rgba(198, 40, 40, 0.25);
     }
 
     /* ── My offers tab ─── */
     .my-offer-card {
-      background: rgba(20, 12, 4, 0.85);
-      border: 1px dashed rgba(255, 140, 0, 0.22);
+      background: rgba(255, 140, 0, 0.04);
+      border: 1px solid rgba(255, 140, 0, 0.15);
       border-radius: 14px;
       padding: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .my-offer-status {
       display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
+      padding: 3px 10px;
+      border-radius: 20px;
       font-size: 10px;
       font-weight: 700;
-      text-transform: uppercase;
       letter-spacing: 0.5px;
-      margin-bottom: 8px;
-      animation: badgePop 0.4s ease both;
+      text-transform: uppercase;
+      margin-bottom: 10px;
     }
 
     .status-waiting {
-      background: rgba(255, 193, 7, 0.15);
-      color: #ffc107;
-      border: 1px solid rgba(255, 193, 7, 0.3);
+      background: rgba(100, 100, 100, 0.2);
+      color: #888;
+      border: 1px solid rgba(100, 100, 100, 0.3);
     }
 
     .status-proposed {
-      background: rgba(0, 229, 255, 0.12);
+      background: rgba(0, 229, 255, 0.1);
       color: #00e5ff;
       border: 1px solid rgba(0, 229, 255, 0.3);
     }
 
     .status-done {
-      background: rgba(0, 230, 118, 0.12);
-      color: #00e676;
-      border: 1px solid rgba(0, 230, 118, 0.3);
+      background: rgba(76, 175, 80, 0.15);
+      color: #81c784;
+      border: 1px solid rgba(76, 175, 80, 0.3);
     }
 
-    /* ── Empty state ─── */
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: #4a3a18;
-    }
-
-    .empty-state .empty-icon {
-      font-size: 48px;
-      margin-bottom: 12px;
-      opacity: 0.5;
-    }
-
-    .empty-state p {
-      font-size: 13px;
-    }
-
-    /* ── Propose modal ─── */
+    /* ── Modal ─── */
     .modal-overlay {
+      display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
       z-index: 1000;
-      display: none;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
       align-items: flex-end;
       justify-content: center;
+      padding: 0;
     }
 
     .modal-overlay.show {
@@ -668,89 +737,150 @@
     }
 
     .modal-box {
-      width: 100%;
-      max-width: 500px;
-      background: #140d02;
+      background: #1a1000;
       border: 1px solid rgba(255, 140, 0, 0.3);
       border-radius: 20px 20px 0 0;
-      padding: 20px 16px calc(16px + env(safe-area-inset-bottom));
-      animation: slideIn 0.3s ease both;
+      padding: 20px 16px 30px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideIn 0.3s ease;
     }
 
     .modal-title {
       font-family: 'Bebas Neue', sans-serif;
-      font-size: 20px;
+      font-size: 22px;
       color: #ffc107;
       letter-spacing: 2px;
-      margin-bottom: 14px;
-    }
-
-    .modal-pet-select {
-      margin-bottom: 14px;
+      margin-bottom: 4px;
+      text-shadow: 0 0 12px rgba(255, 193, 7, 0.4);
     }
 
     .modal-actions {
       display: flex;
-      gap: 8px;
+      gap: 10px;
+      margin-top: 14px;
     }
 
     .btn-modal-confirm {
       flex: 1;
-      padding: 12px;
+      padding: 13px;
       border-radius: 10px;
-      border: 1px solid rgba(0, 230, 118, 0.35);
-      background: rgba(0, 230, 118, 0.12);
-      color: #00e676;
-      font-family: 'Rajdhani', sans-serif;
+      background: linear-gradient(135deg, #ff8c00, #ffc107);
+      border: none;
+      color: #1a0e00;
       font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
+      font-weight: 900;
+      font-family: 'Rajdhani', sans-serif;
+      letter-spacing: 1px;
       cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-modal-confirm:hover {
-      background: rgba(0, 230, 118, 0.2);
     }
 
     .btn-modal-cancel {
-      padding: 12px 18px;
+      padding: 13px 16px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 140, 0, 0.08);
+      border: 1px solid rgba(255, 140, 0, 0.2);
       color: #8d6e37;
       font-size: 13px;
+      font-weight: 700;
+      font-family: 'Rajdhani', sans-serif;
       cursor: pointer;
     }
 
-    /* Toast */
+    /* ── Proposal type in modal ─── */
+    .proposal-type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .proposal-type-btn {
+      padding: 8px 4px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 140, 0, 0.2);
+      background: rgba(255, 140, 0, 0.04);
+      color: #8d6e37;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: 'Rajdhani', sans-serif;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+      line-height: 1.3;
+    }
+
+    .proposal-type-btn:hover {
+      background: rgba(255, 140, 0, 0.10);
+      color: #c9954a;
+    }
+
+    .proposal-type-btn.active {
+      background: rgba(255, 140, 0, 0.18);
+      color: #ffc107;
+      border-color: #ffc107;
+    }
+
+    .proposal-type-icon {
+      font-size: 18px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* ── Offers breakdown display ─── */
+    .offer-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .offer-badge {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 140, 0, 0.12);
+      border: 1px solid rgba(255, 193, 7, 0.25);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: #ffc107;
+      font-weight: 700;
+    }
+
     #toast {
       position: fixed;
-      bottom: calc(var(--nav-h, 68px) + 16px);
+      bottom: 80px;
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
+      transform: translateX(-50%);
       background: #2e7d32;
       color: #fff;
-      padding: 10px 20px;
-      border-radius: 10px;
+      padding: 10px 18px;
+      border-radius: 20px;
       font-size: 13px;
       font-weight: 700;
-      z-index: 9999;
+      z-index: 2000;
       opacity: 0;
-      transition: all 0.3s;
+      transition: opacity 0.3s;
+      pointer-events: none;
       white-space: nowrap;
+      max-width: 90vw;
+      text-align: center;
     }
 
     #toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
     }
 
-    /* Loader */
     #loader {
       text-align: center;
       padding: 60px 20px;
       color: #5a4020;
+      font-size: 13px;
+      position: relative;
+      z-index: 1;
     }
 
     #loader.hidden {
@@ -768,21 +898,21 @@
     <div class="trade-header-icon">🏪</div>
     <div class="trade-header-text">
       <h1>Stand de Trocas</h1>
-      <p>Troque seus pets com outros jogadores</p>
+      <p>Troque pets, BrunoCoins e BrunoGems com outros jogadores</p>
     </div>
   </header>
 
   <!-- Info banner -->
   <div class="trade-info-banner">
-    🔄 Publique uma <strong>oferta</strong> com o pet que você quer trocar e o que você deseja receber. Outros jogadores
-    podem fazer <strong>contra-propostas</strong>!
+    🔄 Publique uma <strong>oferta</strong> com o que você quer trocar e o que deseja receber.<br>
+    Aceita <strong>pet</strong>, <strong>BrunoCoins</strong>, <strong>BrunoGems</strong> ou combinações!
   </div>
 
   <!-- Tabs -->
   <div class="trade-tabs" id="tradeTabs">
     <button class="trade-tab active" data-tab="market" id="tab-market">🏪 Mercado</button>
     <button class="trade-tab" data-tab="offer" id="tab-offer">➕ Criar Oferta</button>
-    <button class="trade-tab" data-tab="mine" id="tab-mine">📋 Minhas Ofertas</button>
+    <button class="trade-tab" data-tab="mine" id="tab-mine">📋 Minhas</button>
   </div>
 
   <!-- Loader -->
@@ -794,30 +924,94 @@
   <!-- ════ MARKET TAB ════ -->
   <div class="trade-section active" id="section-market">
     <div class="section-label">Ofertas ativas</div>
-    <div id="marketList">
-      <!-- Populated by JS -->
-    </div>
+    <div id="marketList"></div>
   </div>
 
   <!-- ════ CREATE OFFER TAB ════ -->
   <div class="trade-section" id="section-offer">
+
+    <!-- O que você OFERECE -->
     <div class="offer-form">
-      <div class="offer-form-title">📦 Pet que você oferece</div>
-      <div class="section-label">Selecione um pet seu</div>
-      <div class="my-pets-grid" id="selectOfferGrid">
-        <!-- pets will be rendered here -->
+      <div class="offer-form-title">📦 O que você oferece</div>
+      <div class="section-label">Tipo da sua oferta</div>
+      <div class="offer-type-grid" id="offerTypeGrid">
+        <button class="offer-type-btn active" data-type="pet" onclick="setOfferType('pet')">
+          <span class="offer-type-icon">🐾</span>Pet
+        </button>
+        <button class="offer-type-btn" data-type="coins" onclick="setOfferType('coins')">
+          <span class="offer-type-icon">🪙</span>BrunoCoins
+        </button>
+        <button class="offer-type-btn" data-type="gems" onclick="setOfferType('gems')">
+          <span class="offer-type-icon">💎</span>BrunoGems
+        </button>
+        <button class="offer-type-btn" data-type="pet+coins" onclick="setOfferType('pet+coins')">
+          <span class="offer-type-icon">🐾🪙</span>Pet + Coins
+        </button>
+        <button class="offer-type-btn" data-type="pet+gems" onclick="setOfferType('pet+gems')">
+          <span class="offer-type-icon">🐾💎</span>Pet + Gems
+        </button>
+        <button class="offer-type-btn" data-type="coins+gems" onclick="setOfferType('coins+gems')">
+          <span class="offer-type-icon">🪙💎</span>Coins + Gems
+        </button>
       </div>
 
-      <div class="selected-pet-preview empty" id="offerPreview">
-        Nenhum pet selecionado
+      <!-- Pet selector (shown when type includes 'pet') -->
+      <div id="petOfferSection">
+        <div class="section-label">Selecione um pet seu</div>
+        <div class="my-pets-grid" id="selectOfferGrid"></div>
+        <div class="selected-pet-preview empty" id="offerPreview">Nenhum pet selecionado</div>
+      </div>
+
+      <!-- Coins input (shown when type includes 'coins') -->
+      <div id="coinsOfferSection" style="display:none">
+        <div class="currency-input-row">
+          <span class="currency-icon">🪙</span>
+          <div style="flex:1">
+            <div class="currency-label">BrunoCoins que você oferece</div>
+            <input type="number" class="currency-input" id="offerCoinsInput" min="1" placeholder="Ex: 500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Gems input (shown when type includes 'gems') -->
+      <div id="gemsOfferSection" style="display:none; margin-top: 8px;">
+        <div class="currency-input-row">
+          <span class="currency-icon">💎</span>
+          <div style="flex:1">
+            <div class="currency-label">BrunoGems que você oferece</div>
+            <input type="number" class="currency-input" id="offerGemsInput" min="1" placeholder="Ex: 10" />
+          </div>
+        </div>
       </div>
     </div>
 
+    <!-- O que você QUER em troca -->
     <div class="offer-form">
       <div class="offer-form-title">🎯 O que você quer em troca</div>
-      <label>Descreva o pet que você procura</label>
+      <div class="section-label">Tipo do que você procura</div>
+      <div class="offer-type-grid" id="wantTypeGrid">
+        <button class="offer-type-btn active" data-type="pet" onclick="setWantType('pet')">
+          <span class="offer-type-icon">🐾</span>Pet
+        </button>
+        <button class="offer-type-btn" data-type="coins" onclick="setWantType('coins')">
+          <span class="offer-type-icon">🪙</span>BrunoCoins
+        </button>
+        <button class="offer-type-btn" data-type="gems" onclick="setWantType('gems')">
+          <span class="offer-type-icon">💎</span>BrunoGems
+        </button>
+        <button class="offer-type-btn" data-type="pet+coins" onclick="setWantType('pet+coins')">
+          <span class="offer-type-icon">🐾🪙</span>Pet + Coins
+        </button>
+        <button class="offer-type-btn" data-type="pet+gems" onclick="setWantType('pet+gems')">
+          <span class="offer-type-icon">🐾💎</span>Pet + Gems
+        </button>
+        <button class="offer-type-btn" data-type="qualquer" onclick="setWantType('qualquer')">
+          <span class="offer-type-icon">🤷</span>Qualquer
+        </button>
+      </div>
+      <label>Descreva o que você procura</label>
       <textarea id="wantsInput" rows="3" maxlength="200"
-        placeholder="Ex: Quero o Joel Matemático ou qualquer pet Mítico..."></textarea>
+        placeholder="Ex: Quero o Joel ou qualquer pet Mítico... / 500 BrunoCoins..."></textarea>
     </div>
 
     <button class="btn-publish" id="btnPublish" disabled>
@@ -828,19 +1022,64 @@
   <!-- ════ MY OFFERS TAB ════ -->
   <div class="trade-section" id="section-mine">
     <div class="section-label">Suas ofertas ativas</div>
-    <div id="myOffersList">
-      <!-- populated by JS -->
-    </div>
+    <div id="myOffersList"></div>
   </div>
 
-  <!-- Propose modal -->
+  <!-- ══ PROPOSE MODAL ══ -->
   <div class="modal-overlay" id="proposeModal">
     <div class="modal-box">
       <div class="modal-title">💬 Fazer Proposta</div>
-      <p style="font-size:12px;color:#8d6e37;margin-bottom:12px">Escolha qual pet você vai oferecer em troca:</p>
-      <div class="modal-pet-select my-pets-grid" id="proposeGrid" style="max-height:200px;overflow-y:auto;"></div>
-      <div class="selected-pet-preview empty" id="proposePreview" style="margin-bottom:12px">Nenhum pet selecionado
+      <p style="font-size:12px;color:#8d6e37;margin-bottom:12px">O que você vai oferecer em troca?</p>
+
+      <div class="section-label">Tipo da sua proposta</div>
+      <div class="proposal-type-grid" id="proposalTypeGrid">
+        <button class="proposal-type-btn active" data-type="pet" onclick="setProposalType('pet')">
+          <span class="proposal-type-icon">🐾</span>Pet
+        </button>
+        <button class="proposal-type-btn" data-type="coins" onclick="setProposalType('coins')">
+          <span class="proposal-type-icon">🪙</span>Coins
+        </button>
+        <button class="proposal-type-btn" data-type="gems" onclick="setProposalType('gems')">
+          <span class="proposal-type-icon">💎</span>Gems
+        </button>
+        <button class="proposal-type-btn" data-type="pet+coins" onclick="setProposalType('pet+coins')">
+          <span class="proposal-type-icon">🐾🪙</span>Pet+Coins
+        </button>
+        <button class="proposal-type-btn" data-type="pet+gems" onclick="setProposalType('pet+gems')">
+          <span class="proposal-type-icon">🐾💎</span>Pet+Gems
+        </button>
+        <button class="proposal-type-btn" data-type="coins+gems" onclick="setProposalType('coins+gems')">
+          <span class="proposal-type-icon">🪙💎</span>Coins+Gems
+        </button>
       </div>
+
+      <div id="proposePetSection">
+        <div class="section-label">Escolha seu pet</div>
+        <div class="modal-pet-select my-pets-grid" id="proposeGrid" style="max-height:180px;overflow-y:auto;"></div>
+        <div class="selected-pet-preview empty" id="proposePreview" style="margin-bottom:8px">Nenhum pet selecionado
+        </div>
+      </div>
+
+      <div id="proposeCoinsSection" style="display:none;margin-bottom:10px">
+        <div class="currency-input-row">
+          <span class="currency-icon">🪙</span>
+          <div style="flex:1">
+            <div class="currency-label">BrunoCoins da proposta</div>
+            <input type="number" class="currency-input" id="proposeCoinsInput" min="1" placeholder="Ex: 500" />
+          </div>
+        </div>
+      </div>
+
+      <div id="proposeGemsSection" style="display:none;margin-bottom:10px">
+        <div class="currency-input-row">
+          <span class="currency-icon">💎</span>
+          <div style="flex:1">
+            <div class="currency-label">BrunoGems da proposta</div>
+            <input type="number" class="currency-input" id="proposeGemsInput" min="1" placeholder="Ex: 10" />
+          </div>
+        </div>
+      </div>
+
       <div class="modal-actions">
         <button class="btn-modal-confirm" id="btnConfirmProposal">✅ Enviar Proposta</button>
         <button class="btn-modal-cancel" id="btnCloseModal">Cancelar</button>
@@ -872,12 +1111,17 @@
     let uid, userData, myPets = [];
     let selectedOfferPetId = null;
     let selectedProposePetId = null;
-    let activeOfferId = null; // for proposal
+    let activeOfferId = null;
+
+    // Offer type state
+    let currentOfferType = "pet";
+    let currentWantType = "pet";
+    let currentProposalType = "pet";
 
     // ── Particles ──────────────────────────────────────────
     (function initParticles() {
       const container = document.getElementById("standParticles");
-      const emojis = ["🔄", "🐾", "✨", "💫", "🪙", "🔄"];
+      const emojis = ["🔄", "🐾", "✨", "💫", "🪙", "💎"];
       let html = `<style>
         @keyframes pFloat{0%{transform:translateY(100vh) rotate(0deg);opacity:0}10%{opacity:0.35}85%{opacity:0.2}100%{transform:translateY(-60px) rotate(360deg);opacity:0}}
       </style>`;
@@ -942,6 +1186,62 @@
       </div>`;
     }
 
+    // ── Offer type controls ────────────────────────────────
+    window.setOfferType = function (type) {
+      currentOfferType = type;
+      document.querySelectorAll("#offerTypeGrid .offer-type-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.type === type);
+      });
+      const hasPet = type.includes("pet");
+      const hasCoins = type.includes("coins");
+      const hasGems = type.includes("gems");
+      document.getElementById("petOfferSection").style.display = hasPet ? "" : "none";
+      document.getElementById("coinsOfferSection").style.display = hasCoins ? "" : "none";
+      document.getElementById("gemsOfferSection").style.display = hasGems ? "" : "none";
+      if (!hasPet) selectedOfferPetId = null;
+      updatePublishBtn();
+    };
+
+    window.setWantType = function (type) {
+      currentWantType = type;
+      document.querySelectorAll("#wantTypeGrid .offer-type-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.type === type);
+      });
+    };
+
+    // ── Proposal type controls ────────────────────────────
+    window.setProposalType = function (type) {
+      currentProposalType = type;
+      document.querySelectorAll("#proposalTypeGrid .proposal-type-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.type === type);
+      });
+      const hasPet = type.includes("pet");
+      const hasCoins = type.includes("coins");
+      const hasGems = type.includes("gems");
+      document.getElementById("proposePetSection").style.display = hasPet ? "" : "none";
+      document.getElementById("proposeCoinsSection").style.display = hasCoins ? "" : "none";
+      document.getElementById("proposeGemsSection").style.display = hasGems ? "" : "none";
+      if (!hasPet) {
+        selectedProposePetId = null;
+        document.getElementById("proposePreview").className = "selected-pet-preview empty";
+        document.getElementById("proposePreview").innerHTML = "Nenhum pet selecionado";
+      }
+    };
+
+    // ── Publish button state ─────────────────────────────
+    function updatePublishBtn() {
+      const hasPet = currentOfferType.includes("pet");
+      const hasCoins = currentOfferType.includes("coins");
+      const hasGems = currentOfferType.includes("gems");
+      const petOk = !hasPet || !!selectedOfferPetId;
+      const coinsOk = !hasCoins || (parseInt(document.getElementById("offerCoinsInput").value) > 0);
+      const gemsOk = !hasGems || (parseInt(document.getElementById("offerGemsInput").value) > 0);
+      document.getElementById("btnPublish").disabled = !(petOk && coinsOk && gemsOk);
+    }
+
+    document.getElementById("offerCoinsInput").addEventListener("input", updatePublishBtn);
+    document.getElementById("offerGemsInput").addEventListener("input", updatePublishBtn);
+
     // ── Create offer pet grid ────────────────────────────────
     function renderOfferGrid() {
       const grid = document.getElementById("selectOfferGrid");
@@ -956,7 +1256,7 @@
       selectedOfferPetId = petId;
       renderOfferGrid();
       updateOfferPreview();
-      document.getElementById("btnPublish").disabled = !petId;
+      updatePublishBtn();
     };
 
     function updateOfferPreview() {
@@ -976,9 +1276,32 @@
         </div>`;
     }
 
+    // ── Build offer payload ───────────────────────────────
+    function buildOfferPayload() {
+      const type = currentOfferType;
+      const hasPet = type.includes("pet");
+      const hasCoins = type.includes("coins");
+      const hasGems = type.includes("gems");
+
+      const payload = { offerType: type };
+
+      if (hasPet && selectedOfferPetId) {
+        const petDef = PETS_DEF[selectedOfferPetId] || {};
+        payload.offerPetId = selectedOfferPetId;
+        payload.offerPetName = petDef.name || selectedOfferPetId;
+        payload.offerPetRarity = petDef.rarity || "Raro";
+      }
+      if (hasCoins) {
+        payload.offerCoins = parseInt(document.getElementById("offerCoinsInput").value) || 0;
+      }
+      if (hasGems) {
+        payload.offerGems = parseInt(document.getElementById("offerGemsInput").value) || 0;
+      }
+      return payload;
+    }
+
     // ── Publish offer ────────────────────────────────────────
     window.publishOffer = async function () {
-      if (!selectedOfferPetId) return;
       const wants = document.getElementById("wantsInput").value.trim();
       if (!wants) { toast("Descreva o que você quer em troca!", true); return; }
 
@@ -987,14 +1310,13 @@
       btn.textContent = "Publicando...";
 
       try {
-        const petDef = PETS_DEF[selectedOfferPetId] || {};
+        const offerPayload = buildOfferPayload();
         await addDoc(collection(db, "petTrades"), {
           ownerUid: uid,
           ownerName: userData.displayName || userData.username || "Jogador",
-          offerPetId: selectedOfferPetId,
-          offerPetName: petDef.name || selectedOfferPetId,
-          offerPetRarity: petDef.rarity || "Raro",
+          ...offerPayload,
           wantsDesc: wants,
+          wantType: currentWantType,
           status: "open",
           createdAt: serverTimestamp(),
           proposals: []
@@ -1002,6 +1324,8 @@
         toast("✅ Oferta publicada com sucesso!");
         selectedOfferPetId = null;
         document.getElementById("wantsInput").value = "";
+        document.getElementById("offerCoinsInput").value = "";
+        document.getElementById("offerGemsInput").value = "";
         setTab("market");
         await loadMarket();
       } catch (e) {
@@ -1010,6 +1334,41 @@
       btn.disabled = false;
       btn.textContent = "🔔 Publicar Oferta";
     };
+
+    // ── Render offer items (what someone is offering) ────────
+    function renderOfferItems(data) {
+      const items = [];
+      if (data.offerPetId) {
+        const def = PETS_DEF[data.offerPetId] || {};
+        items.push(`
+          <div class="offer-pet-box">
+            <div style="font-size:9px;color:#5a4020;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Pet</div>
+            <img src="${def.img || ''}" alt="${data.offerPetName || ''}" onerror="this.style.display='none'" style="width:50px;height:50px;object-fit:contain">
+            <div class="pet-name">${def.emoji || '🐾'} ${data.offerPetName || data.offerPetId}</div>
+            <div class="pet-rar" style="color:${rarityColor(data.offerPetRarity)}">${data.offerPetRarity || ''}</div>
+          </div>`);
+      }
+      if (data.offerCoins > 0) {
+        items.push(`
+          <div class="offer-currency-box">
+            <div style="font-size:9px;color:#5a4020;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">BrunoCoins</div>
+            <div class="offer-currency-icon">🪙</div>
+            <div class="offer-currency-amount">${data.offerCoins.toLocaleString('pt-BR')}</div>
+          </div>`);
+      }
+      if (data.offerGems > 0) {
+        items.push(`
+          <div class="offer-currency-box">
+            <div style="font-size:9px;color:#5a4020;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">BrunoGems</div>
+            <div class="offer-currency-icon">💎</div>
+            <div class="offer-currency-amount">${data.offerGems}</div>
+          </div>`);
+      }
+      if (!items.length) {
+        items.push(`<div class="offer-pet-box"><div style="font-size:24px">❓</div><div class="pet-name">A combinar</div></div>`);
+      }
+      return items.join(`<div class="offer-arrow">+</div>`);
+    }
 
     // ── Market ────────────────────────────────────────────────
     async function loadMarket() {
@@ -1027,7 +1386,6 @@
         list.innerHTML = "";
         snap.forEach(d => {
           const data = d.data();
-          const offerDef = PETS_DEF[data.offerPetId] || {};
           const isOwn = data.ownerUid === uid;
           const hasProposals = (data.proposals || []).length > 0;
 
@@ -1040,17 +1398,23 @@
               <div class="offer-time">${timeAgo(data.createdAt)}</div>
             </div>
             <div class="offer-pets-row">
-              <div class="offer-pet-box">
-                <div style="font-size:9px;color:#5a4020;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Oferece</div>
-                <img src="${offerDef.img || ''}" alt="${data.offerPetName || ''}" onerror="this.style.display='none'" style="width:50px;height:50px;object-fit:contain">
-                <div class="pet-name">${offerDef.emoji || '🐾'} ${data.offerPetName || data.offerPetId}</div>
-                <div class="pet-rar" style="color:${rarityColor(data.offerPetRarity)}">${data.offerPetRarity || ''}</div>
+              <div style="flex:1">
+                <div style="font-size:9px;color:#5a4020;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Oferece</div>
+                <div class="offer-pets-row" style="flex-wrap:wrap;gap:6px">
+                  ${renderOfferItems(data)}
+                </div>
               </div>
-              <div class="offer-arrow">⇄</div>
-              <div class="offer-pet-box" style="background:rgba(255,140,0,0.05);border-color:rgba(255,140,0,0.2)">
+              <div class="offer-arrow" style="align-self:center">⇄</div>
+              <div class="offer-pet-box" style="background:rgba(255,140,0,0.05);border-color:rgba(255,140,0,0.2);flex:1">
                 <div style="font-size:9px;color:#5a4020;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px">Procura</div>
-                <div style="font-size:28px">🔍</div>
-                <div class="pet-name" style="color:#8d6e37;font-style:italic">A combinar</div>
+                <div style="font-size:22px">${data.wantType === 'coins' ? '🪙' : data.wantType === 'gems' ? '💎' : data.wantType === 'pet+coins' ? '🐾🪙' : data.wantType === 'pet+gems' ? '🐾💎' : data.wantType === 'qualquer' ? '🤷' : '🔍'}</div>
+                <div class="pet-name" style="color:#8d6e37;font-style:italic;font-size:10px">${data.wantType === 'coins' ? 'BrunoCoins' :
+              data.wantType === 'gems' ? 'BrunoGems' :
+                data.wantType === 'pet+coins' ? 'Pet + Coins' :
+                  data.wantType === 'pet+gems' ? 'Pet + Gems' :
+                    data.wantType === 'qualquer' ? 'Qualquer coisa' :
+                      'Pet'
+            }</div>
               </div>
             </div>
             <div class="offer-wants-txt">"${data.wantsDesc || ''}"</div>
@@ -1090,18 +1454,23 @@
           const statusLabel = { waiting: "Aguardando", proposed: "Com proposta", done: "Concluído" }[status];
           const div = document.createElement("div");
           div.className = "my-offer-card";
+
+          // Build offer summary badges
+          let badges = "";
+          if (data.offerPetId) badges += `<span class="offer-badge">🐾 ${data.offerPetName || data.offerPetId}</span>`;
+          if (data.offerCoins > 0) badges += `<span class="offer-badge">🪙 ${data.offerCoins.toLocaleString('pt-BR')}</span>`;
+          if (data.offerGems > 0) badges += `<span class="offer-badge">💎 ${data.offerGems}</span>`;
+
           div.innerHTML = `
             <div class="my-offer-status status-${status}">${statusLabel}</div>
-            <div style="display:flex;align-items:center;gap:12px">
-              <img src="${offerDef.img || ''}" alt="${data.offerPetName || ''}" onerror="this.style.display='none'" style="width:52px;height:52px;object-fit:contain">
-              <div>
-                <div style="font-size:13px;font-weight:700;color:#ffc107">${offerDef.emoji || '🐾'} ${data.offerPetName || data.offerPetId}</div>
-                <div style="font-size:11px;color:#5a4020;margin-top:3px">Procura: <em style="color:#8d6e37">${data.wantsDesc || ''}</em></div>
-                ${(data.proposals || []).length > 0
+            <div>
+              <div style="font-size:11px;color:#5a4020;margin-bottom:6px">Você oferece:</div>
+              <div class="offer-breakdown">${badges || '<span style="color:#4a3a18;font-size:11px">—</span>'}</div>
+            </div>
+            <div style="font-size:11px;color:#5a4020;margin-top:8px">Quer: <em style="color:#8d6e37">${data.wantsDesc || ''}</em></div>
+            ${(data.proposals || []).length > 0
               ? `<div style="font-size:11px;color:#00e5ff;margin-top:5px">💬 ${data.proposals.length} proposta(s)</div>`
               : ""}
-              </div>
-            </div>
             ${data.status !== "done" ? `<div style="margin-top:10px"><button class="btn-cancel-offer" style="width:100%" data-offer-id="${d.id}">🗑️ Cancelar oferta</button></div>` : ""}`;
           list.appendChild(div);
         });
@@ -1121,15 +1490,28 @@
     };
 
     // ── Propose ───────────────────────────────────────────────
-    window.openPropose = function (offerId, ownerName) {
+    window.openPropose = function (offerId) {
       activeOfferId = offerId;
       selectedProposePetId = null;
+      currentProposalType = "pet";
+      // Reset proposal type UI
+      document.querySelectorAll("#proposalTypeGrid .proposal-type-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.type === "pet");
+      });
+      document.getElementById("proposePetSection").style.display = "";
+      document.getElementById("proposeCoinsSection").style.display = "none";
+      document.getElementById("proposeGemsSection").style.display = "none";
+      document.getElementById("proposeCoinsInput").value = "";
+      document.getElementById("proposeGemsInput").value = "";
+
       const grid = document.getElementById("proposeGrid");
       if (!myPets.length) {
         grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#4a3a18;font-size:12px;padding:10px">Você não tem pets para oferecer.</div>`;
       } else {
         grid.innerHTML = myPets.map(p => petCardHTML(p.id, null, "selectProposePet")).join("");
       }
+      document.getElementById("proposePreview").className = "selected-pet-preview empty";
+      document.getElementById("proposePreview").innerHTML = "Nenhum pet selecionado";
       document.getElementById("proposeModal").classList.add("show");
     };
 
@@ -1155,36 +1537,51 @@
     };
 
     window.confirmProposal = async function () {
-      if (!selectedProposePetId || !activeOfferId) { toast("Selecione um pet!", true); return; }
-      const petDef = PETS_DEF[selectedProposePetId] || {};
+      if (!activeOfferId) { toast("Erro: oferta não encontrada", true); return; }
+      const type = currentProposalType;
+      const hasPet = type.includes("pet");
+      const hasCoins = type.includes("coins");
+      const hasGems = type.includes("gems");
+
+      if (hasPet && !selectedProposePetId) { toast("Selecione um pet!", true); return; }
+      const coins = hasCoins ? parseInt(document.getElementById("proposeCoinsInput").value) : 0;
+      const gems = hasGems ? parseInt(document.getElementById("proposeGemsInput").value) : 0;
+      if (hasCoins && (!coins || coins < 1)) { toast("Informe a quantidade de BrunoCoins!", true); return; }
+      if (hasGems && (!gems || gems < 1)) { toast("Informe a quantidade de BrunoGems!", true); return; }
+
       try {
+        const petDef = selectedProposePetId ? (PETS_DEF[selectedProposePetId] || {}) : {};
         const ref = doc(db, "petTrades", activeOfferId);
         const snap = await getDoc(ref);
         const existing = snap.data()?.proposals || [];
-        await updateDoc(ref, {
-          proposals: [...existing, {
-            proposerUid: uid,
-            proposerName: userData.displayName || userData.username || "Jogador",
-            petId: selectedProposePetId,
-            petName: petDef.name || selectedProposePetId,
-            petRarity: petDef.rarity || "Raro",
-            sentAt: new Date().toISOString()
-          }]
-        });
+        const proposal = {
+          proposerUid: uid,
+          proposerName: userData.displayName || userData.username || "Jogador",
+          proposalType: type,
+          sentAt: new Date().toISOString()
+        };
+        if (hasPet && selectedProposePetId) {
+          proposal.petId = selectedProposePetId;
+          proposal.petName = petDef.name || selectedProposePetId;
+          proposal.petRarity = petDef.rarity || "Raro";
+        }
+        if (hasCoins) proposal.coins = coins;
+        if (hasGems) proposal.gems = gems;
+
+        await updateDoc(ref, { proposals: [...existing, proposal] });
         toast("✅ Proposta enviada! O dono verá em breve.");
         closeModal();
         await loadMarket();
       } catch (e) { toast(e.message, true); }
     };
 
-    // ── Event delegation para botões gerados dinamicamente ───
+    // ── Event delegation ─────────────────────────────────────
     document.getElementById("marketList").addEventListener("click", e => {
       const proposeBtn = e.target.closest(".btn-propose");
       const cancelBtn = e.target.closest(".btn-cancel-offer");
       if (proposeBtn) {
         const offerId = proposeBtn.dataset.offerId;
-        const ownerName = proposeBtn.dataset.ownerName;
-        if (offerId) window.openPropose(offerId, ownerName);
+        if (offerId) window.openPropose(offerId);
       }
       if (cancelBtn) {
         const offerId = cancelBtn.dataset.offerId;
@@ -1200,21 +1597,15 @@
       }
     });
 
-    // ── Tabs via event delegation ─────────────────────────────
     document.getElementById("tradeTabs").addEventListener("click", e => {
       const btn = e.target.closest("[data-tab]");
       if (btn) window.setTab(btn.dataset.tab);
     });
 
-    // ── Publish button ────────────────────────────────────────
     document.getElementById("btnPublish").addEventListener("click", () => window.publishOffer());
-    document.getElementById("btnPublish").textContent = "🔔 Publicar Oferta";
-
-    // ── Modal buttons ─────────────────────────────────────────
     document.getElementById("btnConfirmProposal").addEventListener("click", () => window.confirmProposal());
     document.getElementById("btnCloseModal").addEventListener("click", () => window.closeModal());
 
-    // ── Pet card clicks via delegation ────────────────────────
     document.getElementById("selectOfferGrid").addEventListener("click", e => {
       const card = e.target.closest("[data-pet-id]");
       if (card) window.selectOfferPet(card.dataset.petId);
