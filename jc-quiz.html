@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Quiz — Joel Cassino × BrunoBet</title>
+    <title>Quiz Matemático — Joel Cassino × BrunoBet</title>
     <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
@@ -530,6 +530,11 @@
             border-color: rgba(0, 230, 118, .4);
         }
 
+        .bet-input.invalid {
+            border-color: var(--red) !important;
+            background: rgba(255, 59, 92, .05);
+        }
+
         .presets {
             display: flex;
             gap: 6px;
@@ -703,8 +708,8 @@
     <div class="feira-banner">🎪 FEIRA DE CONHECIMENTO — JOEL CASSINO EDITION 🎪</div>
 
     <div class="jc-top-bar">
-        <a href="joel-cassino.html" class="jc-back">← Voltar</a>
-        <div class="jc-bar-title">📊 QUIZ</div>
+        <a href="joel-cassino.html" class="jc-back">← VOLTAR AO CASSINO</a>
+        <div class="jc-bar-title">🧠 QUIZ</div>
         <div class="jc-saldo" id="saldoChip">🪙 —</div>
     </div>
 
@@ -715,15 +720,14 @@
             <span class="jc-badge jc-badge-gold">Joel Cassino Edition</span>
             <span class="jc-badge jc-badge-green">Matemática</span>
         </div>
-        <div class="jc-game-title">📊 QUIZ</div>
-        <div class="jc-game-sub">Responda · Acerte · Ganhe BrunoCoins</div>
+        <div class="jc-game-title">🧠 QUIZ MATEMÁTICO</div>
+        <div class="jc-game-sub">Teste seus conhecimentos · Acerte · Ganhe BC</div>
 
         <div class="feira-deco">
             <div class="feira-deco-icon">🏆</div>
             <div>
                 <div class="feira-deco-title">Feira de Conhecimento 2026</div>
-                <div class="feira-deco-sub">Questões de álgebra, probabilidade, conjuntos e equações — todos os temas da
-                    feira!</div>
+                <div class="feira-deco-sub">Questões de matemática pura! Equações, probabilidade e conjuntos — tudo da Feira de Conhecimento.</div>
             </div>
         </div>
 
@@ -731,57 +735,70 @@
         <div class="about-card">
             <div class="about-header">
                 <span>📚</span>
-                <div class="about-title">SOBRE O JOGO</div>
+                <div class="about-title">ℹ️ SOBRE O QUIZ</div>
             </div>
             <div class="about-desc">
                 O <strong>Quiz Matemático</strong> testa seus conhecimentos em 3 temas da <strong>Feira de
                     Conhecimento</strong>: <span class="hl">Equações de 1º Grau</span>, <span
                     class="hl">Probabilidade</span> e <span class="hl">União e
-                    Interseção de Conjuntos</span>. São 45 questões embaralhadas — rápidas, para fazer de
+                    Interseção de Conjuntos</span>. São 36 questões embaralhadas — rápidas, para fazer de
                 cabeça!<br><br>
-                Aposte antes de responder. Aposta é <strong>descontada imediatamente</strong>. Acertou? Recebe
-                <strong>2× o valor apostado</strong> (lucro = aposta). Errou? Perde. Boa sorte!
+                <strong>Como apostar:</strong> Escolha seu palpite, digite a aposta (mín. 10 BC) e confirme. O valor é descontado na hora!<br><br>
+                <strong>Regras:</strong> Acerte = ganha 2x a aposta (recupera + lucra igual). Erre = perde tudo. Use as fórmulas abaixo para treinar! 📚
             </div>
             <div class="formulas-section">
                 <button class="formula-toggle" id="formulaToggle" onclick="toggleFormulas()">
-                    <span>📐 VER FÓRMULAS E EXPLICAÇÕES</span>
+                    <span>� DICAS E FÓRMULAS (CLIQUE PARA VER)</span>
                     <span class="arrow">▼</span>
                 </button>
                 <div class="formula-body" id="formulaBody">
                     <div class="formula-group">
+                        <div class="formula-group-title">💡 COMO USAR ESTAS DICAS</div>
+                        <div class="formula-item">
+                            <div class="formula-math">Dicas rápidas</div>
+                            <div class="formula-explain">Leia as explicações antes de responder. Elas resumem o essencial de cada tema. Pratique mentalmente!</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">Exemplos práticos</div>
+                            <div class="formula-explain">Cada fórmula tem um exemplo simples. Pense: "Como eu aplicaria isso na questão?"</div>
+                        </div>
+                    </div>
+                    <div class="formula-group">
                         <div class="formula-group-title">📘 EQUAÇÕES DE 1º GRAU</div>
                         <div class="formula-item">
                             <div class="formula-math">ax + b = 0</div>
-                            <div class="formula-explain">Forma geral. <strong>a ≠ 0</strong>. Solução: isole x passando
-                                termos para o outro lado.</div>
+                            <div class="formula-explain"><strong>Equação básica:</strong> "a" multiplica x, "b" é constante. Para resolver: isole x movendo termos (mude sinal ao passar).</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">x = −b/a</div>
-                            <div class="formula-explain">Solução direta. Passe o número para o outro lado mudando sinal,
-                                divida pelo coeficiente.</div>
+                            <div class="formula-explain"><strong>Fórmula direta:</strong> Mova a constante para o outro lado (inverta sinal) e divida pelo coeficiente de x.</div>
                         </div>
                         <div class="formula-item">
-                            <div class="formula-math">2x+4=10</div>
-                            <div class="formula-explain">2x = 10−4 = 6 → x = 3. Resolva passo a passo: primeiro
-                                soma/subtração, depois divisão.</div>
+                            <div class="formula-math">2x + 4 = 10</div>
+                            <div class="formula-explain"><strong>Exemplo:</strong> Subtraia 4 dos dois lados: 2x = 6. Divida por 2: x = 3. <em>Regra: primeiro soma/subtração, depois divisão.</em></div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">Dica prática</div>
+                            <div class="formula-explain">Pense: "O que fazer com x para igualar?" Mova números até ficarem sozinhos com x, depois divida.</div>
                         </div>
                     </div>
                     <div class="formula-group">
                         <div class="formula-group-title">🎲 PROBABILIDADE</div>
                         <div class="formula-item">
-                            <div class="formula-math">P(A)=n(A)/n(Ω)</div>
-                            <div class="formula-explain"><strong>n(A)</strong> = casos favoráveis. <strong>n(Ω)</strong>
-                                = total de casos possíveis. Resultado entre 0 e 1.</div>
+                            <div class="formula-math">P(A) = n(A) ÷ n(Ω)</div>
+                            <div class="formula-explain"><strong>Como calcular:</strong> Divida casos favoráveis pelo total possível. Ex: moeda = 1/2 (1 cara ÷ 2 lados).</div>
                         </div>
                         <div class="formula-item">
-                            <div class="formula-math">P(Aᶜ)=1−P(A)</div>
-                            <div class="formula-explain">Probabilidade complementar: chance de A NÃO ocorrer. Ex: P(não
-                                sair 6) = 1 − 1/6 = 5/6.</div>
+                            <div class="formula-math">P(Aᶜ) = 1 − P(A)</div>
+                            <div class="formula-explain"><strong>Contrário:</strong> Chance de NÃO acontecer. Ex: P(não 6 no dado) = 1 − 1/6 = 5/6.</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">0 ≤ P ≤ 1</div>
-                            <div class="formula-explain">Impossível = 0. Certo = 1. Pode ser fração, decimal ou
-                                porcentagem.</div>
+                            <div class="formula-explain"><strong>Regra básica:</strong> 0 = impossível, 1 = certo. Pode ser: 1/2, 0.5 ou 50%.</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">Dica prática</div>
+                            <div class="formula-explain">Conte os casos possíveis primeiro. Depois veja quantos favorecem o que você quer.</div>
                         </div>
                     </div>
 
@@ -789,24 +806,38 @@
                         <div class="formula-group-title">🧩 CONJUNTOS — UNIÃO E INTERSEÇÃO</div>
                         <div class="formula-item">
                             <div class="formula-math">A ∪ B</div>
-                            <div class="formula-explain"><strong>União</strong>: todos os elementos de A, de B, ou de
-                                ambos, sem repetir.</div>
+                            <div class="formula-explain"><strong>União (∪):</strong> Junte tudo de A e B, mas não repita elementos iguais. Como uma lista de compras sem duplicatas.</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">A ∩ B</div>
-                            <div class="formula-explain"><strong>Interseção</strong>: só os elementos que estão em A
-                                <em>e</em> em B ao mesmo tempo.
-                            </div>
+                            <div class="formula-explain"><strong>Interseção (∩):</strong> Só o que está nos DOIS conjuntos ao mesmo tempo. Os elementos "em comum".</div>
                         </div>
                         <div class="formula-item">
-                            <div class="formula-math">n(A∪B)</div>
-                            <div class="formula-explain">n(A) + n(B) − n(A∩B). Subtrai a interseção para não contar dois
-                                vezes.</div>
+                            <div class="formula-math">n(A∪B) = n(A) + n(B) − n(A∩B)</div>
+                            <div class="formula-explain"><strong>Contagem:</strong> Some os dois, mas subtraia a interseção para não contar elementos comuns duas vezes.</div>
                         </div>
                         <div class="formula-item">
-                            <div class="formula-math">∅ = disjuntos</div>
-                            <div class="formula-explain">Se A∩B = ∅, conjuntos disjuntos: nenhum elemento em comum.
-                            </div>
+                            <div class="formula-math">∅ = conjuntos disjuntos</div>
+                            <div class="formula-explain"><strong>Disjuntos:</strong> Se A∩B = ∅ (vazio), não têm nenhum elemento em comum. Como água e óleo.</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">Dica prática</div>
+                            <div class="formula-explain">∪ = "OU", ∩ = "E". Desenhe círculos sobrepostos para visualizar!</div>
+                        </div>
+                    </div>
+                    <div class="formula-group">
+                        <div class="formula-group-title">🎯 DICAS PARA O QUIZ</div>
+                        <div class="formula-item">
+                            <div class="formula-math">Leia com calma</div>
+                            <div class="formula-explain">Questões são rápidas, mas leia tudo. Às vezes o truque está nos detalhes!</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">Elimine opções</div>
+                            <div class="formula-explain">Se não sabe, descarte as obviamente erradas. Aumenta suas chances!</div>
+                        </div>
+                        <div class="formula-item">
+                            <div class="formula-math">Aposte com cabeça</div>
+                            <div class="formula-explain">Quanto mais confiante, maior a aposta. Mas lembre: erro = perde tudo!</div>
                         </div>
                     </div>
                 </div>
@@ -826,20 +857,19 @@
             <div class="data-display" id="qData" style="display:none"></div>
             <div class="ans-grid" id="ansGrid"></div>
             <div class="bet-section">
-                <div class="bet-label">Valor da aposta (mín. 10 BC)</div>
-                <input type="number" class="bet-input" id="betInput" min="10" placeholder="Ex: 50">
+                <div class="bet-label">💰 Valor da aposta (mínimo 10 BC)</div>
+                <input type="number" class="bet-input" id="betInput" min="10" placeholder="Quanto quer apostar?">
                 <div class="presets">
                     <span class="preset" onclick="setBet(10)">10</span>
+                    <span class="preset" onclick="setBet(25)">25</span>
                     <span class="preset" onclick="setBet(50)">50</span>
                     <span class="preset" onclick="setBet(100)">100</span>
-                    <span class="preset" onclick="setBet(200)">200</span>
-                    <span class="preset" onclick="halfBet()">½</span>
+                    <span class="preset" onclick="halfBet()">METADE</span>
                 </div>
             </div>
-            <button class="btn-jc btn-jc-green" id="confirmBtn" onclick="confirmAnswer()">📊 CONFIRMAR RESPOSTA</button>
+            <button class="btn-jc btn-jc-green" id="confirmBtn" onclick="confirmAnswer()">🎯 CONFIRMAR APOSTA</button>
             <div class="result-panel" id="resultPanel"></div>
-            <button class="new-q-btn" id="nextBtn" onclick="nextQuestion()" style="display:none">➡️ PRÓXIMA
-                PERGUNTA</button>
+            <button class="new-q-btn" id="nextBtn" onclick="nextQuestion()" style="display:none">➡️ PRÓXIMA QUESTÃO</button>
         </div>
 
     </div>
@@ -906,15 +936,19 @@
             { cat: 'Conjuntos', text: 'Se A={1,2} e B={3}, qual é A ∩ B?', data: null, options: ['∅', '{1}', '{2}', '{3}'], answer: '∅', explain: 'Nenhum em comum' },
         ];
 
-        let qIndex = 0, correctCount = 0, selectedAns = null, answered = false;
+        let qIndex = 0, correctCount = 0, selectedAns = null, answered = false, currentBalance = 0;
         const shuffled = [...questions].sort(() => Math.random() - .5);
         window.shuffled = shuffled;
 
         function loadQuestion() {
             const q = shuffled[qIndex % shuffled.length];
             selectedAns = null; answered = false;
-            document.getElementById('qNum').textContent = `Q ${qIndex + 1}`;
-            document.getElementById('progressBar').style.width = `${(qIndex / shuffled.length) * 100}%`;
+            const currentCycle = Math.floor(qIndex / shuffled.length) + 1;
+            const questionInCycle = (qIndex % shuffled.length) + 1;
+            document.getElementById('qNum').textContent = `Q ${questionInCycle}${currentCycle > 1 ? ` (${currentCycle}ª volta)` : ''}`;
+            // Fix progress bar to show actual progress within current cycle
+            const cycleProgress = ((qIndex % shuffled.length) / shuffled.length) * 100;
+            document.getElementById('progressBar').style.width = `${cycleProgress}%`;
             document.getElementById('qScore').textContent = `${correctCount} ✓`;
             document.getElementById('qCat').textContent = q.cat;
             document.getElementById('qText').textContent = q.text;
@@ -933,6 +967,11 @@
             document.getElementById('nextBtn').style.display = 'none';
             document.getElementById('confirmBtn').style.display = 'flex';
             document.getElementById('confirmBtn').disabled = false;
+            // Validate bet amount against current balance
+            validateBetAmount();
+
+            // Auto-focus bet input for better UX
+            setTimeout(() => document.getElementById('betInput').focus(), 100);
         }
 
         window.selectAns = (opt, btn) => {
@@ -942,17 +981,65 @@
             btn.classList.add('selected');
         };
 
-        window.setBet = v => document.getElementById('betInput').value = v;
+        window.setBet = v => {
+            document.getElementById('betInput').value = v;
+            validateBetAmount();
+        };
+
+        function validateBetAmount() {
+            const betInput = document.getElementById('betInput');
+            const bet = parseInt(betInput.value) || 0;
+            const confirmBtn = document.getElementById('confirmBtn');
+
+            if (bet > currentBalance) {
+                betInput.classList.add('invalid');
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = '💰 SEM SALDO';
+            } else if (bet < 10) {
+                betInput.classList.add('invalid');
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = '🎯 CONFIRMAR APOSTA';
+            } else {
+                betInput.classList.remove('invalid');
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = '🎯 CONFIRMAR APOSTA';
+            }
+        }
+
         window.halfBet = () => { };
 
         window.confirmAnswer = () => {
-            if (!selectedAns) { showResult('err', '⚠️ Selecione uma resposta primeiro!'); return; }
+            if (!selectedAns) { showResult('err', '⚠️ Escolha uma resposta antes de apostar!'); return; }
             const bet = parseInt(document.getElementById('betInput').value);
-            if (!bet || bet < 10) { showResult('err', '⚠️ Aposta mínima: 10 BC'); return; }
+            if (!bet || bet < 10) { showResult('err', '⚠️ Aposta mínima é 10 BC!'); return; }
+            if (bet > currentBalance) { showResult('err', '⚠️ Você não tem BC suficiente!'); return; }
+
+            // Disable button immediately to prevent double-clicks
+            document.getElementById('confirmBtn').disabled = true;
+            document.getElementById('confirmBtn').textContent = '⏳ APOSTANDO...';
+
             document.dispatchEvent(new CustomEvent('jc-quiz-answer', { detail: { bet, answer: selectedAns, qIdx: qIndex % shuffled.length } }));
         };
 
-        window.nextQuestion = () => { qIndex++; loadQuestion(); };
+        window.nextQuestion = () => {
+            // Check if user has minimum balance to continue
+            if (currentBalance < 10) {
+                showResult('err', '💰 Você precisa de pelo menos 10 BC para continuar!');
+                return;
+            }
+
+            const wasLastInCycle = (qIndex % shuffled.length) === shuffled.length - 1;
+            qIndex++;
+            loadQuestion();
+
+            // Show completion message when finishing a cycle
+            if (wasLastInCycle) {
+                setTimeout(() => {
+                    const accuracy = Math.round((correctCount / shuffled.length) * 100);
+                    showToast(`🔄 ${correctCount}/${shuffled.length} acertos (${accuracy}%) no ciclo!`, 'blue');
+                }, 500);
+            }
+        };
 
         function showResult(type, msg) {
             const el = document.getElementById('resultPanel');
@@ -970,6 +1057,9 @@
         }
 
         loadQuestion();
+
+        // Add real-time bet validation
+        document.getElementById('betInput').addEventListener('input', validateBetAmount);
     </script>
 
     <script type="module">
@@ -978,14 +1068,17 @@
         const uid = user.uid;
         async function refreshSaldo() {
             const snap = await getDoc(doc(db, "users", uid));
-            const bal = snap.data()?.brunobetBalance ?? 0;
+            const bal = snap.exists() ? (snap.data()?.brunobetBalance ?? 0) : 0;
+            currentBalance = bal;
             document.getElementById("saldoChip").textContent = `🪙 ${formatBC(bal)}`;
             return bal;
         }
         await refreshSaldo();
         window.halfBet = async () => {
             const bal = await refreshSaldo();
-            document.getElementById("betInput").value = Math.max(10, Math.floor(bal / 2));
+            const halfValue = Math.max(10, Math.floor(bal / 2));
+            document.getElementById("betInput").value = halfValue;
+            validateBetAmount();
         };
         function showResult(type, msg) {
             const el = document.getElementById('resultPanel');
@@ -995,7 +1088,7 @@
         document.addEventListener('jc-quiz-answer', async (e) => {
             const { bet, answer, qIdx } = e.detail;
             const bal = await refreshSaldo();
-            if (bet > bal) { document.getElementById('resultPanel').className = 'result-panel err show'; document.getElementById('resultPanel').textContent = '⚠️ Saldo insuficiente!'; return; }
+            if (bet > bal) { document.getElementById('resultPanel').className = 'result-panel err show'; document.getElementById('resultPanel').textContent = '⚠️ Você não tem BC suficiente!'; return; }
             document.getElementById('confirmBtn').disabled = true;
             const correct = window.shuffled[qIdx].answer;
             const explain = window.shuffled[qIdx].explain;
@@ -1006,10 +1099,10 @@
             await refreshSaldo();
             document.getElementById('betInput').value = '';
             if (win) {
-                showResult('win', `✅ Correto! ${explain} · +${formatBC(bet)} BC de lucro`);
-                showToast(`📊 +${formatBC(bet)} BC!`, 'gold');
-                window.correctCount++;
-                document.getElementById('qScore').textContent = `${window.correctCount} ✓`;
+                showResult('win', `✅ Correto! ${explain} · +${formatBC(bet * 2)} BC recebidos (${formatBC(bet)} lucro)`);
+                showToast(`🎉 Ganhou ${formatBC(bet * 2)} BC!`, 'gold');
+                correctCount++;
+                document.getElementById('qScore').textContent = `${correctCount} ✓`;
             } else {
                 showResult('lose', `❌ Errado! Resposta: ${correct} · ${explain} · −${formatBC(bet)} BC`);
             }
