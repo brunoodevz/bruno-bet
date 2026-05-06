@@ -1722,7 +1722,7 @@
   <script type="module">
     import {
       guardPage, formatBC,
-      db, doc, getDoc, collection, query, orderBy, limit,
+      auth, db, doc, getDoc, collection, query, orderBy, limit,
       getDocs, addDoc, updateDoc, where, serverTimestamp, runTransaction,
       PETS_DEF
     } from "./js/main.js";
@@ -2220,6 +2220,10 @@
 
     // ── Chat ───────────────────────────────────────────────────
     async function openChat(offerId, proposalIdx, proposerName, isOwner) {
+      if (!uid) {
+        toast("Carregando dados do usuário...", false);
+        return;
+      }
       chatOfferId = offerId; chatProposalIdx = proposalIdx; chatIsOwner = isOwner;
       if (chatUnsub) { chatUnsub(); chatUnsub = null; }
 
@@ -2312,7 +2316,9 @@
               return;
             }
             snap.forEach(d => {
-              const m = d.data(), isMine = m.senderUid === uid;
+              const m = d.data();
+              const currentUid = uid || auth.currentUser?.uid;
+              const isMine = m.senderUid === currentUid;
               const div = document.createElement("div");
               div.className = `chat-msg ${isMine ? "mine" : "theirs"}`;
               div.innerHTML = `<div class="chat-msg-sender">${isMine ? "Você" : escapeHtml(m.senderName || "Outro")}</div>
@@ -2339,9 +2345,10 @@
       if (!text || !chatOfferId) return;
       input.value = ""; input.style.height = "";
       try {
+        const currentUid = uid || auth.currentUser?.uid;
         const chatRef = collection(db, "petTrades", chatOfferId, "chats", `proposal_${chatProposalIdx}`, "messages");
         await addDoc(chatRef, {
-          text, senderUid: uid,
+          text, senderUid: currentUid,
           senderName: userData.displayName || userData.username || "Jogador",
           sentAt: serverTimestamp()
         });
