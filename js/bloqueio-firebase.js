@@ -16,6 +16,7 @@ import {
   getApps,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
+  initializeFirestore,
   getFirestore,
   doc,
   onSnapshot,
@@ -35,10 +36,21 @@ const APP_KEY = "brunobet";
 const REDIRECT_URL = "/manutencao.html";
 
 (function init() {
-  const firebaseApp = getApps().length
-    ? getApps()[0]
-    : initializeApp(FIREBASE_CONFIG);
-  const db = getFirestore(firebaseApp);
+  const existingApps = getApps();
+  let firebaseApp;
+
+  if (existingApps.length) {
+    // App já inicializado (ex: firebase.js carregou antes) — reutiliza o Firestore existente
+    firebaseApp = existingApps[0];
+    var db = getFirestore(firebaseApp);
+  } else {
+    // Primeira inicialização nesta página — usa long-polling para evitar QUIC errors
+    firebaseApp = initializeApp(FIREBASE_CONFIG);
+    var db = initializeFirestore(firebaseApp, {
+      experimentalForceLongPolling: true,
+    });
+  }
+
   const statusDoc = doc(db, "system_config", "site_status");
 
   onSnapshot(
