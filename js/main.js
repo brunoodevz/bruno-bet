@@ -659,105 +659,165 @@ export function isXPBoostActive(userData) {
 export const ACCESSORIES_DEF = {
   // ── MODELOS ──────────────────────────────────────────
   model_minimal: {
-    id: "model_minimal", type: "model",
-    name: "Minimalista", desc: "Design limpo e elegante",
-    rarity: "Comum", css: "card-model-minimal",
+    id: "model_minimal",
+    type: "model",
+    name: "Minimalista",
+    desc: "Design limpo e elegante",
+    rarity: "Comum",
+    css: "card-model-minimal",
   },
   model_ornate: {
-    id: "model_ornate", type: "model",
-    name: "Ornamentado", desc: "Detalhes elaborados e luxuosos",
-    rarity: "Raro", css: "card-model-ornate",
+    id: "model_ornate",
+    type: "model",
+    name: "Ornamentado",
+    desc: "Detalhes elaborados e luxuosos",
+    rarity: "Raro",
+    css: "card-model-ornate",
   },
   model_tech: {
-    id: "model_tech", type: "model",
-    name: "Tech/Futurista", desc: "Visual cyberpunk de alta tecnologia",
-    rarity: "Épico", css: "card-model-tech",
+    id: "model_tech",
+    type: "model",
+    name: "Tech/Futurista",
+    desc: "Visual cyberpunk de alta tecnologia",
+    rarity: "Épico",
+    css: "card-model-tech",
   },
   model_dark: {
-    id: "model_dark", type: "model",
-    name: "Sombrio", desc: "Fundo negro com detalhes vermelhos",
-    rarity: "Raro", css: "card-model-dark",
+    id: "model_dark",
+    type: "model",
+    name: "Sombrio",
+    desc: "Fundo negro com detalhes vermelhos",
+    rarity: "Raro",
+    css: "card-model-dark",
   },
   model_gold: {
-    id: "model_gold", type: "model",
-    name: "Dourado", desc: "Acabamento premium em ouro",
-    rarity: "Épico", css: "card-model-gold",
+    id: "model_gold",
+    type: "model",
+    name: "Dourado",
+    desc: "Acabamento premium em ouro",
+    rarity: "Épico",
+    css: "card-model-gold",
   },
   model_neon: {
-    id: "model_neon", type: "model",
-    name: "Neon Rosa 🌸", desc: "Brilho rosa neon estilo vaporwave",
-    rarity: "Épico", css: "card-model-neon",
+    id: "model_neon",
+    type: "model",
+    name: "Neon Rosa 🌸",
+    desc: "Brilho rosa neon estilo vaporwave",
+    rarity: "Épico",
+    css: "card-model-neon",
   },
   model_ice: {
-    id: "model_ice", type: "model",
-    name: "Gelo Ártico 🧊", desc: "Transparência azul cristalina",
-    rarity: "Raro", css: "card-model-ice",
+    id: "model_ice",
+    type: "model",
+    name: "Gelo Ártico 🧊",
+    desc: "Transparência azul cristalina",
+    rarity: "Raro",
+    css: "card-model-ice",
   },
   model_holo: {
-    id: "model_holo", type: "model",
-    name: "Holográfico ✨", desc: "Efeito arco-íris iridescente",
-    rarity: "Mítico", css: "card-model-holo",
+    id: "model_holo",
+    type: "model",
+    name: "Holográfico ✨",
+    desc: "Efeito arco-íris iridescente",
+    rarity: "Mítico",
+    css: "card-model-holo",
   },
   // ── DECORAÇÕES ───────────────────────────────────────
   deco_emblem: {
-    id: "deco_emblem", type: "deco",
-    name: "Emblema ⚜️", desc: "Ícone de status no canto do card",
-    rarity: "Comum", css: "card-deco-emblem",
+    id: "deco_emblem",
+    type: "deco",
+    name: "Emblema ⚜️",
+    desc: "Ícone de status no canto do card",
+    rarity: "Comum",
+    css: "card-deco-emblem",
   },
   deco_border_epic: {
-    id: "deco_border_epic", type: "deco",
-    name: "Borda Épica 💜", desc: "Borda animada com aura roxa",
-    rarity: "Épico", css: "card-deco-border-epic",
+    id: "deco_border_epic",
+    type: "deco",
+    name: "Borda Épica 💜",
+    desc: "Borda animada com aura roxa",
+    rarity: "Épico",
+    css: "card-deco-border-epic",
   },
   deco_border_mythic: {
-    id: "deco_border_mythic", type: "deco",
-    name: "Borda Mítica 🔥", desc: "Borda dourada pulsante com partículas",
-    rarity: "Mítico", css: "card-deco-border-mythic",
+    id: "deco_border_mythic",
+    type: "deco",
+    name: "Borda Mítica 🔥",
+    desc: "Borda dourada pulsante com partículas",
+    rarity: "Mítico",
+    css: "card-deco-border-mythic",
   },
   deco_crown: {
-    id: "deco_crown", type: "deco",
-    name: "Coroa Real 👑", desc: "Coroa dourada no topo do card",
-    rarity: "Raro", css: "card-deco-crown",
+    id: "deco_crown",
+    type: "deco",
+    name: "Coroa Real 👑",
+    desc: "Coroa dourada no topo do card",
+    rarity: "Raro",
+    css: "card-deco-crown",
   },
   deco_fire: {
-    id: "deco_fire", type: "deco",
-    name: "Chamas 🔥", desc: "Efeito de fogo nas bordas",
-    rarity: "Épico", css: "card-deco-fire",
+    id: "deco_fire",
+    type: "deco",
+    name: "Chamas 🔥",
+    desc: "Efeito de fogo nas bordas",
+    rarity: "Épico",
+    css: "card-deco-fire",
   },
   deco_stars: {
-    id: "deco_stars", type: "deco",
-    name: "Estrelas ⭐", desc: "Partículas de estrelas brilhantes",
-    rarity: "Comum", css: "card-deco-stars",
+    id: "deco_stars",
+    type: "deco",
+    name: "Estrelas ⭐",
+    desc: "Partículas de estrelas brilhantes",
+    rarity: "Comum",
+    css: "card-deco-stars",
   },
   deco_pizza: {
-    id: "deco_pizza", type: "deco",
-    name: "Pizza 🍕", desc: "Pet com gosto de pizza. Que combinação.",
-    rarity: "Comum", css: "card-deco-pizza",
+    id: "deco_pizza",
+    type: "deco",
+    name: "Pizza 🍕",
+    desc: "Pet com gosto de pizza. Que combinação.",
+    rarity: "Comum",
+    css: "card-deco-pizza",
   },
   deco_skull: {
-    id: "deco_skull", type: "deco",
-    name: "Caveira 💀", desc: "Pra quem quer intimidar na lootbox",
-    rarity: "Raro", css: "card-deco-skull",
+    id: "deco_skull",
+    type: "deco",
+    name: "Caveira 💀",
+    desc: "Pra quem quer intimidar na lootbox",
+    rarity: "Raro",
+    css: "card-deco-skull",
   },
   deco_rainbow: {
-    id: "deco_rainbow", type: "deco",
-    name: "Arco-Íris 🌈", desc: "Borda colorida animada — muito feliz",
-    rarity: "Épico", css: "card-deco-rainbow",
+    id: "deco_rainbow",
+    type: "deco",
+    name: "Arco-Íris 🌈",
+    desc: "Borda colorida animada — muito feliz",
+    rarity: "Épico",
+    css: "card-deco-rainbow",
   },
   deco_alien: {
-    id: "deco_alien", type: "deco",
-    name: "Alien 👽", desc: "Vibes extraterrestres no seu card",
-    rarity: "Raro", css: "card-deco-alien",
+    id: "deco_alien",
+    type: "deco",
+    name: "Alien 👽",
+    desc: "Vibes extraterrestres no seu card",
+    rarity: "Raro",
+    css: "card-deco-alien",
   },
   deco_casino: {
-    id: "deco_casino", type: "deco",
-    name: "Casino 🎰", desc: "Dados, cartas e slots — pura sorte",
-    rarity: "Épico", css: "card-deco-casino",
+    id: "deco_casino",
+    type: "deco",
+    name: "Casino 🎰",
+    desc: "Dados, cartas e slots — pura sorte",
+    rarity: "Épico",
+    css: "card-deco-casino",
   },
   deco_vip: {
-    id: "deco_vip", type: "deco",
-    name: "VIP 🎖️", desc: "Só pra quem é diferenciado",
-    rarity: "Mítico", css: "card-deco-vip",
+    id: "deco_vip",
+    type: "deco",
+    name: "VIP 🎖️",
+    desc: "Só pra quem é diferenciado",
+    rarity: "Mítico",
+    css: "card-deco-vip",
   },
 };
 
@@ -1468,6 +1528,60 @@ export async function addTickets(uid, amount, reason = "roleta") {
     const current = snap.data().ticketBalance ?? 0;
     newBalance = current + amount;
     transaction.update(userRef, { ticketBalance: newBalance });
+  });
+  return newBalance;
+}
+
+// ============================================================
+// NONO TICKETS
+// ============================================================
+
+export async function getNonoTicketBalance(uid) {
+  const data = await getUserData(uid);
+  return data?.nonoTicketBalance ?? 0;
+}
+
+export async function consumeNonoTicket(uid) {
+  let newBalance;
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+    const snap = await transaction.get(userRef);
+    if (!snap.exists()) throw new Error("Usuário não encontrado");
+    const current = snap.data().nonoTicketBalance ?? 0;
+    if (current < 1) throw new Error("SEM_NONO_TICKETS");
+    newBalance = current - 1;
+    transaction.update(userRef, { nonoTicketBalance: newBalance });
+  });
+  return newBalance;
+}
+
+export async function requireNonoTicket(uid) {
+  try {
+    const newBalance = await consumeNonoTicket(uid);
+    showToast(`🎫 -1 NonoTicket | Saldo: ${newBalance} NT`, "info");
+    const nonoTicketDisplay = document.getElementById("nonoTicketDisplayGame");
+    if (nonoTicketDisplay)
+      nonoTicketDisplay.textContent = `🎫 ${newBalance} NT`;
+    return true;
+  } catch (e) {
+    if (e.message === "SEM_NONO_TICKETS") {
+      showToast("🎫 Saldo de NonoTickets insuficiente! Peça ao admin.", "lose");
+      return false;
+    }
+    throw e;
+  }
+}
+
+export async function addNonoTickets(uid, amount, reason = "admin") {
+  if (amount <= 0) throw new Error("Valor inválido");
+  let newBalance;
+  await runTransaction(db, async (transaction) => {
+    const userRef = doc(db, "users", uid);
+    const snap = await transaction.get(userRef);
+    if (!snap.exists()) throw new Error("Usuário não encontrado");
+    const current = snap.data().nonoTicketBalance ?? 0;
+    newBalance = current + amount;
+    transaction.update(userRef, { nonoTicketBalance: newBalance });
   });
   return newBalance;
 }
