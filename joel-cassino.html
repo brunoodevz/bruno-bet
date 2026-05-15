@@ -660,6 +660,9 @@
         </div>
     </div>
 
+    <!-- Link ADM oculto — só aparece pro ADMIN_UID via JS -->
+    <a id="adminLink" href="jc-admin.html" style="display:none;position:fixed;bottom:90px;right:16px;z-index:300;background:rgba(255,59,92,.15);border:1.5px solid rgba(255,59,92,.45);border-radius:12px;padding:8px 14px;color:#ff3b5c;font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;letter-spacing:1px;text-decoration:none;">⚙️ ADM</a>
+
     <!-- Hero -->
     <div class="jc-hero">
         <div class="hero-mathbar">
@@ -758,51 +761,7 @@
 
     </div>
 
-    <!-- Card Admin NonoTickets — visível só para o ADM via JS -->
-    <div id="adminNonoCard"
-        style="display:none;margin:0 16px 20px;background:rgba(255,180,0,.06);border:1.5px solid rgba(255,180,0,.35);border-radius:18px;padding:18px 16px;">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
-            <span style="font-size:20px;">🎫</span>
-            <span
-                style="font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:#ffb400;letter-spacing:1px;">ADMIN
-                · NONOTICKETS</span>
-        </div>
 
-        <!-- Buscar usuário -->
-        <div style="display:flex;gap:8px;margin-bottom:10px;">
-            <input id="nonoAdminUid" placeholder="UID do jogador..."
-                style="flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(255,180,0,.25);border-radius:10px;padding:9px 12px;color:#fff;font-size:13px;font-family:'Rajdhani',sans-serif;outline:none;" />
-            <button id="nonoAdminBuscar"
-                style="background:rgba(255,180,0,.2);border:1px solid rgba(255,180,0,.4);border-radius:10px;padding:9px 14px;color:#ffb400;font-size:12px;font-weight:700;font-family:'Orbitron',sans-serif;cursor:pointer;">BUSCAR</button>
-        </div>
-
-        <!-- Info do usuário encontrado -->
-        <div id="nonoAdminInfo"
-            style="display:none;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--muted,#888);font-family:'Rajdhani',sans-serif;">
-            <span id="nonoAdminName" style="color:#fff;font-weight:700;"></span>
-            &nbsp;·&nbsp; Saldo atual: <span id="nonoAdminSaldo" style="color:#ffb400;font-weight:700;"></span> NT
-        </div>
-
-        <!-- Quantidade + botões -->
-        <div style="display:flex;gap:8px;margin-bottom:10px;">
-            <input id="nonoAdminQtd" type="number" min="1" placeholder="Qtd"
-                style="width:80px;background:rgba(255,255,255,.05);border:1px solid rgba(255,180,0,.25);border-radius:10px;padding:9px 12px;color:#fff;font-size:13px;font-family:'Rajdhani',sans-serif;outline:none;" />
-            <button id="nonoAdminMint"
-                style="flex:1;background:rgba(0,230,118,.15);border:1px solid rgba(0,230,118,.35);border-radius:10px;padding:9px;color:#00e676;font-size:12px;font-weight:700;font-family:'Orbitron',sans-serif;cursor:pointer;">+
-                DAR</button>
-            <button id="nonoAdminBurn"
-                style="flex:1;background:rgba(255,59,92,.12);border:1px solid rgba(255,59,92,.3);border-radius:10px;padding:9px;color:#ff3b5c;font-size:12px;font-weight:700;font-family:'Orbitron',sans-serif;cursor:pointer;">−
-                TIRAR</button>
-        </div>
-
-        <!-- Kit inicial -->
-        <button id="nonoAdminKit"
-            style="width:100%;background:rgba(255,180,0,.18);border:1.5px solid rgba(255,180,0,.5);border-radius:10px;padding:10px;color:#ffb400;font-size:12px;font-weight:700;font-family:'Orbitron',sans-serif;cursor:pointer;letter-spacing:.5px;margin-bottom:4px;">🎁
-            DAR KIT INICIAL · 15 NT</button>
-
-        <div id="nonoAdminMsg"
-            style="font-size:12px;font-family:'Rajdhani',sans-serif;min-height:18px;text-align:center;"></div>
-    </div>
 
     <!-- Footer -->
     <div class="jc-footer">
@@ -829,8 +788,7 @@
     </script>
 
     <script type="module">
-        import { guardPage, db, doc, getDoc, formatBC, applyResult, creditGems, showToast, addNonoTickets } from "./js/main.js";
-        import { updateDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+        import { guardPage, db, doc, getDoc, formatBC, applyResult, creditGems, showToast, runTransaction, updateDoc, serverTimestamp, addNonoTickets } from "./js/main.js";
         (async () => {
             const { user } = await guardPage();
             const uid = user.uid;
@@ -848,80 +806,10 @@
                 document.getElementById('nonoChip').textContent = `🎫 ${nono} NT`;
             } catch (e) { }
 
-            // ── Card Admin NonoTickets (só aparece pro ADM) ──────────────
+            // ── Link Admin (só aparece pro ADM) ──────────────────────────
             if (uid === ADMIN_UID) {
-                const card = document.getElementById('adminNonoCard');
-                card.style.display = 'block';
-
-                let targetUid = null;
-
-                const setMsg = (msg, color = '#888') => {
-                    const el = document.getElementById('nonoAdminMsg');
-                    el.textContent = msg;
-                    el.style.color = color;
-                };
-
-                document.getElementById('nonoAdminBuscar').addEventListener('click', async () => {
-                    const inputUid = document.getElementById('nonoAdminUid').value.trim();
-                    if (!inputUid) { setMsg('⚠️ Cole o UID do jogador.', '#ffb400'); return; }
-                    try {
-                        const snap = await getDoc(doc(db, 'users', inputUid));
-                        if (!snap.exists()) { setMsg('❌ Usuário não encontrado.', '#ff3b5c'); targetUid = null; return; }
-                        const d = snap.data();
-                        targetUid = inputUid;
-                        document.getElementById('nonoAdminName').textContent = d.username || inputUid.slice(0, 10);
-                        document.getElementById('nonoAdminSaldo').textContent = d.nonoTicketBalance ?? 0;
-                        document.getElementById('nonoAdminInfo').style.display = 'block';
-                        setMsg('✅ Usuário encontrado.', '#00e676');
-                    } catch (e) { setMsg('⚠️ Erro: ' + e.message, '#ff3b5c'); }
-                });
-
-                document.getElementById('nonoAdminMint').addEventListener('click', async () => {
-                    if (!targetUid) { setMsg('⚠️ Busque um usuário primeiro.', '#ffb400'); return; }
-                    const qtd = parseInt(document.getElementById('nonoAdminQtd').value);
-                    if (!qtd || qtd < 1) { setMsg('⚠️ Informe uma quantidade válida.', '#ffb400'); return; }
-                    try {
-                        const newBal = await addNonoTickets(targetUid, qtd, 'admin-jc');
-                        document.getElementById('nonoAdminSaldo').textContent = newBal;
-                        setMsg(`✅ +${qtd} NT adicionados. Novo saldo: ${newBal} NT`, '#00e676');
-                        showToast(`🎫 +${qtd} NT para ${document.getElementById('nonoAdminName').textContent}`, 'gold');
-                    } catch (e) { setMsg('❌ ' + e.message, '#ff3b5c'); }
-                });
-
-                document.getElementById('nonoAdminBurn').addEventListener('click', async () => {
-                    if (!targetUid) { setMsg('⚠️ Busque um usuário primeiro.', '#ffb400'); return; }
-                    const qtd = parseInt(document.getElementById('nonoAdminQtd').value);
-                    if (!qtd || qtd < 1) { setMsg('⚠️ Informe uma quantidade válida.', '#ffb400'); return; }
-                    try {
-                        let newBal;
-                        await runTransaction(db, async (tx) => {
-                            const ref = doc(db, 'users', targetUid);
-                            const snap = await tx.get(ref);
-                            if (!snap.exists()) throw new Error('Usuário não encontrado');
-                            const current = snap.data().nonoTicketBalance ?? 0;
-                            if (qtd > current) throw new Error(`Saldo insuficiente (${current} NT)`);
-                            newBal = current - qtd;
-                            tx.update(ref, { nonoTicketBalance: newBal });
-                        });
-                        document.getElementById('nonoAdminSaldo').textContent = newBal;
-                        setMsg(`✅ −${qtd} NT removidos. Novo saldo: ${newBal} NT`, '#00e676');
-                        showToast(`🎫 −${qtd} NT de ${document.getElementById('nonoAdminName').textContent}`, 'info');
-                    } catch (e) { setMsg('❌ ' + e.message, '#ff3b5c'); }
-                });
-
-                document.getElementById('nonoAdminKit').addEventListener('click', async () => {
-                    if (!targetUid) { setMsg('⚠️ Busque um usuário primeiro.', '#ffb400'); return; }
-                    const nome = document.getElementById('nonoAdminName').textContent;
-                    if (!confirm(`Dar kit inicial de 15 NT para ${nome}?`)) return;
-                    try {
-                        const newBal = await addNonoTickets(targetUid, 15, 'kit-inicial');
-                        document.getElementById('nonoAdminSaldo').textContent = newBal;
-                        setMsg(`🎁 Kit inicial enviado! ${nome} agora tem ${newBal} NT`, '#ffb400');
-                        showToast(`🎁 Kit inicial · 15 NT para ${nome}`, 'gold');
-                    } catch (e) { setMsg('❌ ' + e.message, '#ff3b5c'); }
-                });
+                document.getElementById('adminLink').style.display = 'block';
             }
-
             // ── Resgate de Código Promocional ──────────────────────────
             const promoBtn = document.getElementById('promoBtn');
             const promoInput = document.getElementById('promoInput');
@@ -965,38 +853,56 @@
                     const userData = userSnap.data() || {};
                     const username = userData.username || userData.displayName || uid.slice(0, 8);
 
+                    // Marcar código como usado atomicamente antes de dar o prêmio
+                    // (evita double-spend: verifica used=false e marca como usado em uma só operação)
+                    await runTransaction(db, async (tx) => {
+                        const freshSnap = await tx.get(codeRef);
+                        if (!freshSnap.exists()) throw new Error('Código não encontrado');
+                        if (freshSnap.data().used) throw new Error('JA_USADO');
+                        tx.update(codeRef, {
+                            used: true,
+                            usedBy: uid,
+                            usedByUsername: username,
+                            usedAt: serverTimestamp()
+                        });
+                    });
+
                     if (data.type === 'bc') {
                         // Dar BrunoCoins via applyResult
                         await applyResult(uid, data.prize, 'Código Promo: ' + code, { code, prize: data.prize, type: 'bc' });
-                    } else {
+                    } else if (data.type === 'bg') {
                         // Dar BrunoGems via creditGems
                         await creditGems(uid, data.prize, 'Código Promo: ' + code);
+                    } else if (data.type === 'nt') {
+                        // Dar NonoTickets via addNonoTickets
+                        await addNonoTickets(uid, data.prize, 'codigo-promo-' + code);
                     }
-
-                    // Marcar código como usado
-                    await updateDoc(codeRef, {
-                        used: true,
-                        usedBy: uid,
-                        usedByUsername: username,
-                        usedAt: serverTimestamp()
-                    });
 
                     const prizeStr = data.type === 'bc'
                         ? `${data.prize} BrunoCoins 🪙`
-                        : `${data.prize} BrunoGems 💎`;
+                        : data.type === 'bg'
+                        ? `${data.prize} BrunoGems 💎`
+                        : `${data.prize} NonoTicket${data.prize > 1 ? 's' : ''} 🎫`;
 
                     showPromoResult('ok', `🎉 Código resgatado com sucesso! Você ganhou ${prizeStr}!`);
-                    showToast(`🎟️ +${data.prize} ${data.type === 'bc' ? 'BC' : 'BG'} resgatados!`, 'gold');
+                    const toastLabel = data.type === 'bc' ? 'BC' : data.type === 'bg' ? 'BG' : 'NT';
+                    showToast(`🎟️ +${data.prize} ${toastLabel} resgatados!`, 'gold');
                     promoInput.value = '';
 
-                    // Atualiza saldo
+                    // Atualiza saldo e NT
                     const newSnap = await getDoc(doc(db, 'users', uid));
                     const newData = newSnap.data() || {};
                     const saldo = newData.brunobetBalance ?? 0;
+                    const nonoNovo = newData.nonoTicketBalance ?? 0;
                     document.getElementById('saldoChip').textContent = `🪙 ${formatBC(saldo)}`;
+                    document.getElementById('nonoChip').textContent = `🎫 ${nonoNovo} NT`;
 
                 } catch (e) {
-                    showPromoResult('err', '⚠️ Erro ao resgatar: ' + e.message);
+                    if (e.message === 'JA_USADO') {
+                        showPromoResult('err', '❌ Este código já foi usado por outro usuário.');
+                    } else {
+                        showPromoResult('err', '⚠️ Erro ao resgatar: ' + e.message);
+                    }
                 } finally {
                     promoBtn.disabled = false;
                     promoBtn.textContent = 'RESGATAR';

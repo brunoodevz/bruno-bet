@@ -127,8 +127,8 @@ service cloud.firestore {
 
       allow create, delete: if isOwner(uid) || isAdm();
 
-      allow update: if (isOwner(uid) && clientNotChangingProtectedFields())
-        || isAdm()
+      allow update: if isAdm()
+        || (isOwner(uid) && clientNotChangingProtectedFields())
 
         // BrunoBank: só incremento de saldo (ex: depósito externo)
         || (
@@ -234,6 +234,30 @@ service cloud.firestore {
           && request.resource.data.ticketBalance == resource.data.ticketBalance - 1
           && request.resource.data.ticketBalance >= 0
           && !("brunoGemsBalance" in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinBG"       in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinTickets"  in request.resource.data.diff(resource.data).affectedKeys())
+        )
+
+        // ── Consumo de NonoTickets: apenas decremento de 1 ────────────────────
+        || (
+          isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["nonoTicketBalance"])
+          && request.resource.data.nonoTicketBalance == resource.data.nonoTicketBalance - 1
+          && request.resource.data.nonoTicketBalance >= 0
+          && !("brunoGemsBalance" in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinBG"       in request.resource.data.diff(resource.data).affectedKeys())
+          && !("lastSpinTickets"  in request.resource.data.diff(resource.data).affectedKeys())
+        )
+
+        // ── Resgate de código promo NT: apenas incremento de nonoTicketBalance ──
+        || (
+          isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(["nonoTicketBalance"])
+          && request.resource.data.nonoTicketBalance > resource.data.nonoTicketBalance
+          && !("brunoGemsBalance" in request.resource.data.diff(resource.data).affectedKeys())
+          && !("brunobetBalance"  in request.resource.data.diff(resource.data).affectedKeys())
           && !("lastSpinBG"       in request.resource.data.diff(resource.data).affectedKeys())
           && !("lastSpinTickets"  in request.resource.data.diff(resource.data).affectedKeys())
         )

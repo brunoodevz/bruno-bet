@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>JC Admin × BrunoBet</title>
+    <link rel="shortcut icon" href="img/favicon.ico" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/shared.css" />
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: #06091a;
+            overflow-x: hidden;
+            padding-bottom: 30px;
+        }
+
+        /* ── TOPBAR ── */
+        .adm-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            gap: 8px;
+            background: rgba(6,9,26,0.97);
+            backdrop-filter: blur(14px);
+            border-bottom: 1.5px solid rgba(255,100,100,0.25);
+        }
+
+        .adm-back-btn {
+            flex-shrink: 0;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.11);
+            border-radius: 10px;
+            padding: 7px 12px;
+            color: rgba(255,255,255,0.45);
+            font-size: 12px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: background .2s, color .2s;
+        }
+        .adm-back-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+        .adm-topbar-label {
+            flex: 1;
+            text-align: center;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 13px;
+            letter-spacing: 3px;
+            color: rgba(255,100,100,0.7);
+            white-space: nowrap;
+        }
+
+        .adm-badge {
+            background: rgba(255,59,92,0.15);
+            border: 1px solid rgba(255,59,92,0.4);
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 10px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: #ff3b5c;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        /* ── TABS ── */
+        .adm-tabs {
+            display: flex;
+            gap: 6px;
+            padding: 14px 16px 0;
+            position: sticky;
+            top: 45px;
+            z-index: 100;
+            background: #06091a;
+        }
+
+        .adm-tab {
+            flex: 1;
+            padding: 10px 4px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(14,21,38,0.8);
+            color: rgba(255,255,255,0.35);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 12px;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            text-align: center;
+            transition: all .2s;
+        }
+        .adm-tab.active {
+            background: rgba(255,180,0,0.12);
+            border-color: rgba(255,180,0,0.45);
+            color: #ffb400;
+        }
+
+        /* ── SECTIONS ── */
+        .adm-section { display: none; padding: 16px; }
+        .adm-section.active { display: block; }
+
+        /* ── CARDS BASE ── */
+        .adm-card {
+            background: rgba(14,21,38,0.92);
+            border-radius: 16px;
+            padding: 18px 16px;
+            margin-bottom: 14px;
+        }
+
+        .adm-card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ── INPUTS / BUTTONS ── */
+        .adm-input {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: #fff;
+            font-size: 13px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            outline: none;
+            transition: border-color .2s;
+        }
+        .adm-input:focus { border-color: rgba(255,180,0,0.5); }
+        .adm-input::placeholder { color: rgba(255,255,255,0.25); }
+
+        .adm-input-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .adm-input-row .adm-input { margin-bottom: 0; }
+        .adm-input { margin-bottom: 10px; }
+
+        .adm-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .5px;
+            cursor: pointer;
+            transition: opacity .2s, transform .15s;
+            white-space: nowrap;
+        }
+        .adm-btn:hover { opacity: .85; transform: translateY(-1px); }
+        .adm-btn:disabled { opacity: .35; cursor: not-allowed; transform: none; }
+
+        .adm-btn-gold  { background: linear-gradient(135deg,#b8860b,#f5c842); color: #000; }
+        .adm-btn-green { background: rgba(0,230,118,0.18); border: 1px solid rgba(0,230,118,.4); color: #00e676; }
+        .adm-btn-red   { background: rgba(255,59,92,0.15); border: 1px solid rgba(255,59,92,.35); color: #ff3b5c; }
+        .adm-btn-blue  { background: rgba(0,229,255,0.12); border: 1px solid rgba(0,229,255,.3); color: #00e5ff; }
+        .adm-btn-full  { width: 100%; text-align: center; padding: 12px; }
+
+        .adm-msg {
+            font-size: 12px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            min-height: 18px;
+            margin-top: 6px;
+            text-align: center;
+        }
+
+        /* ── USER INFO BOX ── */
+        .adm-userinfo {
+            display: none;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            color: rgba(255,255,255,0.5);
+        }
+        .adm-userinfo.show { display: flex; align-items: center; justify-content: space-between; }
+        .adm-userinfo strong { color: #fff; }
+        .adm-userinfo span { color: #ffb400; font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 700; }
+
+        /* ── DIVIDER ── */
+        .adm-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,180,0,.15), transparent);
+            margin: 14px 0;
+        }
+
+        /* ── SEÇÃO NT ── */
+        #ntCard { border: 1.5px solid rgba(255,180,0,.25); }
+        #ntCard .adm-card-title { color: #ffb400; }
+
+        /* ── SEÇÃO PROMO ── */
+        #promoCard { border: 1.5px solid rgba(0,229,255,.2); }
+        #promoCard .adm-card-title { color: #00e5ff; }
+
+        .promo-type-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .promo-type-btn {
+            flex: 1;
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03);
+            color: rgba(255,255,255,0.35);
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 13px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            text-align: center;
+            transition: all .2s;
+        }
+        .promo-type-btn.active-bc  { border-color: rgba(245,200,66,.5); background: rgba(245,200,66,.1); color: #f5c842; }
+        .promo-type-btn.active-bg  { border-color: rgba(0,229,255,.4); background: rgba(0,229,255,.08); color: #00e5ff; }
+        .promo-type-btn.active-nt  { border-color: rgba(255,180,0,.5); background: rgba(255,180,0,.12); color: #ffb400; }
+
+        /* ── LISTA DE CÓDIGOS ── */
+        .promo-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+
+        .promo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 10px;
+            padding: 10px 12px;
+            gap: 8px;
+        }
+        .promo-item.used { opacity: .45; }
+
+        .promo-item-code {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            color: #f5c842;
+            letter-spacing: 1.5px;
+        }
+        .promo-item-info {
+            font-size: 11px;
+            font-family: 'Rajdhani', sans-serif;
+            color: rgba(255,255,255,0.4);
+            flex: 1;
+            text-align: right;
+        }
+        .promo-item-status {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+        .promo-item-status.free   { background: rgba(0,230,118,.15); color: #00e676; border: 1px solid rgba(0,230,118,.3); }
+        .promo-item-status.used   { background: rgba(255,59,92,.12); color: #ff3b5c; border: 1px solid rgba(255,59,92,.25); }
+
+        .promo-delete-btn {
+            background: none;
+            border: none;
+            color: rgba(255,59,92,0.5);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 2px 4px;
+            transition: color .2s;
+        }
+        .promo-delete-btn:hover { color: #ff3b5c; }
+
+        .promo-empty {
+            text-align: center;
+            font-size: 12px;
+            color: rgba(255,255,255,0.25);
+            font-family: 'Rajdhani', sans-serif;
+            padding: 20px 0;
+        }
+
+        /* ── HISTÓRICO ── */
+        #histCard { border: 1.5px solid rgba(123,47,247,.25); }
+        #histCard .adm-card-title { color: #a66fff; }
+
+        .hist-filters {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .hist-filter-btn {
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,.1);
+            background: rgba(255,255,255,.04);
+            color: rgba(255,255,255,.35);
+            font-size: 11px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .hist-filter-btn.active {
+            border-color: rgba(166,111,255,.5);
+            background: rgba(166,111,255,.12);
+            color: #a66fff;
+        }
+
+        .hist-search {
+            margin-bottom: 12px;
+        }
+
+        .hist-list { display: flex; flex-direction: column; gap: 6px; max-height: 500px; overflow-y: auto; }
+        .hist-list::-webkit-scrollbar { width: 4px; }
+        .hist-list::-webkit-scrollbar-track { background: transparent; }
+        .hist-list::-webkit-scrollbar-thumb { background: rgba(166,111,255,.3); border-radius: 4px; }
+
+        .hist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .hist-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .hist-info { flex: 1; min-width: 0; }
+        .hist-game {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            font-weight: 700;
+            color: rgba(255,255,255,0.6);
+            letter-spacing: .5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .hist-user {
+            font-size: 11px;
+            font-family: 'Rajdhani', sans-serif;
+            color: rgba(255,255,255,0.3);
+            margin-top: 1px;
+        }
+        .hist-time {
+            font-size: 10px;
+            font-family: 'Rajdhani', sans-serif;
+            color: rgba(255,255,255,.2);
+            flex-shrink: 0;
+        }
+        .hist-change {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .hist-change.win  { color: #00e676; }
+        .hist-change.lose { color: #ff4d4d; }
+
+        .hist-load-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(166,111,255,.3);
+            background: rgba(166,111,255,.08);
+            color: #a66fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity .2s;
+        }
+        .hist-load-btn:hover { opacity: .8; }
+
+        /* ── LOADING SPINNER ── */
+        .adm-loading {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255,255,255,.2);
+            font-size: 12px;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        /* ── STATS RÁPIDAS ── */
+        .adm-stats-row {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .adm-stat-box {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+        }
+        .adm-stat-val {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            color: #f5c842;
+        }
+        .adm-stat-label {
+            font-size: 9px;
+            color: rgba(255,255,255,0.28);
+            margin-top: 2px;
+            letter-spacing: .5px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Topbar -->
+    <div class="adm-topbar">
+        <a href="joel-cassino.html" class="adm-back-btn">← Hub</a>
+        <div class="adm-topbar-label">⚙️ JC ADMIN PANEL</div>
+        <div class="adm-badge">ADM</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="adm-tabs">
+        <div class="adm-tab active" onclick="switchTab('nt')">🎫 Tickets</div>
+        <div class="adm-tab" onclick="switchTab('promo')">🎟️ Promo</div>
+        <div class="adm-tab" onclick="switchTab('hist')">📊 Histórico</div>
+    </div>
+
+    <!-- ════════════ TAB: NONOTICKETS ════════════ -->
+    <div class="adm-section active" id="tab-nt">
+
+        <div class="adm-card" id="ntCard">
+            <div class="adm-card-title">🎫 GERENCIAR NONOTICKETS</div>
+
+            <!-- Buscar usuário -->
+            <div class="adm-input-row">
+                <input class="adm-input" id="ntUid" placeholder="UID do jogador..." autocomplete="off" />
+                <button class="adm-btn adm-btn-gold" id="ntBuscarBtn">BUSCAR</button>
+            </div>
+
+            <!-- Info do usuário -->
+            <div class="adm-userinfo" id="ntUserInfo">
+                <strong id="ntUserName"></strong>
+                <span id="ntUserSaldo">0 NT</span>
+            </div>
+
+            <!-- Quantidade + ações -->
+            <div class="adm-input-row">
+                <input class="adm-input" id="ntQtd" type="number" min="1" placeholder="Qtd" style="width:80px;flex:none;" />
+                <button class="adm-btn adm-btn-green" style="flex:1;" id="ntMintBtn">+ DAR</button>
+                <button class="adm-btn adm-btn-red" style="flex:1;" id="ntBurnBtn">− TIRAR</button>
+            </div>
+
+            <div class="adm-divider"></div>
+
+            <button class="adm-btn adm-btn-gold adm-btn-full" id="ntKitBtn">🎁 KIT INICIAL · 15 NT</button>
+
+            <div class="adm-msg" id="ntMsg"></div>
+        </div>
+
+    </div>
+
+    <!-- ════════════ TAB: CÓDIGOS PROMO ════════════ -->
+    <div class="adm-section" id="tab-promo">
+
+        <!-- Criar código -->
+        <div class="adm-card" id="promoCard">
+            <div class="adm-card-title">🎟️ CRIAR CÓDIGO PROMOCIONAL</div>
+
+            <input class="adm-input" id="promoCode" placeholder="Código (ex: FEIRA-X7K2)" maxlength="20"
+                   autocomplete="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:2px;font-family:'Orbitron',sans-serif;font-size:13px;" />
+
+            <div class="promo-type-row">
+                <div class="promo-type-btn active-bc" id="typeBC" onclick="setPromoType('bc')">🪙 BrunoCoins</div>
+                <div class="promo-type-btn" id="typeBG" onclick="setPromoType('bg')">💎 BrunoGems</div>
+                <div class="promo-type-btn" id="typeNT" onclick="setPromoType('nt')">🎫 NonoTickets</div>
+            </div>
+            </div>
+
+            <div class="adm-input-row" id="promoQtdRow">
+                <input class="adm-input" id="promoQtd" type="number" min="1" placeholder="Qtd (ex: 5 NT / 100 BC)" />
+                <button class="adm-btn adm-btn-blue" id="promoCriarBtn" style="white-space:nowrap;">CRIAR</button>
+            </div>
+
+            <div class="adm-msg" id="promoMsg"></div>
+        </div>
+
+        <!-- Lista de códigos -->
+        <div class="adm-card" style="border: 1.5px solid rgba(0,229,255,.15);">
+            <div class="adm-card-title" style="color:#00e5ff;">
+                📋 CÓDIGOS ATIVOS
+                <button class="adm-btn adm-btn-blue" style="margin-left:auto;font-size:10px;padding:5px 10px;" id="promoRefreshBtn">↻ ATUALIZAR</button>
+            </div>
+            <div class="adm-loading" id="promoListLoading">Carregando...</div>
+            <div class="promo-list" id="promoList"></div>
+        </div>
+
+    </div>
+
+    <!-- ════════════ TAB: HISTÓRICO ════════════ -->
+    <div class="adm-section" id="tab-hist">
+
+        <div class="adm-card" id="histCard">
+            <div class="adm-card-title">📊 HISTÓRICO DE JOGADAS JC</div>
+
+            <!-- Stats rápidas -->
+            <div class="adm-stats-row">
+                <div class="adm-stat-box">
+                    <div class="adm-stat-val" id="statTotal">—</div>
+                    <div class="adm-stat-label">Jogadas</div>
+                </div>
+                <div class="adm-stat-box">
+                    <div class="adm-stat-val" id="statGanhos" style="color:#00e676;">—</div>
+                    <div class="adm-stat-label">Total ganho</div>
+                </div>
+                <div class="adm-stat-box">
+                    <div class="adm-stat-val" id="statPerdas" style="color:#ff4d4d;">—</div>
+                    <div class="adm-stat-label">Total perdido</div>
+                </div>
+            </div>
+
+            <!-- Filtros por jogo -->
+            <div class="hist-filters">
+                <div class="hist-filter-btn active" onclick="setHistFilter('todos', this)">Todos</div>
+                <div class="hist-filter-btn" onclick="setHistFilter('JC Dado', this)">🎲 Dado</div>
+                <div class="hist-filter-btn" onclick="setHistFilter('JC Roleta', this)">🎡 Roleta</div>
+                <div class="hist-filter-btn" onclick="setHistFilter('JC Conjuntos', this)">🧩 Conjuntos</div>
+                <div class="hist-filter-btn" onclick="setHistFilter('JC Quiz', this)">📚 Quiz</div>
+                <div class="hist-filter-btn" onclick="setHistFilter('JC Crash', this)">📉 Crash</div>
+            </div>
+
+            <!-- Busca por usuário -->
+            <div class="hist-search">
+                <input class="adm-input" id="histUidFilter" placeholder="Filtrar por UID ou username..." autocomplete="off" />
+            </div>
+
+            <div class="adm-loading" id="histLoading">Carregando...</div>
+            <div class="hist-list" id="histList"></div>
+            <button class="hist-load-btn" id="histLoadMore" style="display:none;">CARREGAR MAIS</button>
+        </div>
+
+    </div>
+
+    <script>
+        // ── Tab switch ──────────────────────────────────────────────
+        function switchTab(tab) {
+            document.querySelectorAll('.adm-tab').forEach((t,i) => {
+                t.classList.toggle('active', ['nt','promo','hist'][i] === tab);
+            });
+            document.querySelectorAll('.adm-section').forEach(s => s.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            if (tab === 'promo' && !promoLoaded) loadPromoCodes();
+            if (tab === 'hist'  && !histLoaded)  loadHistory();
+        }
+
+        // ── Promo type ──────────────────────────────────────────────
+        let promoType = 'bc';
+        function setPromoType(t) {
+            promoType = t;
+            document.getElementById('typeBC').className = 'promo-type-btn' + (t==='bc' ? ' active-bc' : '');
+            document.getElementById('typeBG').className = 'promo-type-btn' + (t==='bg' ? ' active-bg' : '');
+            document.getElementById('typeNT').className = 'promo-type-btn' + (t==='nt' ? ' active-nt' : '');
+            // NT tem quantidade fixa de rodadas — manter campo visível
+            document.getElementById('promoQtd').placeholder = t === 'nt' ? 'Qtd de rodadas (NT)' : 'Valor do prêmio';
+        }
+
+        // ── Hist filter ─────────────────────────────────────────────
+        let histFilter = 'todos';
+        function setHistFilter(f, btn) {
+            histFilter = f;
+            document.querySelectorAll('.hist-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderHistory();
+        }
+
+        // ── Helpers ─────────────────────────────────────────────────
+        function fmtTime(ts) {
+            if (!ts) return '—';
+            const d = new Date(ts);
+            const pad = n => String(n).padStart(2,'0');
+            return `${pad(d.getDate())}/${pad(d.getMonth()+1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+        function fmtBC(n) {
+            if (Math.abs(n) >= 1000) return (n/1000).toFixed(1) + 'k';
+            return String(n);
+        }
+        function gameIcon(name='') {
+            if (name.includes('Dado'))     return '🎲';
+            if (name.includes('Roleta'))   return '🎡';
+            if (name.includes('Conjuntos'))return '🧩';
+            if (name.includes('Quiz'))     return '📚';
+            if (name.includes('Crash'))    return '📉';
+            if (name.includes('Promo'))    return '🎟️';
+            return '🎰';
+        }
+    </script>
+
+    <script type="module">
+        import {
+            guardPage, db, doc, getDoc, showToast, formatBC,
+            addNonoTickets, runTransaction, updateDoc, serverTimestamp,
+            collection, query, where, orderBy, limit, getDocs, addDoc, deleteDoc, getDocs as _getDocs
+        } from "./js/main.js";
+
+        const ADMIN_UID = "7G74TfIcLXPieUF3nwL8y1CFVH03";
+
+        // ── Guard: só ADM ────────────────────────────────────────────
+        const { user } = await guardPage();
+        if (user.uid !== ADMIN_UID) { window.location.href = 'joel-cassino.html'; }
+
+        // ════════════════════════════════════════
+        // TAB: NONOTICKETS
+        // ════════════════════════════════════════
+        let ntTargetUid = null;
+
+        function ntSetMsg(msg, color='#888') {
+            const el = document.getElementById('ntMsg');
+            el.textContent = msg;
+            el.style.color = color;
+        }
+
+        function ntShowUser(name, saldo) {
+            document.getElementById('ntUserName').textContent = name;
+            document.getElementById('ntUserSaldo').textContent = saldo + ' NT';
+            document.getElementById('ntUserInfo').classList.add('show');
+        }
+
+        document.getElementById('ntUid').addEventListener('keydown', e => {
+            if (e.key === 'Enter') document.getElementById('ntBuscarBtn').click();
+        });
+
+        document.getElementById('ntBuscarBtn').addEventListener('click', async () => {
+            const uid = document.getElementById('ntUid').value.trim();
+            if (!uid) { ntSetMsg('⚠️ Cole o UID do jogador.', '#ffb400'); return; }
+            try {
+                const snap = await getDoc(doc(db, 'users', uid));
+                if (!snap.exists()) { ntSetMsg('❌ Usuário não encontrado.', '#ff3b5c'); ntTargetUid = null; return; }
+                const d = snap.data();
+                ntTargetUid = uid;
+                ntShowUser(d.username || uid.slice(0,10), d.nonoTicketBalance ?? 0);
+                ntSetMsg('✅ Usuário encontrado.', '#00e676');
+            } catch (e) { ntSetMsg('⚠️ Erro: ' + e.message, '#ff3b5c'); }
+        });
+
+        document.getElementById('ntMintBtn').addEventListener('click', async () => {
+            if (!ntTargetUid) { ntSetMsg('⚠️ Busque um usuário primeiro.', '#ffb400'); return; }
+            const qtd = parseInt(document.getElementById('ntQtd').value);
+            if (!qtd || qtd < 1) { ntSetMsg('⚠️ Quantidade inválida.', '#ffb400'); return; }
+            try {
+                const newBal = await addNonoTickets(ntTargetUid, qtd, 'admin-jc');
+                document.getElementById('ntUserSaldo').textContent = newBal + ' NT';
+                ntSetMsg(`✅ +${qtd} NT adicionados. Saldo: ${newBal} NT`, '#00e676');
+                showToast(`🎫 +${qtd} NT para ${document.getElementById('ntUserName').textContent}`, 'gold');
+            } catch (e) { ntSetMsg('❌ ' + e.message, '#ff3b5c'); }
+        });
+
+        document.getElementById('ntBurnBtn').addEventListener('click', async () => {
+            if (!ntTargetUid) { ntSetMsg('⚠️ Busque um usuário primeiro.', '#ffb400'); return; }
+            const qtd = parseInt(document.getElementById('ntQtd').value);
+            if (!qtd || qtd < 1) { ntSetMsg('⚠️ Quantidade inválida.', '#ffb400'); return; }
+            try {
+                let newBal;
+                await runTransaction(db, async (tx) => {
+                    const ref = doc(db, 'users', ntTargetUid);
+                    const snap = await tx.get(ref);
+                    if (!snap.exists()) throw new Error('Usuário não encontrado');
+                    const current = snap.data().nonoTicketBalance ?? 0;
+                    if (qtd > current) throw new Error(`Saldo insuficiente (${current} NT)`);
+                    newBal = current - qtd;
+                    tx.update(ref, { nonoTicketBalance: newBal });
+                });
+                document.getElementById('ntUserSaldo').textContent = newBal + ' NT';
+                ntSetMsg(`✅ −${qtd} NT removidos. Saldo: ${newBal} NT`, '#00e676');
+                showToast(`🎫 −${qtd} NT de ${document.getElementById('ntUserName').textContent}`, 'info');
+            } catch (e) { ntSetMsg('❌ ' + e.message, '#ff3b5c'); }
+        });
+
+        document.getElementById('ntKitBtn').addEventListener('click', async () => {
+            if (!ntTargetUid) { ntSetMsg('⚠️ Busque um usuário primeiro.', '#ffb400'); return; }
+            const nome = document.getElementById('ntUserName').textContent;
+            if (!confirm(`Dar kit inicial de 15 NT para ${nome}?`)) return;
+            try {
+                const newBal = await addNonoTickets(ntTargetUid, 15, 'kit-inicial');
+                document.getElementById('ntUserSaldo').textContent = newBal + ' NT';
+                ntSetMsg(`🎁 Kit enviado! ${nome} agora tem ${newBal} NT`, '#ffb400');
+                showToast(`🎁 Kit inicial · 15 NT para ${nome}`, 'gold');
+            } catch (e) { ntSetMsg('❌ ' + e.message, '#ff3b5c'); }
+        });
+
+        // ════════════════════════════════════════
+        // TAB: CÓDIGOS PROMO
+        // ════════════════════════════════════════
+        window.promoLoaded = false;
+        let allCodes = [];
+
+        function promoSetMsg(msg, color='#888') {
+            const el = document.getElementById('promoMsg');
+            el.textContent = msg;
+            el.style.color = color;
+            setTimeout(() => { el.textContent = ''; }, 4000);
+        }
+
+        document.getElementById('promoCode').addEventListener('input', e => {
+            e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+        });
+
+        document.getElementById('promoCriarBtn').addEventListener('click', async () => {
+            const code = document.getElementById('promoCode').value.trim().toUpperCase();
+            const qtd  = parseInt(document.getElementById('promoQtd').value);
+            if (!code) { promoSetMsg('⚠️ Digite o código.', '#ffb400'); return; }
+            if (!qtd || qtd < 1) { promoSetMsg('⚠️ Digite o valor do prêmio.', '#ffb400'); return; }
+
+            const btn = document.getElementById('promoCriarBtn');
+            btn.disabled = true;
+            try {
+                const snap = await getDoc(doc(db, 'promoCodes', code));
+                if (snap.exists()) { promoSetMsg('❌ Código já existe!', '#ff3b5c'); return; }
+                await addDoc ? null : null; // garante import
+                const { setDoc } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+                await setDoc(doc(db, 'promoCodes', code), {
+                    code,
+                    type: promoType,
+                    prize: qtd,
+                    used: false,
+                    createdAt: Date.now(),
+                    createdBy: user.uid
+                });
+                const prizeLabel = promoType === 'bc' ? `${qtd} BC 🪙` : promoType === 'bg' ? `${qtd} BG 💎` : `${qtd} NonoTickets 🎫`;
+                promoSetMsg(`✅ Código "${code}" criado! Prêmio: ${prizeLabel}`, '#00e676');
+                document.getElementById('promoCode').value = '';
+                document.getElementById('promoQtd').value  = '';
+                loadPromoCodes();
+            } catch(e) { promoSetMsg('❌ Erro: ' + e.message, '#ff3b5c'); }
+            finally { btn.disabled = false; }
+        });
+
+        document.getElementById('promoRefreshBtn').addEventListener('click', loadPromoCodes);
+
+        async function loadPromoCodes() {
+            window.promoLoaded = true;
+            document.getElementById('promoListLoading').style.display = 'block';
+            document.getElementById('promoList').innerHTML = '';
+            try {
+                const q = query(collection(db, 'promoCodes'), orderBy('createdAt', 'desc'), limit(50));
+                const snap = await getDocs(q);
+                allCodes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderPromoCodes();
+            } catch(e) {
+                document.getElementById('promoListLoading').textContent = 'Erro ao carregar.';
+            }
+        }
+
+        function renderPromoCodes() {
+            document.getElementById('promoListLoading').style.display = 'none';
+            const list = document.getElementById('promoList');
+            if (!allCodes.length) {
+                list.innerHTML = '<div class="promo-empty">Nenhum código criado ainda.</div>';
+                return;
+            }
+            list.innerHTML = allCodes.map(c => `
+                <div class="promo-item ${c.used ? 'used' : ''}">
+                    <div class="promo-item-code">${c.id}</div>
+                    <div class="promo-item-info">${c.prize} ${c.type === 'bc' ? '🪙' : c.type === 'bg' ? '💎' : '🎫 NT'}${c.used ? ` · ${c.usedByUsername || c.usedBy?.slice(0,8) || '?'}` : ''}</div>
+                    <span class="promo-item-status ${c.used ? 'used' : 'free'}">${c.used ? 'USADO' : 'LIVRE'}</span>
+                    ${!c.used ? `<button class="promo-delete-btn" onclick="deletePromo('${c.id}')">🗑</button>` : ''}
+                </div>
+            `).join('');
+        }
+
+        window.deletePromo = async (codeId) => {
+            if (!confirm(`Deletar código "${codeId}"?`)) return;
+            try {
+                const { deleteDoc } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js");
+                await deleteDoc(doc(db, 'promoCodes', codeId));
+                allCodes = allCodes.filter(c => c.id !== codeId);
+                renderPromoCodes();
+                showToast(`🗑 Código ${codeId} deletado`, 'info');
+            } catch(e) { showToast('Erro ao deletar: ' + e.message, 'lose'); }
+        };
+
+        // ════════════════════════════════════════
+        // TAB: HISTÓRICO
+        // ════════════════════════════════════════
+        window.histLoaded = false;
+        let allHistory = [];
+        let histPage = 0;
+        const HIST_PAGE_SIZE = 30;
+        const JC_GAMES = ['JC Dado', 'JC Roleta', 'JC Conjuntos', 'JC Quiz', 'JC Crash', 'Código Promo'];
+
+        async function loadHistory() {
+            window.histLoaded = true;
+            document.getElementById('histLoading').style.display = 'block';
+            document.getElementById('histList').innerHTML = '';
+            document.getElementById('histLoadMore').style.display = 'none';
+
+            try {
+                // Buscar histórico de todos os jogos JC
+                const q = query(
+                    collection(db, 'brunobetHistory'),
+                    orderBy('createdAt', 'desc'),
+                    limit(200)
+                );
+                const snap = await getDocs(q);
+                const all = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                // Filtrar só jogos JC
+                allHistory = all.filter(h => JC_GAMES.some(g => (h.gameName||'').startsWith(g)));
+
+                // Calcular stats
+                let ganhos = 0, perdas = 0;
+                allHistory.forEach(h => {
+                    if (h.netChange > 0) ganhos += h.netChange;
+                    else perdas += Math.abs(h.netChange);
+                });
+                document.getElementById('statTotal').textContent  = allHistory.length;
+                document.getElementById('statGanhos').textContent = formatBC(ganhos);
+                document.getElementById('statPerdas').textContent = formatBC(perdas);
+
+                histPage = 0;
+                renderHistory();
+            } catch(e) {
+                document.getElementById('histLoading').textContent = 'Erro ao carregar histórico.';
+            }
+        }
+
+        function renderHistory() {
+            document.getElementById('histLoading').style.display = 'none';
+            const uidFilter = document.getElementById('histUidFilter').value.trim().toLowerCase();
+
+            let filtered = allHistory.filter(h => {
+                const matchGame = histFilter === 'todos' || (h.gameName||'').startsWith(histFilter);
+                const matchUser = !uidFilter || (h.uid||'').toLowerCase().includes(uidFilter) || (h.username||'').toLowerCase().includes(uidFilter);
+                return matchGame && matchUser;
+            });
+
+            const page = filtered.slice(0, (histPage + 1) * HIST_PAGE_SIZE);
+            const list = document.getElementById('histList');
+
+            if (!page.length) {
+                list.innerHTML = '<div class="promo-empty">Nenhuma jogada encontrada.</div>';
+                document.getElementById('histLoadMore').style.display = 'none';
+                return;
+            }
+
+            list.innerHTML = page.map(h => {
+                const isWin = h.netChange > 0;
+                const sign  = isWin ? '+' : '';
+                return `
+                <div class="hist-item">
+                    <div class="hist-icon">${gameIcon(h.gameName)}</div>
+                    <div class="hist-info">
+                        <div class="hist-game">${h.gameName || '—'}</div>
+                        <div class="hist-user">${h.uid?.slice(0,14) || '—'}${h.balanceAfter != null ? ` · saldo: ${formatBC(h.balanceAfter)}` : ''}</div>
+                    </div>
+                    <div class="hist-time">${fmtTime(h.createdAt)}</div>
+                    <div class="hist-change ${isWin ? 'win' : 'lose'}">${sign}${formatBC(h.netChange)}</div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('histLoadMore').style.display =
+                filtered.length > (histPage + 1) * HIST_PAGE_SIZE ? 'block' : 'none';
+        }
+
+        document.getElementById('histLoadMore').addEventListener('click', () => {
+            histPage++;
+            renderHistory();
+        });
+
+        document.getElementById('histUidFilter').addEventListener('input', renderHistory);
+
+        // Expor funções globais
+        window.loadPromoCodes = loadPromoCodes;
+        window.loadHistory    = loadHistory;
+        window.renderHistory  = renderHistory;
+    </script>
+    <script type="module" src="js/bloqueio-firebase.js"></script>
+</body>
+</html>
