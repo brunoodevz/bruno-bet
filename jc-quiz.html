@@ -710,7 +710,11 @@
     <div class="jc-top-bar">
         <a href="joel-cassino.html" class="jc-back">← VOLTAR AO CASSINO</a>
         <div class="jc-bar-title">🧠 QUIZ</div>
-        <div class="jc-saldo" id="saldoChip">🪙 —</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+            <div class="jc-saldo" id="nonoChip"
+                style="background:rgba(255,180,0,.15);border-color:rgba(255,180,0,.4);color:#ffb400;">🎫 —</div>
+            <div class="jc-saldo" id="saldoChip">🪙 —</div>
+        </div>
     </div>
 
     <div class="jc-game-wrap">
@@ -727,7 +731,8 @@
             <div class="feira-deco-icon">🏆</div>
             <div>
                 <div class="feira-deco-title">Feira de Conhecimento 2026</div>
-                <div class="feira-deco-sub">Questões de matemática pura! Equações, probabilidade e conjuntos — tudo da Feira de Conhecimento.</div>
+                <div class="feira-deco-sub">Questões de matemática pura! Equações, probabilidade e conjuntos — tudo da
+                    Feira de Conhecimento.</div>
             </div>
         </div>
 
@@ -743,8 +748,10 @@
                     class="hl">Probabilidade</span> e <span class="hl">União e
                     Interseção de Conjuntos</span>. São 36 questões embaralhadas — rápidas, para fazer de
                 cabeça!<br><br>
-                <strong>Como apostar:</strong> Escolha seu palpite, digite a aposta (mín. 10 BC) e confirme. O valor é descontado na hora!<br><br>
-                <strong>Regras:</strong> Acerte = ganha 2x a aposta (recupera + lucra igual). Erre = perde tudo. Use as fórmulas abaixo para treinar! 📚
+                <strong>Como apostar:</strong> Escolha seu palpite, digite a aposta (mín. 10 BC) e confirme. O valor é
+                descontado na hora!<br><br>
+                <strong>Regras:</strong> Acerte = ganha 2x a aposta (recupera + lucra igual). Erre = perde tudo. Use as
+                fórmulas abaixo para treinar! 📚
             </div>
             <div class="formulas-section">
                 <button class="formula-toggle" id="formulaToggle" onclick="toggleFormulas()">
@@ -756,49 +763,59 @@
                         <div class="formula-group-title">💡 COMO USAR ESTAS DICAS</div>
                         <div class="formula-item">
                             <div class="formula-math">Dicas rápidas</div>
-                            <div class="formula-explain">Leia as explicações antes de responder. Elas resumem o essencial de cada tema. Pratique mentalmente!</div>
+                            <div class="formula-explain">Leia as explicações antes de responder. Elas resumem o
+                                essencial de cada tema. Pratique mentalmente!</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">Exemplos práticos</div>
-                            <div class="formula-explain">Cada fórmula tem um exemplo simples. Pense: "Como eu aplicaria isso na questão?"</div>
+                            <div class="formula-explain">Cada fórmula tem um exemplo simples. Pense: "Como eu aplicaria
+                                isso na questão?"</div>
                         </div>
                     </div>
                     <div class="formula-group">
                         <div class="formula-group-title">📘 EQUAÇÕES DE 1º GRAU</div>
                         <div class="formula-item">
                             <div class="formula-math">ax + b = 0</div>
-                            <div class="formula-explain"><strong>Equação básica:</strong> "a" multiplica x, "b" é constante. Para resolver: isole x movendo termos (mude sinal ao passar).</div>
+                            <div class="formula-explain"><strong>Equação básica:</strong> "a" multiplica x, "b" é
+                                constante. Para resolver: isole x movendo termos (mude sinal ao passar).</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">x = −b/a</div>
-                            <div class="formula-explain"><strong>Fórmula direta:</strong> Mova a constante para o outro lado (inverta sinal) e divida pelo coeficiente de x.</div>
+                            <div class="formula-explain"><strong>Fórmula direta:</strong> Mova a constante para o outro
+                                lado (inverta sinal) e divida pelo coeficiente de x.</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">2x + 4 = 10</div>
-                            <div class="formula-explain"><strong>Exemplo:</strong> Subtraia 4 dos dois lados: 2x = 6. Divida por 2: x = 3. <em>Regra: primeiro soma/subtração, depois divisão.</em></div>
+                            <div class="formula-explain"><strong>Exemplo:</strong> Subtraia 4 dos dois lados: 2x = 6.
+                                Divida por 2: x = 3. <em>Regra: primeiro soma/subtração, depois divisão.</em></div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">Dica prática</div>
-                            <div class="formula-explain">Pense: "O que fazer com x para igualar?" Mova números até ficarem sozinhos com x, depois divida.</div>
+                            <div class="formula-explain">Pense: "O que fazer com x para igualar?" Mova números até
+                                ficarem sozinhos com x, depois divida.</div>
                         </div>
                     </div>
                     <div class="formula-group">
                         <div class="formula-group-title">🎲 PROBABILIDADE</div>
                         <div class="formula-item">
                             <div class="formula-math">P(A) = n(A) ÷ n(Ω)</div>
-                            <div class="formula-explain"><strong>Como calcular:</strong> Divida casos favoráveis pelo total possível. Ex: moeda = 1/2 (1 cara ÷ 2 lados).</div>
+                            <div class="formula-explain"><strong>Como calcular:</strong> Divida casos favoráveis pelo
+                                total possível. Ex: moeda = 1/2 (1 cara ÷ 2 lados).</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">P(Aᶜ) = 1 − P(A)</div>
-                            <div class="formula-explain"><strong>Contrário:</strong> Chance de NÃO acontecer. Ex: P(não 6 no dado) = 1 − 1/6 = 5/6.</div>
+                            <div class="formula-explain"><strong>Contrário:</strong> Chance de NÃO acontecer. Ex: P(não
+                                6 no dado) = 1 − 1/6 = 5/6.</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">0 ≤ P ≤ 1</div>
-                            <div class="formula-explain"><strong>Regra básica:</strong> 0 = impossível, 1 = certo. Pode ser: 1/2, 0.5 ou 50%.</div>
+                            <div class="formula-explain"><strong>Regra básica:</strong> 0 = impossível, 1 = certo. Pode
+                                ser: 1/2, 0.5 ou 50%.</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">Dica prática</div>
-                            <div class="formula-explain">Conte os casos possíveis primeiro. Depois veja quantos favorecem o que você quer.</div>
+                            <div class="formula-explain">Conte os casos possíveis primeiro. Depois veja quantos
+                                favorecem o que você quer.</div>
                         </div>
                     </div>
 
@@ -806,38 +823,46 @@
                         <div class="formula-group-title">🧩 CONJUNTOS — UNIÃO E INTERSEÇÃO</div>
                         <div class="formula-item">
                             <div class="formula-math">A ∪ B</div>
-                            <div class="formula-explain"><strong>União (∪):</strong> Junte tudo de A e B, mas não repita elementos iguais. Como uma lista de compras sem duplicatas.</div>
+                            <div class="formula-explain"><strong>União (∪):</strong> Junte tudo de A e B, mas não repita
+                                elementos iguais. Como uma lista de compras sem duplicatas.</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">A ∩ B</div>
-                            <div class="formula-explain"><strong>Interseção (∩):</strong> Só o que está nos DOIS conjuntos ao mesmo tempo. Os elementos "em comum".</div>
+                            <div class="formula-explain"><strong>Interseção (∩):</strong> Só o que está nos DOIS
+                                conjuntos ao mesmo tempo. Os elementos "em comum".</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">n(A∪B) = n(A) + n(B) − n(A∩B)</div>
-                            <div class="formula-explain"><strong>Contagem:</strong> Some os dois, mas subtraia a interseção para não contar elementos comuns duas vezes.</div>
+                            <div class="formula-explain"><strong>Contagem:</strong> Some os dois, mas subtraia a
+                                interseção para não contar elementos comuns duas vezes.</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">∅ = conjuntos disjuntos</div>
-                            <div class="formula-explain"><strong>Disjuntos:</strong> Se A∩B = ∅ (vazio), não têm nenhum elemento em comum. Como água e óleo.</div>
+                            <div class="formula-explain"><strong>Disjuntos:</strong> Se A∩B = ∅ (vazio), não têm nenhum
+                                elemento em comum. Como água e óleo.</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">Dica prática</div>
-                            <div class="formula-explain">∪ = "OU", ∩ = "E". Desenhe círculos sobrepostos para visualizar!</div>
+                            <div class="formula-explain">∪ = "OU", ∩ = "E". Desenhe círculos sobrepostos para
+                                visualizar!</div>
                         </div>
                     </div>
                     <div class="formula-group">
                         <div class="formula-group-title">🎯 DICAS PARA O QUIZ</div>
                         <div class="formula-item">
                             <div class="formula-math">Leia com calma</div>
-                            <div class="formula-explain">Questões são rápidas, mas leia tudo. Às vezes o truque está nos detalhes!</div>
+                            <div class="formula-explain">Questões são rápidas, mas leia tudo. Às vezes o truque está nos
+                                detalhes!</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">Elimine opções</div>
-                            <div class="formula-explain">Se não sabe, descarte as obviamente erradas. Aumenta suas chances!</div>
+                            <div class="formula-explain">Se não sabe, descarte as obviamente erradas. Aumenta suas
+                                chances!</div>
                         </div>
                         <div class="formula-item">
                             <div class="formula-math">Aposte com cabeça</div>
-                            <div class="formula-explain">Quanto mais confiante, maior a aposta. Mas lembre: erro = perde tudo!</div>
+                            <div class="formula-explain">Quanto mais confiante, maior a aposta. Mas lembre: erro = perde
+                                tudo!</div>
                         </div>
                     </div>
                 </div>
@@ -869,7 +894,8 @@
             </div>
             <button class="btn-jc btn-jc-green" id="confirmBtn" onclick="confirmAnswer()">🎯 CONFIRMAR APOSTA</button>
             <div class="result-panel" id="resultPanel"></div>
-            <button class="new-q-btn" id="nextBtn" onclick="nextQuestion()" style="display:none">➡️ PRÓXIMA QUESTÃO</button>
+            <button class="new-q-btn" id="nextBtn" onclick="nextQuestion()" style="display:none">➡️ PRÓXIMA
+                QUESTÃO</button>
         </div>
 
     </div>
@@ -1063,14 +1089,17 @@
     </script>
 
     <script type="module">
-        import { guardPage, db, doc, getDoc, applyResult, formatBC, showToast } from "./js/main.js";
+        import { guardPage, db, doc, getDoc, applyResult, formatBC, showToast, requireNonoTicket } from "./js/main.js";
         const { user } = await guardPage();
         const uid = user.uid;
         async function refreshSaldo() {
             const snap = await getDoc(doc(db, "users", uid));
-            const bal = snap.exists() ? (snap.data()?.brunobetBalance ?? 0) : 0;
+            const d = snap.exists() ? snap.data() : {};
+            const bal = d.brunobetBalance ?? 0;
+            const nono = d.nonoTicketBalance ?? 0;
             currentBalance = bal;
             document.getElementById("saldoChip").textContent = `🪙 ${formatBC(bal)}`;
+            document.getElementById("nonoChip").textContent = `🎫 ${nono} NT`;
             return bal;
         }
         await refreshSaldo();
@@ -1089,6 +1118,9 @@
             const { bet, answer, qIdx } = e.detail;
             const bal = await refreshSaldo();
             if (bet > bal) { document.getElementById('resultPanel').className = 'result-panel err show'; document.getElementById('resultPanel').textContent = '⚠️ Você não tem BC suficiente!'; return; }
+            // Verificar e consumir NonoTicket
+            const ok = await requireNonoTicket(uid);
+            if (!ok) { document.getElementById('resultPanel').className = 'result-panel err show'; document.getElementById('resultPanel').textContent = '🎫 Você não tem NonoTickets! Peça ao admin.'; return; }
             document.getElementById('confirmBtn').disabled = true;
             const correct = window.shuffled[qIdx].answer;
             const explain = window.shuffled[qIdx].explain;

@@ -408,21 +408,45 @@
         .math-box strong {
             color: var(--text);
         }
+
         .jc-bottom-nav {
-            position: fixed; bottom: 0; left: 0; right: 0;
-            background: rgba(9,13,28,0.97); backdrop-filter: blur(16px);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(9, 13, 28, 0.97);
+            backdrop-filter: blur(16px);
             border-top: 1px solid var(--border2);
-            display: flex; justify-content: space-around;
-            padding: 8px 4px 12px; z-index: 100;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 4px 12px;
+            z-index: 100;
         }
+
         .jc-nav-item {
-            display: flex; flex-direction: column; align-items: center; gap: 2px;
-            font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
-            color: var(--muted); text-decoration: none;
-            padding: 4px 6px; border-radius: 8px; transition: all .2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 4px 6px;
+            border-radius: 8px;
+            transition: all .2s;
         }
-        .jc-nav-item:hover, .jc-nav-item.active { color: var(--gold); background: rgba(245,200,66,.1); }
-        .jc-game-wrap { padding-bottom: 90px !important; }
+
+        .jc-nav-item:hover,
+        .jc-nav-item.active {
+            color: var(--gold);
+            background: rgba(245, 200, 66, .1);
+        }
+
+        .jc-game-wrap {
+            padding-bottom: 90px !important;
+        }
     </style>
 </head>
 
@@ -432,7 +456,11 @@
     <div class="jc-top-bar">
         <a href="joel-cassino.html" class="jc-back">← Voltar</a>
         <div class="jc-bar-title">🎲 DADO</div>
-        <div class="jc-saldo" id="saldoChip">🪙 —</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+            <div class="jc-saldo" id="nonoChip"
+                style="background:rgba(255,180,0,.15);border-color:rgba(255,180,0,.4);color:#ffb400;">🎫 —</div>
+            <div class="jc-saldo" id="saldoChip">🪙 —</div>
+        </div>
     </div>
 
     <div class="jc-game-wrap">
@@ -495,7 +523,7 @@
     </div>
 
     <script type="module">
-        import { guardPage, db, doc, getDoc, applyResult, formatBC, showToast } from "./js/main.js";
+        import { guardPage, db, doc, getDoc, applyResult, formatBC, showToast, requireNonoTicket, getNonoTicketBalance } from "./js/main.js";
 
         const { user } = await guardPage();
         const uid = user.uid;
@@ -505,8 +533,11 @@
 
         async function refreshSaldo() {
             const snap = await getDoc(doc(db, "users", uid));
-            const bal = snap.data()?.brunobetBalance ?? 0;
+            const d = snap.data() || {};
+            const bal = d.brunobetBalance ?? 0;
+            const nono = d.nonoTicketBalance ?? 0;
             document.getElementById("saldoChip").textContent = `🪙 ${formatBC(bal)}`;
+            document.getElementById("nonoChip").textContent = `🎫 ${nono} NT`;
             return bal;
         }
 
@@ -533,7 +564,10 @@
             const bal = await refreshSaldo();
             if (bet > bal) { showResult("err", "⚠️ Saldo insuficiente!"); return; }
 
-            // Descontar aposta antes de rolar
+            // Verificar e consumir NonoTicket
+            const ok = await requireNonoTicket(uid);
+            if (!ok) { showResult("err", "🎫 Você não tem NonoTickets! Peça ao admin."); return; }
+            await refreshSaldo();
             await applyResult(uid, -bet, "JC Dado (aposta)", { bet });
             await refreshSaldo();
 

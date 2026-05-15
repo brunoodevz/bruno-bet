@@ -703,7 +703,11 @@
     <div class="jc-top-bar">
         <a href="joel-cassino.html" class="jc-back">← Voltar</a>
         <div class="jc-bar-title">🧩 CONJUNTOS</div>
-        <div class="jc-saldo" id="saldoChip">🪙 —</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+            <div class="jc-saldo" id="nonoChip"
+                style="background:rgba(255,180,0,.15);border-color:rgba(255,180,0,.4);color:#ffb400;">🎫 —</div>
+            <div class="jc-saldo" id="saldoChip">🪙 —</div>
+        </div>
     </div>
 
     <div class="jc-game-wrap">
@@ -916,15 +920,18 @@
     </script>
 
     <script type="module">
-        import { guardPage, db, doc, getDoc, applyResult, formatBC, showToast } from "./js/main.js";
+        import { guardPage, db, doc, getDoc, applyResult, formatBC, showToast, requireNonoTicket } from "./js/main.js";
 
         const { user } = await guardPage();
         const uid = user.uid;
 
         async function refreshSaldo() {
             const snap = await getDoc(doc(db, "users", uid));
-            const bal = snap.data()?.brunobetBalance ?? 0;
+            const d = snap.data() || {};
+            const bal = d.brunobetBalance ?? 0;
+            const nono = d.nonoTicketBalance ?? 0;
             document.getElementById("saldoChip").textContent = `🪙 ${formatBC(bal)}`;
+            document.getElementById("nonoChip").textContent = `🎫 ${nono} NT`;
             return bal;
         }
 
@@ -940,6 +947,10 @@
 
             const bal = await refreshSaldo();
             if (bet > bal) { document.getElementById('resultPanel').className = 'result-panel err show'; document.getElementById('resultPanel').textContent = '⚠️ Saldo insuficiente!'; return; }
+
+            // Verificar e consumir NonoTicket
+            const ok = await requireNonoTicket(uid);
+            if (!ok) { document.getElementById('resultPanel').className = 'result-panel err show'; document.getElementById('resultPanel').textContent = '🎫 Você não tem NonoTickets! Peça ao admin.'; return; }
 
             // Descontar aposta imediatamente
             await applyResult(uid, -bet, "JC Conjuntos (aposta)", { bet });
