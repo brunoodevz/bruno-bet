@@ -795,6 +795,11 @@
                 TIRAR</button>
         </div>
 
+        <!-- Kit inicial -->
+        <button id="nonoAdminKit"
+            style="width:100%;background:rgba(255,180,0,.18);border:1.5px solid rgba(255,180,0,.5);border-radius:10px;padding:10px;color:#ffb400;font-size:12px;font-weight:700;font-family:'Orbitron',sans-serif;cursor:pointer;letter-spacing:.5px;margin-bottom:4px;">🎁
+            DAR KIT INICIAL · 15 NT</button>
+
         <div id="nonoAdminMsg"
             style="font-size:12px;font-family:'Rajdhani',sans-serif;min-height:18px;text-align:center;"></div>
     </div>
@@ -901,6 +906,18 @@
                         document.getElementById('nonoAdminSaldo').textContent = newBal;
                         setMsg(`✅ −${qtd} NT removidos. Novo saldo: ${newBal} NT`, '#00e676');
                         showToast(`🎫 −${qtd} NT de ${document.getElementById('nonoAdminName').textContent}`, 'info');
+                    } catch (e) { setMsg('❌ ' + e.message, '#ff3b5c'); }
+                });
+
+                document.getElementById('nonoAdminKit').addEventListener('click', async () => {
+                    if (!targetUid) { setMsg('⚠️ Busque um usuário primeiro.', '#ffb400'); return; }
+                    const nome = document.getElementById('nonoAdminName').textContent;
+                    if (!confirm(`Dar kit inicial de 15 NT para ${nome}?`)) return;
+                    try {
+                        const newBal = await addNonoTickets(targetUid, 15, 'kit-inicial');
+                        document.getElementById('nonoAdminSaldo').textContent = newBal;
+                        setMsg(`🎁 Kit inicial enviado! ${nome} agora tem ${newBal} NT`, '#ffb400');
+                        showToast(`🎁 Kit inicial · 15 NT para ${nome}`, 'gold');
                     } catch (e) { setMsg('❌ ' + e.message, '#ff3b5c'); }
                 });
             }
