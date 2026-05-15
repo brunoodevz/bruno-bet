@@ -692,7 +692,11 @@
         document.addEventListener('jc-result', async (e) => {
             const { winColor, bet } = e.detail;
             const selected = window._jcSelectedColor;
-            if (!selected) return;
+            if (!selected) {
+                document.getElementById('resultPanel').className = 'result-panel err show';
+                document.getElementById('resultPanel').textContent = '⚠️ Erro: nenhuma cor selecionada.';
+                return;
+            }
 
             const mults = { preto: 2, vermelho: 3, verde: 5 };
             const names = { preto: 'Preto ⚫', vermelho: 'Vermelho 🔴', verde: 'Verde 🟢' };
@@ -724,11 +728,26 @@
         window.spin = async () => {
             const bet = parseInt(document.getElementById('betInput').value);
             if (!bet || bet < 10) return origSpin();
+            if (!window._jcSelectedColor) return origSpin();
+
+            // Block button immediately to prevent double-clicks during async
+            document.getElementById('spinBtn').disabled = true;
+
             const bal = await refreshSaldo();
-            if (bet > bal) { document.getElementById('resultPanel').className = 'result-panel err show'; document.getElementById('resultPanel').textContent = '⚠️ Saldo insuficiente!'; return; }
+            if (bet > bal) {
+                document.getElementById('resultPanel').className = 'result-panel err show';
+                document.getElementById('resultPanel').textContent = '⚠️ Saldo insuficiente!';
+                document.getElementById('spinBtn').disabled = false;
+                return;
+            }
             // Verificar e consumir NonoTicket
             const ok = await requireNonoTicket(uid);
-            if (!ok) { document.getElementById('resultPanel').className = 'result-panel err show'; document.getElementById('resultPanel').textContent = '🎫 Você não tem NonoTickets! Peça ao admin.'; return; }
+            if (!ok) {
+                document.getElementById('resultPanel').className = 'result-panel err show';
+                document.getElementById('resultPanel').textContent = '🎫 Você não tem NonoTickets! Peça ao admin.';
+                document.getElementById('spinBtn').disabled = false;
+                return;
+            }
             // Descontar aposta antes de girar
             await applyResult(uid, -bet, "JC Roleta (aposta)", { bet });
             await refreshSaldo();

@@ -871,6 +871,7 @@
             document.getElementById('playBtn').style.display = 'flex';
             document.getElementById('playBtn').disabled = false;
             selectedOp = null;
+            playing = false;
             document.querySelectorAll('.op-btn').forEach(b => b.className = 'op-btn');
             updateVenn();
         }
@@ -906,6 +907,8 @@
             if (!selectedOp) { showResult('err', '⚠️ Escolha União ou Interseção!'); return; }
             const bet = parseInt(document.getElementById('betInput').value);
             if (!bet || bet < 10) { showResult('err', '⚠️ Aposta mínima: 10 BC'); return; }
+            playing = true;
+            document.getElementById('playBtn').disabled = true;
             document.dispatchEvent(new CustomEvent('jc-conjuntos-play', { detail: { bet, op: selectedOp, model: currentModel } }));
         };
 
@@ -946,11 +949,23 @@
             const { bet, op, model } = e.detail;
 
             const bal = await refreshSaldo();
-            if (bet > bal) { document.getElementById('resultPanel').className = 'result-panel err show'; document.getElementById('resultPanel').textContent = '⚠️ Saldo insuficiente!'; return; }
+            if (bet > bal) {
+                document.getElementById('resultPanel').className = 'result-panel err show';
+                document.getElementById('resultPanel').textContent = '⚠️ Saldo insuficiente!';
+                playing = false;
+                document.getElementById('playBtn').disabled = false;
+                return;
+            }
 
             // Verificar e consumir NonoTicket
             const ok = await requireNonoTicket(uid);
-            if (!ok) { document.getElementById('resultPanel').className = 'result-panel err show'; document.getElementById('resultPanel').textContent = '🎫 Você não tem NonoTickets! Peça ao admin.'; return; }
+            if (!ok) {
+                document.getElementById('resultPanel').className = 'result-panel err show';
+                document.getElementById('resultPanel').textContent = '🎫 Você não tem NonoTickets! Peça ao admin.';
+                playing = false;
+                document.getElementById('playBtn').disabled = false;
+                return;
+            }
 
             // Descontar aposta imediatamente
             await applyResult(uid, -bet, "JC Conjuntos (aposta)", { bet });

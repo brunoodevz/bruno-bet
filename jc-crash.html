@@ -845,6 +845,7 @@
         window.halfBet = () => { };
 
         window.startCrash = () => {
+            document.getElementById('betBtn').disabled = true;
             document.dispatchEvent(new CustomEvent('jc-crash-start', { detail: { bet: parseInt(document.getElementById('betInput').value) } }));
         };
 
@@ -959,12 +960,24 @@
 
         document.addEventListener('jc-crash-start', async (e) => {
             const bet = e.detail.bet;
-            if (!bet || bet < 10) { showResult('err', '⚠️ Aposta mínima: 10 BC'); return; }
+            if (!bet || bet < 10) {
+                showResult('err', '⚠️ Aposta mínima: 10 BC');
+                document.getElementById('betBtn').disabled = false;
+                return;
+            }
             const bal = await refreshSaldo();
-            if (bet > bal) { showResult('err', '⚠️ Saldo insuficiente!'); return; }
+            if (bet > bal) {
+                showResult('err', '⚠️ Saldo insuficiente!');
+                document.getElementById('betBtn').disabled = false;
+                return;
+            }
             // Verificar e consumir NonoTicket
             const ok = await requireNonoTicket(uid);
-            if (!ok) { showResult('err', '🎫 Você não tem NonoTickets! Peça ao admin.'); return; }
+            if (!ok) {
+                showResult('err', '🎫 Você não tem NonoTickets! Peça ao admin.');
+                document.getElementById('betBtn').disabled = false;
+                return;
+            }
             // Deduct bet immediately
             await applyResult(uid, -bet, "JC Crash (aposta)", { bet });
             await refreshSaldo();
