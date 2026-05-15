@@ -653,7 +653,11 @@
     <div class="jc-topbar">
         <a href="dashboard.html" class="jc-back-btn">← Voltar</a>
         <div class="jc-topbar-label">🎰 JOEL CASSINO × BRUNOBET</div>
-        <div class="jc-saldo-chip" id="saldoChip">🪙 —</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+            <div class="jc-saldo-chip" id="nonoChip"
+                style="background:rgba(255,180,0,.15);border-color:rgba(255,180,0,.4);color:#ffb400;">🎫 —</div>
+            <div class="jc-saldo-chip" id="saldoChip">🪙 —</div>
+        </div>
     </div>
 
     <!-- Hero -->
@@ -792,7 +796,9 @@
                 const snap = await getDoc(doc(db, 'users', uid));
                 const d = snap.data() || {};
                 const saldo = d.brunobetBalance ?? d.balance ?? d.coins ?? 0;
+                const nono = d.nonoTicketBalance ?? 0;
                 document.getElementById('saldoChip').textContent = `🪙 ${formatBC(saldo)}`;
+                document.getElementById('nonoChip').textContent = `🎫 ${nono} NT`;
             } catch (e) { }
 
             // ── Resgate de Código Promocional ──────────────────────────
